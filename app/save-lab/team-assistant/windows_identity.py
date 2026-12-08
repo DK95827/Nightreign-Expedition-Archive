@@ -1,8 +1,9 @@
 """Windows taskbar identity, relaunch metadata and shortcut identity; stdlib only."""
 import ctypes,subprocess,sys,uuid
+from pathlib import Path
 from ctypes import wintypes as W
 
-ASSISTANT_ID='Nightreign.ExpeditionArchive.Assistant'
+ASSISTANT_ID='Nightreign.ExpeditionArchive.Main.v1'
 PORTABLE_ID='Nightreign.ExpeditionArchive.Portable'
 class GUID(ctypes.Structure):
  _fields_=[('bytes',ctypes.c_ubyte*16)]
@@ -48,12 +49,59 @@ def window_handle(root):
  fn=ctypes.windll.user32.GetAncestor;fn.argtypes=[W.HWND,W.UINT];fn.restype=W.HWND
  return fn(root.winfo_id(),2) or root.winfo_id()
 
+def refresh_taskbar(root):
+ """Re-register this window after mapping so Explorer replaces stale icon data."""
+ if not root.winfo_exists() or not root.winfo_viewable():return False
+ ole=ctypes.windll.ole32;initialized=ole.CoInitializeEx(None,2) in (0,1)
+ store=ctypes.c_void_p()
+ try:
+  cls=GUID('56FDF344-FD6D-11d0-958A-006097C9A090')
+  iid=GUID('56FDF342-FD6D-11d0-958A-006097C9A090')
+  hr=ole.CoCreateInstance(ctypes.byref(cls),None,1,ctypes.byref(iid),ctypes.byref(store))
+  if hr<0:raise OSError(hr,'Unable to refresh taskbar icon')
+  hr=_method(store,3,ctypes.c_long)(store)
+  if hr<0:raise OSError(hr,'Unable to initialize taskbar')
+  hwnd=window_handle(root)
+  _method(store,5,ctypes.c_long,W.HWND)(store,hwnd)
+  hr=_method(store,4,ctypes.c_long,W.HWND)(store,hwnd)
+  if hr<0:raise OSError(hr,'Unable to register taskbar window')
+  return True
+ finally:
+  if store:_method(store,2,W.ULONG)(store)
+  if initialized:ole.CoUninitialize()
+
+
+def _refresh_when_mapped(root):
+ done=False
+ def refresh(event=None):
+  nonlocal done
+  if done or (event is not None and event.widget is not root):return
+  if not root.winfo_viewable():return
+  done=True
+  def run():
+   try:refresh_taskbar(root)
+   except OSError:pass
+  root.after_idle(run)
+ root.bind('<Map>',refresh,add='+')
+ refresh()
+
+
 def apply_window_identity(root,icon,app_id=ASSISTANT_ID,command=None):
  root.iconbitmap(default=str(icon));root.iconbitmap(str(icon))
+ # Shell taskbar relaunch metadata uses the stable outer EXE icon.
+ resource=str(icon)
+ for parent in Path(icon).resolve().parents:
+  starter=parent/'黑夜君临·出击档案.exe'
+  if starter.is_file() and (parent/'程序文件/package.json').is_file():
+   resource=str(starter)
+   if command:command=subprocess.list2cmdline([str(starter)])
+   break
  values=[]
- if command:values.append((2,command))
- values.extend([(3,str(icon)+',0'),(5,app_id)])
- return _properties(window_handle(root),values,True)
+ if command:values.extend([(2,command),(4,'黑夜君临 · 出击档案')])
+ values.extend([(3,resource+',0'),(5,app_id)])
+ result=_properties(window_handle(root),values,True)
+ _refresh_when_mapped(root)
+ return result
 
 def read_window_identity(root):return _properties(window_handle(root),window=True)
 def set_shortcut_identity(path,app_id=ASSISTANT_ID):return _properties(path,[(5,app_id)])
