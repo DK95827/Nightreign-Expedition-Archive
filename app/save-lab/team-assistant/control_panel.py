@@ -410,7 +410,7 @@ def build_main(app):
 
  box=card(app.panel_tabs['about'].body,'关于');ttk.Label(box,text='黑夜君临 · 出击档案',font=('Microsoft YaHei UI',15,'bold')).pack(anchor='w');ttk.Label(box,text='Nightreign Expedition Archive',style='Muted.TLabel').pack(anchor='w',pady=(4,0));ttk.Label(box,text='版本 '+info['version'],style='Muted.TLabel').pack(anchor='w',pady=(5,16))
 
- ttk.Label(box,text='GitHub').pack(anchor='w');url=tk.StringVar(value=info['github']);line=ttk.Frame(box);line.pack(fill='x',pady=6);ttk.Entry(line,textvariable=url,state='readonly').pack(side='left',fill='x',expand=True);ttk.Button(line,text='打开',state='normal' if info['github'].startswith('https://') else 'disabled',command=lambda:webbrowser.open(info['github'])).pack(side='left',padx=(8,0))
+ ttk.Label(box,text='GitHub').pack(anchor='w');app.github_url_var=tk.StringVar(master=app.root,value=info['github']);line=ttk.Frame(box);line.pack(fill='x',pady=6);ttk.Entry(line,textvariable=app.github_url_var,state='readonly').pack(side='left',fill='x',expand=True);ttk.Button(line,text='打开',state='normal' if info['github'].startswith('https://') else 'disabled',command=lambda:webbrowser.open(info['github'])).pack(side='left',padx=(8,0))
 
  box=card(app.panel_tabs['about'].body,'致谢与第三方组件')
 
