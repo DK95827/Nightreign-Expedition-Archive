@@ -1,0 +1,1397 @@
+{
+  "schemaVersion": 1,
+  "revision": 0,
+  "styles": {
+    "S01": {
+      "id": "S01",
+      "label": "兽爪",
+      "enabled": true,
+      "order": 10,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化野兽"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化野兽",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S02": {
+      "id": "S02",
+      "label": "癫火",
+      "enabled": true,
+      "order": 20,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化癫火"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化癫火",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S03": {
+      "id": "S03",
+      "label": "雷枪",
+      "enabled": true,
+      "order": 30,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化王城"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化王城",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S04": {
+      "id": "S04",
+      "label": "巨人火",
+      "enabled": true,
+      "order": 40,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化巨人"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化巨人",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S06": {
+      "id": "S06",
+      "label": "爆散",
+      "enabled": true,
+      "order": 50,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化结晶人"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化结晶人",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S07": {
+      "id": "S07",
+      "label": "迅剑",
+      "enabled": true,
+      "order": 60,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化卡利亚"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化卡利亚",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S08": {
+      "id": "S08",
+      "label": "壶",
+      "enabled": true,
+      "order": 70,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "投掷壶的攻击力"
+          ],
+          "minimum": 3,
+          "mode": "total",
+          "name": "投掷壶的攻击力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S09": {
+      "id": "S09",
+      "label": "重力",
+      "enabled": true,
+      "order": 80,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化重力"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化重力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S10": {
+      "id": "S10",
+      "label": "隐形",
+      "enabled": true,
+      "order": 90,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化隐形"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化隐形",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S11": {
+      "id": "S11",
+      "label": "辉剑",
+      "enabled": true,
+      "order": 100,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化辉剑"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化辉剑",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S12": {
+      "id": "S12",
+      "label": "龙飨",
+      "enabled": true,
+      "order": 110,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化龙飨",
+            "咆哮与吐息"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化龙飨或咆哮与吐息",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S13": {
+      "id": "S13",
+      "label": "蓄力",
+      "enabled": true,
+      "order": 120,
+      "roles": [
+        "无赖"
+      ],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化蓄力",
+            "蓄力攻击命中时"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化蓄力或蓄力攻击命中时",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S14": {
+      "id": "S14",
+      "label": "蓝泪",
+      "enabled": true,
+      "order": 130,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "血量偏低时能提升减伤率"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "仅遗物；血量偏低时能提升减伤率",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S15": {
+      "id": "S15",
+      "label": "红泪",
+      "enabled": true,
+      "order": 140,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "血量偏低时能提升攻击力"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "血量偏低时能提升攻击力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S16": {
+      "id": "S16",
+      "label": "致命一击",
+      "enabled": true,
+      "order": 150,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "强化致命一击"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "仅遗物；强化致命一击",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S17": {
+      "id": "S17",
+      "label": "防反",
+      "enabled": true,
+      "order": 160,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "强化防御反击"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "仅遗物；强化防御反击",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S18": {
+      "id": "S18",
+      "label": "杀人书",
+      "enabled": true,
+      "order": 170,
+      "roles": [
+        "女爵"
+      ],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "在绝招发动期间打倒敌人时能提升攻击力"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "在绝招发动期间打倒敌人时能提升攻击力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S19": {
+      "id": "S19",
+      "label": "垃圾王",
+      "enabled": true,
+      "order": 180,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "缓慢提升"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "缓慢提升",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S20": {
+      "id": "S20",
+      "label": "黄金律法",
+      "enabled": true,
+      "order": 190,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化黄金律法"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化黄金律法",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S21": {
+      "id": "S21",
+      "label": "狩猎神祇",
+      "enabled": true,
+      "order": 200,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化狩猎神祇"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化狩猎神祇",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S22": {
+      "id": "S22",
+      "label": "挖石",
+      "enabled": true,
+      "order": 210,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化挖石"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化挖石",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "S23": {
+      "id": "S23",
+      "label": "荆棘",
+      "enabled": true,
+      "order": 220,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化荆棘"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "强化荆棘",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "C01": {
+      "id": "C01",
+      "label": "战技",
+      "enabled": true,
+      "order": 230,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "战技攻击力"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "遗物战技攻击力",
+          "specials": []
+        },
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "战技攻击力"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "全部来源战技攻击力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "M01": {
+      "id": "M01",
+      "label": "肉",
+      "enabled": true,
+      "order": 240,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "持续恢复血量"
+          ],
+          "minimum": 3,
+          "mode": "total",
+          "name": "遗物直接提升血量上限＋精确物理减伤率＋2＋持续恢复血量",
+          "specials": [
+            "direct_hp",
+            "physical_dr2"
+          ]
+        }
+      ],
+      "description": "仅遗物；直接“提升血量上限”＋精确“物理减伤率＋2”＋“持续恢复血量”合计≥{minimum1}",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "C02": {
+      "id": "C02",
+      "label": "短剑",
+      "enabled": true,
+      "order": 250,
+      "roles": [
+        "女爵"
+      ],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "攻击命中时能恢复精力",
+            "短剑"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "遗物命中回精或短剑",
+          "specials": []
+        },
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "提升物理攻击力"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "全部来源提升物理攻击力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "C03": {
+      "id": "C03",
+      "label": "太奶",
+      "enabled": true,
+      "order": 260,
+      "roles": [
+        "执行者"
+      ],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "【执行者】发动能力"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "【执行者】发动能力",
+          "specials": []
+        },
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "周围陷入"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "周围陷入",
+          "specials": []
+        },
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "时提升攻击力"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "时提升攻击力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "B01": {
+      "id": "B01",
+      "label": "大弓",
+      "enabled": true,
+      "order": 270,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "weapon",
+          "name": "同一把大弓的战技为箭雨",
+          "nameContains": "大弓",
+          "skill": "箭雨",
+          "weaponType": "",
+          "minimum": 1
+        },
+        {
+          "kind": "terms",
+          "source": "装备",
+          "words": [
+            "战技攻击力"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "武器或护符词条含战技攻击力",
+          "specials": []
+        }
+      ],
+      "description": "夜王为{boss}；同一把大弓的战技为箭雨，且武器或护符正面词条含战技攻击力≥{minimum2}",
+      "bosses": [
+        "慧心虫",
+        "慧星虫"
+      ],
+      "names": [],
+      "excludeTags": []
+    },
+    "F01": {
+      "id": "F01",
+      "label": "{found}",
+      "enabled": true,
+      "order": 290,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [],
+      "description": "",
+      "kind": "first_found",
+      "foundTypes": [
+        "短剑",
+        "直剑",
+        "大剑",
+        "特大剑",
+        "曲剑",
+        "大曲剑",
+        "刀",
+        "双头剑",
+        "刺剑",
+        "重刺剑",
+        "斧",
+        "大斧",
+        "槌",
+        "大槌",
+        "连枷",
+        "矛",
+        "大矛",
+        "戟",
+        "镰刀",
+        "拳头",
+        "钩爪",
+        "软鞭",
+        "特大武器",
+        "弓",
+        "大弓",
+        "弩",
+        "弩炮",
+        "小盾",
+        "中盾",
+        "大盾",
+        "手杖",
+        "圣印记",
+        "火把",
+        "拳套"
+      ],
+      "foundAliases": {
+        "曲剑": "小曲",
+        "拳头": "拳套",
+        "手杖": "法",
+        "圣印记": "祷",
+        "特大武器": "特大",
+        "槌": "小槌",
+        "斧": "小斧"
+      },
+      "suppressFound": {
+        "兽爪蜗": [
+          "大弓"
+        ]
+      },
+      "foundOverrides": {
+        "女爵": {
+          "镰刀": {
+            "label": "战技",
+            "ruleId": "F03",
+            "description": "遗物中第一条正面找到类词条为“找到镰刀”，按女爵规则判为战技爵"
+          },
+          "手杖": {
+            "label": "法",
+            "ruleId": "F01",
+            "description": "遗物中第一条正面找到类词条为“找到手杖”"
+          }
+        }
+      },
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E12": {
+      "id": "E12",
+      "label": "轻击",
+      "enabled": true,
+      "order": 300,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "全部",
+          "words": [
+            "强化轻攻击的第一记攻击",
+            "强化轻攻击的第一击"
+          ],
+          "minimum": 3,
+          "mode": "total",
+          "name": "强化轻攻击的第一击/第一记攻击",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E13": {
+      "id": "E13",
+      "label": "美甲",
+      "enabled": true,
+      "order": 310,
+      "roles": [
+        "复仇者"
+      ],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "【复仇者】提升生命力耐力但降低集中力"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "生命力耐力转集中力",
+          "specials": []
+        },
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "武器战技改为炎击",
+            "武器战技改为决心",
+            "出击时的武器附加魔力属性攻击力",
+            "出击时的武器附加火属性攻击力",
+            "出击时的武器附加雷属性攻击力",
+            "出击时的武器附加圣属性攻击力"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "开局炎击/决心/属性攻击附加",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E16": {
+      "id": "E16",
+      "label": "跳劈",
+      "enabled": true,
+      "order": 320,
+      "roles": [
+        "无赖",
+        "追踪者"
+      ],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "武器",
+          "words": [
+            "跳跃攻击"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "跳跃攻击",
+          "specials": []
+        },
+        {
+          "kind": "terms",
+          "source": "武器",
+          "words": [
+            "跳跃攻击",
+            "各持攻击力",
+            "提升双手各持时的攻击力",
+            "近战攻击力"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "跳跃攻击及各持/近战攻击力合计",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E17": {
+      "id": "E17",
+      "label": "跑攻",
+      "enabled": true,
+      "order": 330,
+      "roles": [],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "武器",
+          "words": [
+            "冲刺攻击"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "武器词条冲刺攻击",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E20": {
+      "id": "E20",
+      "label": "弓",
+      "enabled": true,
+      "order": 340,
+      "roles": [
+        "铁之眼"
+      ],
+      "onlyEmpty": false,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "装备",
+          "words": [
+            "射击"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "武器/护符正面词条含射击",
+          "specials": []
+        }
+      ],
+      "description": "武器及护符正面词条中“射击”合计≥{minimum1}，且本步骤尚未命中大弓眼、弩眼",
+      "excludeTags": [
+        "大弓眼",
+        "弩眼"
+      ],
+      "names": [],
+      "bosses": []
+    },
+    "E18": {
+      "id": "E18",
+      "label": "战技",
+      "enabled": true,
+      "order": 350,
+      "roles": [],
+      "onlyEmpty": true,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "战技攻击力"
+          ],
+          "minimum": 1,
+          "mode": "total",
+          "name": "遗物战技攻击力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E02": {
+      "id": "E02",
+      "label": "通用",
+      "enabled": true,
+      "order": 360,
+      "roles": [
+        "隐士"
+      ],
+      "onlyEmpty": true,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "强化魔法",
+            "强化属性",
+            "强化魔力",
+            "提升属性攻击力",
+            "提升魔力攻击力",
+            "提升魔力属性攻击力",
+            "提升火属性攻击力",
+            "提升雷属性攻击力",
+            "提升圣属性攻击力"
+          ],
+          "minimum": 3,
+          "mode": "total",
+          "name": "遗物强化魔法及属性/魔力攻击力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E03": {
+      "id": "E03",
+      "label": "通用",
+      "enabled": true,
+      "order": 370,
+      "roles": [
+        "复仇者"
+      ],
+      "onlyEmpty": true,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "强化祷告",
+            "强化属性",
+            "强化魔力",
+            "提升属性攻击力",
+            "提升魔力攻击力",
+            "提升魔力属性攻击力",
+            "提升火属性攻击力",
+            "提升雷属性攻击力",
+            "提升圣属性攻击力"
+          ],
+          "minimum": 3,
+          "mode": "total",
+          "name": "遗物强化祷告及属性/魔力攻击力",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E04": {
+      "id": "E04",
+      "label": "弓",
+      "enabled": true,
+      "order": 380,
+      "roles": [
+        "铁之眼"
+      ],
+      "onlyEmpty": true,
+      "join": "all",
+      "conditions": [],
+      "description": "角色为铁之眼，判为弓眼",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E19": {
+      "id": "E19",
+      "label": "肉",
+      "enabled": true,
+      "order": 390,
+      "roles": [
+        "守护者"
+      ],
+      "onlyEmpty": true,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "terms",
+          "source": "遗物",
+          "words": [
+            "防御"
+          ],
+          "minimum": 2,
+          "mode": "total",
+          "name": "遗物包含防御",
+          "specials": []
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    },
+    "E21": {
+      "id": "E21",
+      "label": "跳劈",
+      "enabled": true,
+      "order": 400,
+      "roles": [
+        "追踪者"
+      ],
+      "onlyEmpty": true,
+      "join": "all",
+      "conditions": [
+        {
+          "kind": "weapon",
+          "name": "大剑类型武器槽位",
+          "weaponType": "大剑",
+          "nameContains": "",
+          "skill": "",
+          "minimum": 2
+        }
+      ],
+      "description": "",
+      "names": [],
+      "bosses": [],
+      "excludeTags": []
+    }
+  },
+  "policy": {
+    "dropped": [
+      "刀执",
+      "刺剑学",
+      "双转蜗",
+      "大剑追",
+      "小槌修",
+      "戟鹰",
+      "槌修",
+      "法隐",
+      "特大赖",
+      "祷蜗",
+      "蓄力修",
+      "蓄力学",
+      "蓄力执",
+      "蓄力爵",
+      "蓄力眼",
+      "蓄力蜗",
+      "蓄力追",
+      "蓄力隐",
+      "蓄力鹰",
+      "跳劈修",
+      "跳劈学",
+      "跳劈执",
+      "跳劈爵",
+      "跳劈眼",
+      "跳劈蜗",
+      "跳劈隐",
+      "跳劈鹰",
+      "镰刀爵"
+    ],
+    "magic": [
+      "挖石",
+      "爆散",
+      "荆棘",
+      "辉剑",
+      "迅剑",
+      "重力",
+      "隐形"
+    ]
+  },
+  "internal": {
+    "duplicate_effect": {
+      "id": "duplicate_effect",
+      "title": "遗物内重复词条",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "excess_negative": {
+      "id": "excess_negative",
+      "title": "负面词条数量过多",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "invalid_negative_combination": {
+      "id": "invalid_negative_combination",
+      "title": "负面词条无法匹配槽池",
+      "enabled": true,
+      "category": "auto",
+      "show": false,
+      "explanation": "{message}"
+    },
+    "invalid_positive_combination": {
+      "id": "invalid_positive_combination",
+      "title": "正面词条无法匹配槽池",
+      "enabled": true,
+      "category": "auto",
+      "show": false,
+      "explanation": "{message}"
+    },
+    "missing_negative": {
+      "id": "missing_negative",
+      "title": "缺少负面词条",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "mutually_exclusive": {
+      "id": "mutually_exclusive",
+      "title": "词条互斥",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "negative_in_positive": {
+      "id": "negative_in_positive",
+      "title": "负面词条位于正面槽",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "ordinary_negative": {
+      "id": "ordinary_negative",
+      "title": "普通遗物出现负面",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "positive_count": {
+      "id": "positive_count",
+      "title": "正面词条数量",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "positive_in_negative": {
+      "id": "positive_in_negative",
+      "title": "正面词条位于负面槽",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "positive_order": {
+      "id": "positive_order",
+      "title": "正面词条顺序",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "unknown_effect": {
+      "id": "unknown_effect",
+      "title": "效果编号在已核实版本中未定义",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "unknown_template": {
+      "id": "unknown_template",
+      "title": "遗物编号在已核实版本中不存在",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "unrollable_negative": {
+      "id": "unrollable_negative",
+      "title": "负面词条不在生成池",
+      "enabled": true,
+      "category": "auto",
+      "show": false,
+      "explanation": "{message}"
+    },
+    "unrollable_positive": {
+      "id": "unrollable_positive",
+      "title": "正面词条不在生成池",
+      "enabled": true,
+      "category": "auto",
+      "show": false,
+      "explanation": "{message}"
+    },
+    "visible_missing_negative": {
+      "id": "visible_missing_negative",
+      "title": "可见缺少负面",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "visible_negative_count": {
+      "id": "visible_negative_count",
+      "title": "可见负面数量",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "visible_positive_count": {
+      "id": "visible_positive_count",
+      "title": "可见正面数量",
+      "enabled": true,
+      "category": "auto",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "official_positive_mismatch": {
+      "id": "official_positive_mismatch",
+      "title": "官方遗物正面词条不一致",
+      "enabled": true,
+      "show": true,
+      "category": "auto",
+      "explanation": "{message}"
+    },
+    "official_negative_mismatch": {
+      "id": "official_negative_mismatch",
+      "title": "官方遗物负面词条不一致",
+      "enabled": true,
+      "show": true,
+      "category": "auto",
+      "explanation": "{message}"
+    }
+  }
+}

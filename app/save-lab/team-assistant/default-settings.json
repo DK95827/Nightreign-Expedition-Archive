@@ -1,0 +1,29 @@
+{
+  "overlayMaxWidth": 720,
+  "overlayFontSize": 20.0,
+  "overlayTextOpacity": 0.99,
+  "overlayBarOpacity": 1.0,
+  "overlayBackgroundOpacity": 0.0,
+  "overlayOutline": false,
+  "overlayOutlineWidth": 0.35,
+  "showAllFields": true,
+  "displayFields": [
+    "styles",
+    "steam",
+    "notes",
+    "playtime",
+    "etwPing",
+    "quality"
+  ],
+  "panelTheme": "light",
+  "autoSwitchSaveAccount": true,
+  "recentSyncLimit": 5,
+  "defaultImportScope": {
+    "modes": [
+      "deep"
+    ],
+    "playerCounts": [
+      3
+    ]
+  }
+}

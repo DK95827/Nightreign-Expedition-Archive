@@ -1,0 +1,83 @@
+'use strict';
+// Every view writes the same canonical cells. No copied role/style lists.
+const effectiveUI={data:null,config:null,etag:'',tab:'term',effect:null,role:'复仇者',style:'战技',roleStyle:'*',styleRole:'*',mode:'all',query:'',dirty:false,editRevision:0,saving:false};
+function effectiveMark(){effectiveUI.editRevision=(effectiveUI.editRevision||0)+1;effectiveUI.dirty=true;$('effectiveStatus').textContent='有未保存修改';}
+function effectiveRows(eid){return effectiveUI.config.cells.filter(c=>c.effectId===eid);}
+function effectiveAllowed(rows,role,style){const matches=rows.filter(c=>(c.role==='*'||c.role===role)&&(c.style==='*'||c.style===style));if(!matches.length)return false;const rank=c=>Number(c.role!=='*')+Number(c.style!=='*'),best=Math.max(...matches.map(rank));return matches.filter(c=>rank(c)===best).every(c=>c.allow);}
+function effectiveSet(eid,role,style,allow){if(allow&&!effectiveScopeAllowed(eid,role,style)){toast('找到类仅对对应武器流派有效；其他适用范围请到“判定与互斥设置”添加例外');return;}let cell=effectiveUI.config.cells.find(c=>c.effectId===eid&&c.role===role&&c.style===style);if(!allow&&(role==='*'||style==='*')){if(cell)effectiveUI.config.cells.splice(effectiveUI.config.cells.indexOf(cell),1);effectiveMark();return;}if(cell)cell.allow=allow;else effectiveUI.config.cells.push({effectId:eid,mode:effectiveUI.mode,role,style,allow});effectiveMark();}
+function effectiveScopeAllowed(){return true;}
+function effectiveOptions(values,selected,all){return (all?`<option value="*">${all}</option>`:'')+values.map(v=>`<option value="${esc(v)}"${v===selected?' selected':''}>${esc(v)}</option>`).join('');}
+function effectiveTerms(){const q=keywordText(effectiveUI.query);return effectiveUI.data.effects.filter(e=>!q||keywordText([e.name,e.id].join(' ')).includes(q));}
+function effectiveOrigin(rows,role,style){const hits=rows.filter(c=>c.allow&&(c.role==='*'||c.role===role)&&(c.style==='*'||c.style===style));return [...new Set(hits.map(c=>c.role==='*'?(c.style==='*'?'全部角色公共':'流派共用'):c.style==='*'?'角色公共':'角色＋流派'))].join('／');}
+function effectiveOrderedTerms(terms,role,style){
+ const byId=new Map();for(const cell of effectiveUI.config.cells){if(!byId.has(cell.effectId))byId.set(cell.effectId,[]);byId.get(cell.effectId).push(cell)}
+ const rows=terms.map(effect=>{const rules=byId.get(effect.id)||[];return {effect,rules,on:effectiveAllowed(rules,role,style)}});
+ return rows.filter(row=>row.on).concat(rows.filter(row=>!row.on));
+}
+function renderEffective(){
+ const u=effectiveUI;if(!u.config)return;renderCePolicyControls('effectiveAutoControls',['perfect','suspected'],$('effectiveBody'));$('effectiveSearch').disabled=!['term','role','style'].includes(u.tab);const terms=effectiveTerms(),styles=ruleDisplayGroups(u.data.styles).flat(),roles=u.data.roles;
+ $('effectiveEnabled').checked=u.config.enabled;$('effectiveMissing').value=u.config.settings.suspectedMissing??1;$('effectiveMinFullRelics').value=u.config.settings.suspectedMinFullRelics??0;
+ document.querySelectorAll('[data-effective-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.effectiveTab===u.tab));
+ let html='';
+ if(u.tab==='conditional'){renderConditionalGrants();return;}
+ if(u.tab==='settings'){renderEffectiveSettings();return;}
+ if(u.tab==='term'){
+  if(!terms.some(e=>e.id===u.effect))u.effect=terms[0]?.id;
+  const e=u.data.effects.find(e=>e.id===u.effect);html=`<label>词条<select id="effectiveTermSelect">${terms.map(e=>`<option value="${e.id}"${e.id===u.effect?' selected':''}>${esc(e.name)} [${e.id}]</option>`).join('')}</select></label>`;
+  if(e){const rows=effectiveRows(e.id),direct=(r,s)=>rows.find(c=>c.role===r&&c.style===s)?.allow===true;
+   html+=`<div class="effective-scope"><h3>对哪些角色的全部流派有效</h3><div class="effective-checks">${roles.map(r=>`<label><input type="checkbox" data-effective-role="${esc(r)}" ${effectiveScopeAllowed(e.id,r,'*')?'':'disabled'} ${direct(r,'*')?'checked':''}>${esc(r)}</label>`).join('')}</div></div>`;
+   html+=`<details class="effective-scope"><summary>对哪些流派有效（不限定角色）</summary><div class="effective-checks">${ruleDisplayGroups(styles).map(group=>`<div class="effective-style-group">${group.map(s=>`<label><input type="checkbox" data-effective-style="${esc(s)}" ${effectiveScopeAllowed(e.id,'*',s)?'':'disabled'} ${direct('*',s)?'checked':''}>${esc(s)}</label>`).join('')}</div>`).join('')}</div></details>`;
+   html+=`<div class="effective-scope"><h3>指定角色＋流派</h3><div class="effective-toolbar"><select id="effectivePairRole">${effectiveOptions(roles,u.role)}</select><input id="effectivePairStyle" placeholder="流派，不带角色简称" list="effectiveStyleChoices"><button id="effectivePairAllow">设为有效</button><button id="effectivePairDeny">设为无效</button></div></div>`;
+   html+=`<div class="effective-scope"><h3>本词条已有规则</h3>${rows.map(c=>`<div class="effective-cell"><span>${esc(c.role==='*'?'所有角色':c.role)} ／ ${esc(c.style==='*'?'全部流派':c.style)} ／ ${c.allow?'有效':'排除'}</span><button data-effective-remove="${u.config.cells.indexOf(c)}">删除这项规则</button></div>`).join('')||'<p>尚未设置</p>'}</div>`;
+   const profile=e.activation||{},over=u.config.stackOverrides[String(e.id)]||{};
+   html+=`<details class="effective-scope"><summary>重复／互斥规则与依据</summary><p>${(profile.evidence||[]).map(esc).join('<br>')}</p><p class="hint">${esc((profile.groups||[]).join('、')||'没有已识别的重复互斥组')}。生成兼容组不用于整套生效判断。</p><div class="effective-toolbar"><select id="effectiveStackMode">${[['parameter','按现有生效规则'],['stack','允许同效果重复有效'],['once','同效果最多一次'],['unknown','尚未核实，不判全有效']].map(([v,t])=>`<option value="${v}"${(over.mode||'parameter')===v?' selected':''}>${t}</option>`).join('')}</select><input id="effectiveStackGroup" value="${esc(over.group||'')}" placeholder="额外互斥组，同组仅第一条有效"></div></details>`;
+  }
+ }else if(u.tab==='role'||u.tab==='style'){
+  const role=u.tab==='role'?u.role:u.styleRole,style=u.tab==='style'?u.style:u.roleStyle;
+  html+=u.tab==='role'?`<div class="effective-toolbar"><label>角色<select id="effectiveRoleSelect">${effectiveOptions(roles,u.role)}</select></label><label>范围<select id="effectiveRoleStyle">${effectiveOptions(styles,u.roleStyle,'角色公共（全部流派）')}</select></label></div>`:`<div class="effective-toolbar"><label>流派<select id="effectiveStyleSelect">${effectiveOptions(styles,u.style)}</select></label><label>角色<select id="effectiveStyleRole">${effectiveOptions(roles,u.styleRole,'流派共用（全部角色）')}</select></label></div>`;
+  html+='<div class="effective-term-grid">'+effectiveOrderedTerms(terms,role,style).map(({effect:e,rules:rows,on})=>{return `<label class="effective-term-row"><input type="checkbox" data-effective-cell="${e.id}" ${effectiveScopeAllowed(e.id,role,style)?'':'disabled'} ${on?'checked':''}><span>${esc(e.name)}<small>${esc(effectiveOrigin(rows,role,style))}</small></span></label>`}).join('')+'</div>';
+ }
+
+ $('effectiveBody').innerHTML=html;$('effectiveStyleChoices').innerHTML=styles.map(s=>`<option value="${esc(s)}"></option>`).join('');
+ const bind=(id,fn)=>{const e=$(id);if(e)e.onchange=fn;};
+ bind('effectiveTermSelect',e=>{u.effect=Number(e.target.value);renderEffective()});
+ for(const [id,key] of [['effectiveRoleSelect','role'],['effectiveRoleStyle','roleStyle'],['effectiveStyleSelect','style'],['effectiveStyleRole','styleRole']])bind(id,e=>{u[key]=e.target.value;renderEffective()});
+ bind('effectiveStackMode',()=>{u.config.stackOverrides[String(u.effect)]={mode:$('effectiveStackMode').value,group:$('effectiveStackGroup').value.trim()};effectiveMark()});bind('effectiveStackGroup',()=>{u.config.stackOverrides[String(u.effect)]={mode:$('effectiveStackMode').value,group:$('effectiveStackGroup').value.trim()};effectiveMark()});
+ for(const [id,allow] of [['effectivePairAllow',true],['effectivePairDeny',false]])if($(id))$(id).onclick=()=>{const style=$('effectivePairStyle').value.trim();if(!style)return;effectiveSet(u.effect,$('effectivePairRole').value,style,allow);if(!styles.includes(style))styles.push(style);renderEffective()};
+}
+function effectivePreviewHtml(r){return `<h3>${esc(r.name)} · ${esc(r.role)} · ${esc(r.tags.join('、'))}</h3><p>${r.perfect?'完美遗物':r.suspected?'疑似CE':'未命中完美／疑似CE'}：${esc(r.reason)}</p>`+[...new Set(r.occurrences.map(o=>o.slot))].map(slot=>`<section><h4>遗物 ${slot}</h4>${r.occurrences.filter(o=>o.slot===slot).map(o=>`<p class="${o.effective?'':'negative'}">${o.official?'官方 · ':''}${o.effective?'✓':'×'} ${esc(o.name)}${o.matchedStyles.length?' · '+esc(o.matchedStyles.join('、')):''}${o.matchedConditions?.length?' · 搭配：'+esc(o.matchedConditions.join('、')):''}${o.reasons.length?' · '+esc(o.reasons.join('；')):''}</p>`).join('')}</section>`).join('');}
+async function openEffectiveEditor(){
+ const controls=[...document.querySelectorAll('[data-effective-tab],#effectiveSave,#effectivePreview,#effectiveExport,#effectiveImport,#effectiveSearch,#effectiveEnabled,#effectiveMissing,#effectiveMinFullRelics')];controls.forEach(e=>e.disabled=true);effectiveUI.config=null;$('effectiveBody').textContent='正在读取规则…';
+ try{await flush();await refreshCePolicy();const data=await api('/api/effective-rules');effectiveUI.data=data;effectiveUI.config=structuredClone(data.config);effectiveUI.etag=data.etag;effectiveUI.dirty=false;$('effectiveStatus').textContent='保存后网页与浮窗共用这份规则。';}
+ catch(e){$('effectiveBody').textContent='规则读取失败：'+e.message;toast(e.message)}
+ finally{controls.forEach(e=>e.disabled=false);if(effectiveUI.config)renderEffective();}
+}
+
+
+document.querySelectorAll('[data-effective-tab]').forEach(b=>b.onclick=()=>{try{if(effectiveUI.tab==='conditional')collectConditionalGrants();}catch(e){return toast(e.message)}effectiveUI.tab=b.dataset.effectiveTab;renderEffective()});
+$('effectiveSearch').oninput=e=>{effectiveUI.query=e.target.value;renderEffective()};$('effectiveEnabled').onchange=e=>{effectiveUI.config.enabled=e.target.checked;effectiveMark()};
+$('effectiveBody').onchange=e=>{const t=e.target;if(t.dataset.effectiveRole!==undefined)effectiveSet(effectiveUI.effect,t.dataset.effectiveRole,'*',t.checked);if(t.dataset.effectiveStyle!==undefined)effectiveSet(effectiveUI.effect,'*',t.dataset.effectiveStyle,t.checked);if(t.dataset.effectiveCell!==undefined)effectiveSet(Number(t.dataset.effectiveCell),effectiveUI.tab==='role'?effectiveUI.role:effectiveUI.styleRole,effectiveUI.tab==='role'?effectiveUI.roleStyle:effectiveUI.style,t.checked);};
+$('effectiveBody').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.effectiveRemove!==undefined){effectiveUI.config.cells.splice(Number(b.dataset.effectiveRemove),1);effectiveMark();renderEffective()}};
+$('effectiveSave').onclick=async()=>{
+ if(effectiveUI.saving)return;
+ try{
+  if(effectiveUI.tab==='conditional')collectConditionalGrants();
+  effectiveUI.saving=true;$('effectiveSave').disabled=true;
+  const revision=effectiveUI.editRevision||0,payload=structuredClone(effectiveUI.config);
+  $('effectiveStatus').textContent='正在保存规则…';
+  const result=await api('/api/effective-rules/save',{config:payload,etag:effectiveUI.etag});
+  effectiveUI.etag=result.etag;
+  if((effectiveUI.editRevision||0)===revision){effectiveUI.config=result.config;effectiveUI.dirty=false;$('effectiveStatus').textContent='规则已保存；查看判据时按新规则计算。';}
+  else{effectiveUI.config.revision=result.config.revision;effectiveUI.dirty=true;$('effectiveStatus').textContent='已保存提交时的规则；后续修改尚未保存。';}
+  recordCache.clear();
+ }catch(error){$('effectiveStatus').textContent=error.message;}
+ finally{effectiveUI.saving=false;$('effectiveSave').disabled=false;}
+};
+
+$('effectivePreview').onclick=async()=>{try{if(effectiveUI.tab==='conditional')collectConditionalGrants();const r=await api('/api/effective-rules/preview',{recordId:state.current?.id,config:effectiveUI.config});$('effectivePreviewResult').innerHTML=effectivePreviewHtml(r)}catch(e){$('effectivePreviewResult').textContent=e.message}};
+$('effectiveExport').onclick=()=>{if(effectiveUI.tab==='conditional'){try{collectConditionalGrants()}catch(e){return toast(e.message)}}const blob=new Blob([JSON.stringify(effectiveUI.config,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='有效词条规则.json';a.click();URL.revokeObjectURL(url)};
+$('effectiveImport').onclick=()=>$('effectiveImportFile').click();$('effectiveImportFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text());if(data.schemaVersion!==1||!Array.isArray(data.cells))throw Error('不是有效词条规则文件');effectiveUI.config=data;effectiveMark();renderEffective()}catch(e){toast(e.message)}};
+
+$('effectiveMissing').onchange=()=>{const n=Number($('effectiveMissing').value);if(!Number.isInteger(n)||n<0||n>18)return toast('请输入0～18的整数');effectiveUI.config.settings.suspectedMissing=n;effectiveMark();};
+
+$('effectiveMinFullRelics').onchange=()=>{const n=Number($('effectiveMinFullRelics').value);if(!Number.isInteger(n)||n<0||n>6)return toast('请输入0～6的整数');effectiveUI.config.settings.suspectedMinFullRelics=n;effectiveMark();};

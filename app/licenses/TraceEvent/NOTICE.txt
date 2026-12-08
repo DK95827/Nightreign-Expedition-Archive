@@ -1,0 +1,2 @@
+Microsoft.Diagnostics.Tracing.TraceEvent 2.0.76 and bundled components, from the official NuGet package (Microsoft/perfview), MIT. Native binaries redistributed from the same package. ETW sampling code is adapted from SteamP2PInfo (William Tremblay / HiKi), MIT; see licenses/SteamP2PInfo. Changes: unique ETW session name, sample readiness/count/age, daemon thread and session cleanup.
+System.Runtime.CompilerServices.Unsafe 4.5.2 (Microsoft, MIT) is a required transitive runtime dependency, redistributed from its official NuGet package.

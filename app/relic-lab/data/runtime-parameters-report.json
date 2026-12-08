@@ -1,0 +1,10 @@
+{
+  "replacedBytes": 72442696,
+  "compiledBytes": 552842,
+  "uncompressedBytes": 15720635,
+  "historicalVersions": 17,
+  "originalTableCopies": 54,
+  "distinctTables": 23,
+  "officialRelics": 120,
+  "output": "outputs\\compact-parameters-20261206\\data\\relic-runtime.json.gz"
+}

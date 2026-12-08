@@ -1,0 +1,16 @@
+{
+  "project": "Hapfel1/er-save-manager",
+  "commit": "bde1359ee47b6381b54fcd6bf6b7229b86cd483d",
+  "license": "MIT",
+  "licenseUrl": "https://github.com/Hapfel1/er-save-manager/blob/bde1359ee47b6381b54fcd6bf6b7229b86cd483d/LICENSE",
+  "sourceUrl": "https://github.com/Hapfel1/er-save-manager/blob/bde1359ee47b6381b54fcd6bf6b7229b86cd483d/src/er_save_manager/games/NR/parser.py",
+  "upstreamParserSha256": "4347daf25c9aa903b6d3cee90a118009b6c89c104ca03ff5ce66bfaf8c9648b9",
+  "licenseSha256": "d50b6f5b22971b3e53912a1b4f09a77cf99c20853f451126721caf830c715e13",
+  "extracted": [
+    "AES key",
+    "IV size",
+    "_decrypt_entry",
+    "_encrypt_entry"
+  ],
+  "adaptation": "Use existing PyCryptodome AES-CBC backend instead of cryptography; retain in-memory function interfaces. No later restricted-version code included."
+}

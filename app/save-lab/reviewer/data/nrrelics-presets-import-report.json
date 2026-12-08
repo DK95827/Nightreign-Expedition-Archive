@@ -1,0 +1,8382 @@
+{
+  "source": "(local import source)",
+  "sourceSha256": "a93de0666234928424a87c74f8cbac01d4f73aa46f33fd77f122bc3a11b2a276",
+  "presets": 222,
+  "roles": {
+    "追踪者": 35,
+    "守护者": 27,
+    "铁之眼": 18,
+    "女爵": 24,
+    "无赖": 22,
+    "复仇者": 20,
+    "隐士": 19,
+    "执行者": 19,
+    "学者": 16,
+    "送葬者": 22
+  },
+  "convertedEffectReferences": 7014,
+  "excludedReferences": 880,
+  "excluded": [
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C16_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C16_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C17_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C17_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C18_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C18_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C19_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C19_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C20_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C20_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C21_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C21_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C22_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C22_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C23_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C23_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C24_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C24_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C25_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C25_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C26_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C26_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C26_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C27_dagger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C27_dagger_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C27_scythe_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C27_scythe_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C27_colossal_weapon_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C27_colossal_weapon_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C28_greatshield_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C28_greatshield_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C28_greatbow_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C28_greatbow_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C28_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C28_greatsword_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C29_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C29_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W4_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W4_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W5_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W5_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W6_normal",
+      "text": "出现异常状态量表时，能缓慢提升攻击力",
+      "candidateIds": [
+        7037700
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W6_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W6_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_glintblade_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_glintblade_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_glintblade_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_glintblade_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_crystalian_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_crystalian_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_crystalian_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_crystalian_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_thorn_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_thorn_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_thorn_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_thorn_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_carian_sword_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_carian_sword_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_carian_sword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_carian_sword_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_digger_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_digger_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_digger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_digger_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_invisible_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_invisible_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_invisible_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_invisible_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_gravity_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_gravity_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_gravity_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W7_gravity_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_frenzy_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_frenzy_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_frenzy_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_frenzy_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_frenzy_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_golden_order_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_golden_order_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_golden_order_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_golden_order_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_golden_order_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_giant_flame_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_giant_flame_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_giant_flame_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_giant_flame_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_giant_flame_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_dragon_communion_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_dragon_communion_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_dragon_communion_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_dragon_communion_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_dragon_communion_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_godskin_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_godskin_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_godskin_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_godskin_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_godskin_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_ancient_dragon_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_ancient_dragon_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_ancient_dragon_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_ancient_dragon_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_ancient_dragon_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_beast_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_beast_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_beast_normal",
+      "text": "【追踪者】提升智力、信仰，但降低力气、灵巧",
+      "candidateIds": [
+        6640100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_beast_normal",
+      "text": "【追踪者】提升集中力，但降低生命力",
+      "candidateIds": [
+        6640000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_W8_beast_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C30_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C30_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C30_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C30_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C31_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C31_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C31_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C31_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C32_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C32_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C32_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C32_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C33_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C33_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C33_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C33_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C34_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C34_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C34_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C34_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C35_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C35_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C35_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C35_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C36_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C36_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C36_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C36_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C37_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C37_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C37_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C37_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C38_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C38_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C38_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C38_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C39_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C39_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C39_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C39_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C40_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C40_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C40_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_dagger_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_dagger_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_dagger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_dagger_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_scythe_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_scythe_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_scythe_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_scythe_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_colossal_weapon_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_colossal_weapon_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_colossal_weapon_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C41_colossal_weapon_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatshield_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatshield_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatshield_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatshield_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatbow_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatbow_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatbow_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatbow_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatsword_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatsword_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C42_greatsword_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C43_normal",
+      "text": "【守护者】提升力气、灵巧，但降低生命力",
+      "candidateIds": [
+        6641000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C43_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C43_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G1_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G1_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G2_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G2_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_frenzy_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_frenzy_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_frenzy_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_golden_order_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_golden_order_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_golden_order_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_giant_flame_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_giant_flame_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_giant_flame_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_dragon_communion_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_dragon_communion_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_dragon_communion_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_godskin_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_godskin_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_godskin_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_ancient_dragon_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_ancient_dragon_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G3_ancient_dragon_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G4_normal",
+      "text": "【守护者】提升集中力、信仰，但降低生命力",
+      "candidateIds": [
+        6641100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G4_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_G4_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C01_normal",
+      "text": "【铁之眼】提升感应，但降低灵巧",
+      "candidateIds": [
+        6642000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C01_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C02_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C02_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C02_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C03_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C03_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C03_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C04_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C04_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C04_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C05_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C05_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C06_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C06_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C06_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C07_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C07_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C08_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C08_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C08_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C09_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C09_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C09_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C10_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C10_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C10_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C11_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C11_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C11_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C12_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C12_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C12_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C13_dagger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C13_dagger_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C13_scythe_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C13_scythe_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C14_greatshield_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C14_greatshield_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C14_greatshield_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C14_greatbow_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C14_greatbow_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C14_greatbow_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C14_greatsword_normal",
+      "text": "【铁之眼】提升生命力、力气，但降低灵巧",
+      "candidateIds": [
+        6642100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C14_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C14_greatsword_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C15_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_C15_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D01_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D01_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D01_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D01_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D02_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D02_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D02_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D02_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D03_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D03_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D03_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D03_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D04_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D04_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D04_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D04_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D05_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D05_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D05_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D05_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D06_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D06_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D06_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D06_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D07_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D07_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D07_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D07_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D08_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D08_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D08_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D08_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D09_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D09_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D09_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D09_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D10_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D10_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D10_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D10_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D11_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D11_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D11_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatsword_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatsword_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatsword_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatbow_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatbow_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatbow_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatbow_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatshield_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatshield_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatshield_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D12_greatshield_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D13_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D13_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D13_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D14_dagger_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D14_dagger_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D14_dagger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D14_dagger_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D14_scythe_normal",
+      "text": "【女爵】提升集中力、信仰，但降低智力",
+      "candidateIds": [
+        6643100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D14_scythe_normal",
+      "text": "【女爵】提升生命力、力气，但降低集中力",
+      "candidateIds": [
+        6643000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D14_scythe_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D14_scythe_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_glintblade_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_glintblade_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_glintblade_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_crystalian_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_crystalian_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_crystalian_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_thorn_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_thorn_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_thorn_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_carian_sword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_carian_sword_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_carian_sword_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_digger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_digger_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_digger_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_invisible_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_invisible_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_invisible_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_gravity_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_gravity_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_D15_gravity_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R01_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R02_normal",
+      "text": "出现异常状态量表时，能缓慢提升攻击力",
+      "candidateIds": [
+        7037700
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R02_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R03_normal",
+      "text": "【无赖】提升感应，但降低生命力",
+      "candidateIds": [
+        6644100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R03_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R04_normal",
+      "text": "【无赖】提升感应，但降低生命力",
+      "candidateIds": [
+        6644100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R04_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R04_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R05_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R06_normal",
+      "text": "【无赖】提升感应，但降低生命力",
+      "candidateIds": [
+        6644100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R06_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R07_normal",
+      "text": "【无赖】提升感应，但降低生命力",
+      "candidateIds": [
+        6644100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R07_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R08_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R08_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R09_normal",
+      "text": "【无赖】提升感应，但降低生命力",
+      "candidateIds": [
+        6644100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R09_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R09_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R10_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R10_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R11_normal",
+      "text": "【无赖】提升感应，但降低生命力",
+      "candidateIds": [
+        6644100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R11_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R11_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R12_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R12_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R13_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R14_greatsword_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R14_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R14_colossal_weapon_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R14_colossal_weapon_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_glintblade_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_glintblade_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_glintblade_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_crystalian_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_crystalian_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_crystalian_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_thorn_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_thorn_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_thorn_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_carian_sword_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_carian_sword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_carian_sword_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_digger_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_digger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_digger_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_invisible_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_invisible_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_invisible_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_gravity_normal",
+      "text": "【无赖】提升集中力、智力，但降低生命力、耐力",
+      "candidateIds": [
+        6644000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_gravity_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_R15_gravity_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V01_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V01_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V02_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V02_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V03_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V03_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V04_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V04_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V05_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V05_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V06_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V06_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V07_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V07_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V08_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V08_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V09_greatsword_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V09_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V09_greatbow_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V09_greatbow_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V09_greatshield_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V09_greatshield_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V10_greatsword_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V10_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V10_colossal_weapon_normal",
+      "text": "【复仇者】提升力气，但降低信仰",
+      "candidateIds": [
+        6645100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V10_colossal_weapon_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V11_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V11_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V12_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V12_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V13_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V13_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V14_giant_flame_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V14_giant_flame_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V14_godskin_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V14_godskin_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V14_frenzy_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V14_frenzy_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V17_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_V17_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H01_normal",
+      "text": "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰",
+      "candidateIds": [
+        6646000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H01_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H01_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H02_normal",
+      "text": "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰",
+      "candidateIds": [
+        6646000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H02_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H02_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H03_greatsword_normal",
+      "text": "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰",
+      "candidateIds": [
+        6646000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H03_greatsword_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H03_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H03_dagger_normal",
+      "text": "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰",
+      "candidateIds": [
+        6646000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H03_dagger_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H03_dagger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H03_scythe_normal",
+      "text": "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰",
+      "candidateIds": [
+        6646000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H03_scythe_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H03_scythe_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H04_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H04_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H04_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H05_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H05_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H05_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H06_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H06_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H06_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H07_digger_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H07_digger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H07_digger_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H07_crystalian_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H07_crystalian_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H07_crystalian_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H07_gravity_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H07_gravity_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H07_gravity_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H08_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H08_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H08_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_frenzy_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_frenzy_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_frenzy_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_golden_order_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_golden_order_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_golden_order_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_giant_flame_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_giant_flame_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_giant_flame_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_dragon_communion_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_dragon_communion_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_dragon_communion_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_godskin_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_godskin_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_godskin_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_ancient_dragon_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_ancient_dragon_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H11_ancient_dragon_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H17_normal",
+      "text": "【隐士】提升智力、信仰，但降低集中力",
+      "candidateIds": [
+        6646100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H17_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_H17_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E01_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E01_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E02_normal",
+      "text": "【执行者】提升生命力、耐力，但降低感应",
+      "candidateIds": [
+        6647000
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E02_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E02_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E03_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E03_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E03_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E04_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E04_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E04_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E05_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E05_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E05_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E06_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E06_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E06_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E07_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E07_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E07_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E08_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E08_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E08_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E09_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E09_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E09_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E10_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E10_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E10_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E11_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E11_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E11_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E12_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E12_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E12_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E13_greatsword_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E13_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E13_greatsword_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E13_greatbow_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E13_greatbow_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E13_greatbow_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E13_greatshield_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E13_greatshield_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E13_greatshield_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E14_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E14_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E14_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E15_dagger_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E15_dagger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E15_dagger_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E15_scythe_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E15_scythe_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E15_scythe_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E16_normal",
+      "text": "【执行者】提升灵巧、感应，但降低生命力",
+      "candidateIds": [
+        6647100
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E16_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E16_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_E16_normal",
+      "text": "出现异常状态量表时，能缓慢提升攻击力",
+      "candidateIds": [
+        7037700
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S01_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S01_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S02_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S02_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S02_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S03_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S03_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S03_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S04_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S04_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S04_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S05_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S05_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S05_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S06_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S06_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S06_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S07_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S07_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S07_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S08_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S08_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S08_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S09_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S09_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S09_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S10_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S10_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S10_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S11_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S11_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S11_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S12_dagger_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S12_dagger_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S12_dagger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S12_scythe_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S12_scythe_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S12_scythe_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_dagger_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_dagger_normal",
+      "text": "出现异常状态量表时，能缓慢提升攻击力",
+      "candidateIds": [
+        7037700
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_dagger_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_dagger_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_scythe_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_scythe_normal",
+      "text": "出现异常状态量表时，能缓慢提升攻击力",
+      "candidateIds": [
+        7037700
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_scythe_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_scythe_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_greatsword_normal",
+      "text": "【学者】提升耐力、灵巧，但降低智力、感应",
+      "candidateIds": [
+        6647300
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_greatsword_normal",
+      "text": "出现异常状态量表时，能缓慢提升攻击力",
+      "candidateIds": [
+        7037700
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_greatsword_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_S13_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U01_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U01_normal",
+      "text": "攻击命中时，能恢复精力+1",
+      "candidateIds": [
+        7100110,
+        7100190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U01_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U01_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U02_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U02_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U02_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U03_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U03_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U04_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U04_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U04_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U05_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U05_normal",
+      "text": "攻击命中时，能恢复精力+1",
+      "candidateIds": [
+        7100110,
+        7100190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U05_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U05_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U06_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U06_normal",
+      "text": "攻击命中时，能恢复精力+1",
+      "candidateIds": [
+        7100110,
+        7100190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U06_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U06_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U07_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U07_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U07_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U08_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U08_normal",
+      "text": "攻击命中时，能恢复精力+1",
+      "candidateIds": [
+        7100110,
+        7100190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U08_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U08_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U09_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U09_normal",
+      "text": "攻击命中时，能恢复精力+1",
+      "candidateIds": [
+        7100110,
+        7100190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U09_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U09_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U10_greatsword_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U10_greatsword_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U10_greatsword_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U10_greatbow_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U10_greatbow_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U10_greatbow_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U10_greatshield_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U10_greatshield_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U10_greatshield_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U11_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U11_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U11_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U12_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U12_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U13_normal",
+      "text": "【送葬者】提升灵巧，但降低生命力、信仰",
+      "candidateIds": [
+        6647400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U13_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U13_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_frenzy_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_frenzy_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_frenzy_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_golden_order_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_golden_order_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_golden_order_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_giant_flame_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_giant_flame_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_giant_flame_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_dragon_communion_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_dragon_communion_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_dragon_communion_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_godskin_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_godskin_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_godskin_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_ancient_dragon_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_ancient_dragon_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_ancient_dragon_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_beast_normal",
+      "text": "提升血量上限",
+      "candidateIds": [
+        6610400,
+        7000090
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_beast_normal",
+      "text": "提升专注值上限",
+      "candidateIds": [
+        6610500,
+        7000190
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "normal_dedicated",
+      "preset": "build_U14_beast_normal",
+      "text": "提升精力上限",
+      "candidateIds": [
+        6610600,
+        7000290
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_glintblade_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_glintblade_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_crystalian_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_crystalian_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_thorn_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_thorn_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_carian_sword_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_carian_sword_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_digger_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_digger_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_invisible_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_invisible_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_gravity_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W7_gravity_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_frenzy_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_frenzy_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_golden_order_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_golden_order_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_giant_flame_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_giant_flame_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_dragon_communion_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_dragon_communion_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_godskin_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_godskin_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_ancient_dragon_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_ancient_dragon_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_beast_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_W8_beast_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_frenzy_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_frenzy_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_golden_order_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_golden_order_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_giant_flame_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_giant_flame_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_dragon_communion_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_dragon_communion_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_godskin_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_godskin_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_ancient_dragon_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G3_ancient_dragon_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G4_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_G4_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C01_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C02_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C03_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C04_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C05_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C06_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C07_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C08_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C09_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C10_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C11_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C12_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C13_dagger_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C13_scythe_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C14_greatshield_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C14_greatbow_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C14_greatsword_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_C15_deepnight",
+      "text": "出击时的武器，附加异常状态中毒",
+      "candidateIds": [
+        7120500
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D01_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D01_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_glintblade_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_glintblade_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_crystalian_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_crystalian_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_thorn_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_thorn_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_carian_sword_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_carian_sword_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_digger_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_digger_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_invisible_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_invisible_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_gravity_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_D15_gravity_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R01_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R02_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R03_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R04_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R05_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R06_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R07_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R08_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R09_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R10_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R11_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R12_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R13_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R14_greatsword_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R14_colossal_weapon_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_glintblade_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_glintblade_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_glintblade_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_crystalian_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_crystalian_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_crystalian_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_thorn_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_thorn_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_thorn_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_carian_sword_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_carian_sword_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_carian_sword_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_digger_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_digger_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_digger_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_invisible_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_invisible_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_invisible_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_gravity_deepnight",
+      "text": "受到攻击时，能提升攻击力",
+      "candidateIds": [
+        7032200
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_gravity_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_R15_gravity_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V11_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V11_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V12_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V12_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V13_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V13_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V14_giant_flame_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V14_giant_flame_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V14_godskin_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V14_godskin_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V14_frenzy_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V14_frenzy_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V17_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_V17_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H04_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H04_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H05_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H05_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H06_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H06_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H07_digger_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H07_digger_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H07_crystalian_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H07_crystalian_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H07_gravity_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H07_gravity_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H08_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H08_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_frenzy_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_frenzy_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_golden_order_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_golden_order_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_giant_flame_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_giant_flame_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_dragon_communion_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_dragon_communion_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_godskin_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_godskin_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_ancient_dragon_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H11_ancient_dragon_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H17_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_H17_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E01_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E02_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E03_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E04_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E05_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E06_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E07_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E08_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E09_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E10_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E11_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E12_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E13_greatsword_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E13_greatbow_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E13_greatshield_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E14_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E15_dagger_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E15_scythe_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_E16_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S01_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S01_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S02_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S02_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S03_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S03_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S04_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S04_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S05_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S05_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S06_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S06_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S07_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S07_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S08_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S08_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S09_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S09_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S10_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S10_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S11_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S11_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S12_dagger_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S12_dagger_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S12_scythe_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S12_scythe_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S13_dagger_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S13_dagger_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S13_scythe_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S13_scythe_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S13_greatsword_deepnight",
+      "text": "出击时的武器，附加异常状态出血",
+      "candidateIds": [
+        7120600
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_S13_greatsword_deepnight",
+      "text": "出击时的武器，附加异常状态冻伤",
+      "candidateIds": [
+        7120400
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_frenzy_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_frenzy_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_golden_order_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_golden_order_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_giant_flame_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_giant_flame_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_dragon_communion_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_dragon_communion_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_godskin_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_godskin_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_ancient_dragon_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_ancient_dragon_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_beast_deepnight",
+      "text": "减少专注值消耗+1",
+      "candidateIds": [
+        6610701
+      ],
+      "reason": "该模式无可抽取效果ID"
+    },
+    {
+      "section": "deepnight_whitelist_dedicated",
+      "preset": "build_U14_beast_deepnight",
+      "text": "减少专注值消耗+2",
+      "candidateIds": [
+        6610702
+      ],
+      "reason": "该模式无可抽取效果ID"
+    }
+  ],
+  "notes": [
+    "只导入角色专用白名单；不把通用配置或负面黑名单当作一个流派。",
+    "正面、负面只接受在本地随机生成池中具有正权重的效果ID。",
+    "疑似CE只按同角色同一流派的普通/深夜正面白名单核对；负面配置供编辑维护。"
+  ]
+}

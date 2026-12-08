@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "kind": "protocol-reference",
+  "ownerSteamId": "76561197960266729",
+  "exeSha": "9545e8732919bb6a63904cb73223641b3c4f9a67869be5722612acca413e8b3a",
+  "result": {
+    "multi_game_id": "42",
+    "player_info_list": [
+      {
+        "player_no": 1,
+        "player_id": 101,
+        "user_id": "1100001000003ea",
+        "character_id": 2
+      },
+      {
+        "player_no": 2,
+        "player_id": 102,
+        "user_id": "1100001000003e9",
+        "character_id": 4
+      },
+      {
+        "player_no": 3,
+        "player_id": 103,
+        "user_id": "1100001000003eb",
+        "character_id": 1
+      }
+    ]
+  },
+  "match": {
+    "players": [
+      {
+        "seat": 1,
+        "color": 2,
+        "name": "Reference 1",
+        "role": "复仇者"
+      },
+      {
+        "seat": 2,
+        "color": 1,
+        "name": "Reference 2",
+        "role": "执行者"
+      },
+      {
+        "seat": 3,
+        "color": 3,
+        "name": "Reference 3",
+        "role": "女爵"
+      }
+    ],
+    "matchId": "protocol-reference",
+    "fingerprint": "protocol-reference",
+    "mode": 2,
+    "depth": 5
+  }
+}
