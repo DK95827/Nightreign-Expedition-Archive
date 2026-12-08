@@ -366,20 +366,28 @@ class Assistant:
 
 
     def restart_admin(self):
-
-        from game_connection import elevate
-
-        try:
-
-            if elevate('assistant',parent_pid=os.getpid()):
-
+        # ShellExecute(runas) can block while Windows scans the executable or
+        # waits for UAC. Never run it on Tk's event thread or launch it twice.
+        if getattr(self,'_admin_request_pending',False):return
+        self._admin_request_pending=True
+        self.status.set('正在请求管理员授权，请等待 Windows 权限窗口；无需重复点击')
+        self.connect_button.configure(state='disabled')
+        def completed(accepted,error=None):
+            if self.stop.is_set():return
+            self._admin_request_pending=False
+            self.connect_button.configure(state='normal')
+            if error:
+                self.status.set('管理员连接未启动：'+str(error));return
+            if accepted:
                 (STATE/'restart-admin.json').write_text(json.dumps({'until':time.time()+8}),'utf8')
-
                 self.close()
-
             else:self.status.set('游戏连接的管理员授权已取消；现有功能保持运行')
-
-        except ValueError as error:self.status.set(str(error))
+        def request():
+            from game_connection import elevate
+            try:accepted=elevate('assistant',parent_pid=os.getpid());error=None
+            except Exception as exc:accepted=False;error=str(exc)
+            self.events.put(('callback',lambda:completed(accepted,error)))
+        threading.Thread(target=request,name='AdministratorAuthorization',daemon=True).start()
 
     def metric_cells(self,sid,peer):
 
@@ -403,15 +411,17 @@ class Assistant:
 
                     if raw<=1:
 
-                        value=str(round(raw*100,1))+'%'
+                        value=f'{raw:.2f}'
 
 
 
                 else:
 
-                    value=str(round(raw,1))+'ms'
+                    value=f'{raw:.1f}'.rstrip('0').rstrip('.')
+                    if key=='etwPing' and self.settings.get('coloredPing',True):
+                        color=next(c for lo,c in [(200,'#cd5c5c'),(100,'#ffff00'),(50,'#7cfc00'),(0,'#00bfff')] if raw>=lo)
 
-                    if key=='etwPing':color=next(c for lo,c in [(200,'#cd5c5c'),(100,'#ffff00'),(50,'#7cfc00'),(0,'#00bfff')] if raw>=lo)
+
 
             cells.append({'key':key,'text':value,'color':color,'label':FIELDS[key]})
 
@@ -773,7 +783,7 @@ class Assistant:
 
                     self.check_steam_account();last_account_check=time.monotonic()
 
-                if self.game_pid and self.capture_attempted_pid!=self.game_pid:
+                if self.game_pid and ctypes.windll.shell32.IsUserAnAdmin() and self.capture_attempted_pid!=self.game_pid:
 
                     self.auto_select_save()
 
@@ -974,6 +984,15 @@ class Assistant:
     def accept_game_inventory(self,payload):
 
         previous=self.game_pid;self.game_pid=int(payload.get('gamePid') or 0)
+        if (self.game_pid and self.workers_enabled
+            and not ctypes.windll.shell32.IsUserAnAdmin()
+            and getattr(self,'_auto_admin_attempted_pid',0)!=self.game_pid):
+            self._auto_admin_attempted_pid=self.game_pid
+            target=self.game_pid
+            def authorize():
+                if not self.stop.is_set() and self.game_pid==target:self.restart_admin()
+            self.events.put(('callback',authorize))
+
 
         process=self.bridge
 
@@ -1001,7 +1020,9 @@ class Assistant:
 
         process.terminate()
 
-        pid=getattr(process,'pid',None);executable=APP/'bin/PeerBridge-overlay-r3.exe'
+        pid=getattr(process,'pid',None);executable=APP/'bin/PeerBridge-overlay-r4.exe'
+
+        if not executable.exists():executable=APP/'bin/PeerBridge-overlay-r3.exe'
 
         if not executable.exists():executable=APP/'bin/PeerBridge-network-r2.exe'
 
@@ -1017,7 +1038,9 @@ class Assistant:
 
     def bridge_loop(self):
 
-        executable = APP / 'bin/PeerBridge-overlay-r3.exe'
+        executable = APP / 'bin/PeerBridge-overlay-r4.exe'
+
+        if not executable.exists():executable=APP/'bin/PeerBridge-overlay-r3.exe'
 
         if not executable.exists():executable=APP/'bin/PeerBridge-network-r2.exe'
 

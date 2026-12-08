@@ -152,7 +152,7 @@ class OverlayHost : Window {
     foreach(Dictionary<string,object> metric in (IEnumerable)Get(meta,"metrics",new object[0])){
      if(String.IsNullOrWhiteSpace(Convert.ToString(Get(metric,"text",""))))continue;
      string key=Convert.ToString(metric["key"]);if(!metricWidths.ContainsKey(key)){metricWidths[key]=0;metricOrder.Add(key);}
-     string sample=key=="playtime"?"9999.9h":key=="quality"?"100.0%":"999.9ms";
+     string sample=key=="playtime"?"9999.9h":key=="quality"?"0.99":"999.9";
      metricWidths[key]=Math.Max(metricWidths[key],Math.Max(TextWidth(sample,second),TextWidth(Convert.ToString(metric["text"]),second))*1.22+12);
     }
    }
@@ -177,10 +177,10 @@ class OverlayHost : Window {
   panel.Children.Add(header);
   foreach(var a in people){
    int roster=0;try{roster=Convert.ToInt32(a[0]);}catch{}
-   var card=new Grid{Margin=new Thickness(3,2,3,2)};card.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(2)});card.ColumnDefinitions.Add(new ColumnDefinition());
+   var card=new Grid{Margin=new Thickness(3,2,3,2)};card.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(2)});card.ColumnDefinitions.Add(new ColumnDefinition());card.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});card.RowDefinitions.Add(new RowDefinition{Height=GridLength.Auto});
    foreach(var key in metricOrder)card.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(metricWidths[key])});
    string color=roster==1?"#62b8ef":roster==2?"#8fbd71":roster==3?"#e87973":"#748497";
-   card.Children.Add(new Rectangle{Fill=Color(color),Opacity=barAlpha,Margin=new Thickness(0,3,0,3)});
+   var stripe=new Rectangle{Fill=Color(color),Opacity=barAlpha,Margin=new Thickness(0,3,0,3)};Grid.SetRowSpan(stripe,2);card.Children.Add(stripe);
    var lines=new StackPanel{Margin=new Thickness(5,0,0,0),ClipToBounds=true};
    var meta=a.Length>4?a[4] as Dictionary<string,object>:null;
    var firstLine=Text(Convert.ToString(a[1]),font,textAlpha);firstLine.ToolTip=firstLine.Text;firstLine.TextAlignment=TextAlignment.Left;lines.Children.Add(firstLine);
@@ -195,7 +195,8 @@ class OverlayHost : Window {
      if(action=="steam"||action=="encounters")element=Click(text,new{type="action",action=action,steamId=Convert.ToString(Get(part,"steamId",""))});
      element.Tag=flexible;summary.Children.Add(element);
     }
-    lines.Children.Add(summary);
+    summary.Margin=new Thickness(5,0,0,0);summary.VerticalAlignment=VerticalAlignment.Top;
+     Grid.SetRow(summary,1);Grid.SetColumn(summary,1);Grid.SetColumnSpan(summary,metricOrder.Count+1);card.Children.Add(summary);
     foreach(Dictionary<string,object> metric in (IEnumerable)Get(meta,"metrics",new object[0])){
      if(!metricWidths.ContainsKey(Convert.ToString(metric["key"])))continue;
      var cell=Text(Convert.ToString(metric["text"]),metricFont,textAlpha);cell.Fill=Color(Convert.ToString(Get(metric,"color","#ffffff")));cell.VerticalAlignment=VerticalAlignment.Top;cell.Width=Math.Max(1,metricWidths[Convert.ToString(metric["key"])]-8);cell.TextAlignment=TextAlignment.Right;cell.TextTrimming=TextTrimming.None;cell.ToolTip=Convert.ToString(Get(metric,"label",""))+" "+Convert.ToString(metric["text"]);
@@ -219,7 +220,7 @@ class OverlayHost : Window {
  static int SelfTest(string dest) {
   var window=new OverlayHost();
   var command=new Dictionary<string,object> {{"title","进行中对局"},{"visible",false},{"maxWidth",700},{"rows",new object[]{new object[]{1,"战技追 · 完美CE","Steam：测试账号 · 同场 8 次 · 很团队",false},new object[]{3,"兽爪蜗","Steam：P2P 字体与描边测试",false}}},{"settings",new Dictionary<string,object>{{"overlayBackgroundOpacity",0},{"overlayTextOpacity",1},{"overlayBarOpacity",.5},{"overlayOutline",true}}}};
-  command["rows"]=Json.DeserializeObject(@"[[1,""垃圾王战技执 · 完美CE"","""",false,{""parts"":[{""text"":""WhiteFox"",""action"":""steam"",""steamId"":""76561198000000001""},{""text"":""同场 8 次"",""action"":""encounters"",""steamId"":""76561198000000001""},{""text"":""大佬""}],""metrics"":[{""key"":""playtime"",""text"":""1234.5h""},{""key"":""etwPing"",""text"":""45ms"",""color"":""#00bfff""},{""key"":""etwJitter"",""text"":""6.2ms""},{""key"":""quality"",""text"":""94.2%"",""color"":""#ffffff""}]}],[3,""兽爪蜗"","""",false,{""parts"":[{""text"":""Another player"",""action"":""steam"",""steamId"":""76561198000000002""},{""text"":""非法CE""}],""metrics"":[{""key"":""playtime"",""text"":""""},{""key"":""etwPing"",""text"":""210ms"",""color"":""#cd5c5c""},{""key"":""etwJitter"",""text"":""25.3ms""},{""key"":""quality"",""text"":""79.8%"",""color"":""#ffffff""}]}]]");
+  command["rows"]=Json.DeserializeObject(@"[[1,""垃圾王战技执 · 完美CE"","""",false,{""parts"":[{""text"":""WhiteFox"",""action"":""steam"",""steamId"":""76561198000000001""},{""text"":""同场 8 次"",""action"":""encounters"",""steamId"":""76561198000000001""},{""text"":""大佬，很团队的玩家标注，专门写得很长很长很长""}],""metrics"":[{""key"":""playtime"",""text"":""1234.5h""},{""key"":""etwPing"",""text"":""45"",""color"":""#00bfff""},{""key"":""etwJitter"",""text"":""6.2""},{""key"":""quality"",""text"":""0.94"",""color"":""#ffffff""}]}],[3,""兽爪蜗"","""",false,{""parts"":[{""text"":""Another player"",""action"":""steam"",""steamId"":""76561198000000002""},{""text"":""非法CE""}],""metrics"":[{""key"":""playtime"",""text"":""""},{""key"":""etwPing"",""text"":""210"",""color"":""#cd5c5c""},{""key"":""etwJitter"",""text"":""25.3""},{""key"":""quality"",""text"":""0.80"",""color"":""#ffffff""}]}]]");
   string completeRows=Json.Serialize(command["rows"]);
   window.Render(command);var content=(FrameworkElement)window.Content;content.Measure(new Size(window.Width,1000));content.Arrange(new Rect(0,0,window.Width,content.DesiredSize.Height));content.UpdateLayout();
   if(((Border)content).Background.Opacity!=1||((SolidColorBrush)((Border)content).Background).Color.A!=0)throw new Exception("Background alpha test failed");
@@ -234,6 +235,9 @@ class OverlayHost : Window {
   var secondCard=(Grid)testPanel.Children[2];
   if(testCard.ColumnDefinitions.Count!=6||window.clickTargets.Count!=4)throw new Exception("Metric columns and click targets missing");
   for(int i=2;i<6;i++)if(testCard.ColumnDefinitions[i].Width!=secondCard.ColumnDefinitions[i].Width)throw new Exception("Metric columns must align");
+  CompactLine summary=null;foreach(UIElement item in testCard.Children){summary=item as CompactLine;if(summary!=null)break;}
+  if(summary==null||Grid.GetRow(summary)!=1||Grid.GetColumnSpan(summary)!=5)throw new Exception("Summary must use the free area under metric columns");
+  if(Grid.GetRowSpan((UIElement)testCard.Children[0])!=2)throw new Exception("Color bar must span both text rows");
   if(((OverlayTextBlock)((StackPanel)testCard.Children[testCard.Children.Count-1]).Children[0]).TextAlignment!=TextAlignment.Left)throw new Exception("Player information must align left");
   if(!String.IsNullOrEmpty(dest)) {var bmp=new RenderTargetBitmap((int)Math.Ceiling(window.Width),(int)Math.Ceiling(content.ActualHeight),96,96,PixelFormats.Pbgra32);bmp.Render(content);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));using(var output=File.Create(dest))encoder.Save(output);}
   double fullWidth=window.Width;

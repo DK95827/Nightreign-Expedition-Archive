@@ -7,7 +7,7 @@ using System.Windows.Forms;
 [assembly:AssemblyProduct("黑夜君临 · 出击档案")]
 [assembly:AssemblyVersion("1.0.0.0")]
 [assembly:AssemblyFileVersion("1.0.0.0")]
-[assembly:AssemblyInformationalVersion("1.0.0-beta.1")]
+[assembly:AssemblyInformationalVersion("1.0.0-beta.2")]
 internal static class Starter {
  [STAThread] static int Main(string[] args) {
   try {

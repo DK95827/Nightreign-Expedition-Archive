@@ -14,6 +14,3 @@ dist/
 *.jsonl
 *.dmp
 *.sl2*
-
-data/workspace-before-migration-*/
-data/migration-*/

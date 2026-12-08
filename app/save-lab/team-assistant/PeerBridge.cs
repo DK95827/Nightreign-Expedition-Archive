@@ -95,6 +95,35 @@ class PeerBridge
     static string Partial = "";
     static bool GameIpcSeen=false;
     static ulong MatchedLobby=0;
+    static string GameInstance(int pid) {
+        try { using(var game=Process.GetProcessById(pid))return pid+":"+game.StartTime.ToUniversalTime().Ticks; }
+        catch(Exception) { return ""; }
+    }
+    static void RestorePeerCandidates(string inventoryFile,int pid,ulong own) {
+        if(inventoryFile==null)return;
+        string path=Path.Combine(Path.GetDirectoryName(inventoryFile),"peer-candidates.json");
+        try {
+            if(!File.Exists(path)||new FileInfo(path).Length>32768)return;
+            var row=Json.DeserializeObject(File.ReadAllText(path,Encoding.UTF8)) as Dictionary<string,object>;
+            if(row==null||!row.ContainsKey("gameInstance")||!row.ContainsKey("ownSteamId")||!row.ContainsKey("steamIds"))return;
+            string instance=GameInstance(pid);
+            if(instance.Length==0||Convert.ToString(row["gameInstance"])!=instance||Convert.ToString(row["ownSteamId"])!=own.ToString())return;
+            var ids=row["steamIds"] as object[];
+            if(ids==null||ids.Length>64)return;
+            foreach(var raw in ids) { ulong id;if(UInt64.TryParse(Convert.ToString(raw),out id)&&id>BaseId&&id<BaseId+0x100000000UL&&id!=own)Candidates.Add(id); }
+        } catch(IOException) {} catch(UnauthorizedAccessException) {} catch(ArgumentException) {}
+    }
+    static void SavePeerCandidates(string inventoryFile,int pid,ulong own,List<Dictionary<string,object>> peers) {
+        if(inventoryFile==null||peers.Count==0)return;
+        string instance=GameInstance(pid);if(instance.Length==0)return;
+        string path=Path.Combine(Path.GetDirectoryName(inventoryFile),"peer-candidates.json");
+        try {
+            string text=Json.Serialize(Row("gameInstance",instance,"ownSteamId",own.ToString(),"steamIds",Candidates.Take(64).Select(x=>x.ToString()).ToArray()));
+            if(File.Exists(path)&&File.ReadAllText(path,Encoding.UTF8)==text)return;
+            string temporary=path+".tmp";File.WriteAllText(temporary,text,Encoding.UTF8);
+            if(File.Exists(path))File.Replace(temporary,path,null);else File.Move(temporary,path);
+        } catch(IOException) {} catch(UnauthorizedAccessException) {}
+    }
     static void ReadMatchedLobby(string path,int pid) {
         if(path==null||!File.Exists(path))return;
         var data=Json.DeserializeObject(File.ReadAllText(path,Encoding.UTF8)) as Dictionary<string,object>;
@@ -357,6 +386,7 @@ class PeerBridge
                     }
                     try { ReadLog(log); } catch (FileNotFoundException) { }
                     ulong own = (ulong)SteamUser.GetSteamID();
+                    RestorePeerCandidates(inventoryFile,pid,own);
                     ReadMatchedLobby(teamSessionFile,pid);
                     if(MatchedLobby==0) {
                         FriendGameInfo_t game;
@@ -367,6 +397,7 @@ class PeerBridge
                     foreach (ulong value in Candidates.Where(x => x != own).ToArray()) {
                         try { var row = Peer(value); if (row != null) peers.Add(row); } catch (Exception) { }
                     }
+                    SavePeerCandidates(inventoryFile,pid,own,peers);
                     foreach (ulong gone in OldEndpoints.Keys.Where(x=>!peers.Any(p=>(string)p["steamId"]==x.ToString())).ToArray()) {
                         SteamP2PInfo.ETWPingMonitor.Unregister(OldEndpoints[gone]);OldEndpoints.Remove(gone);SteamSamples.Remove(gone);
                     }

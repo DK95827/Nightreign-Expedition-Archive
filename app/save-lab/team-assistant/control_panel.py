@@ -20,7 +20,7 @@ def app_info():
 
  except (OSError,ValueError):config={}
 
- return {'version':str(config.get('version','1.0.0-beta.1')),'github':str(config.get('github',''))}
+ return {'version':str(config.get('version','1.0.0-beta.2')),'github':str(config.get('github',''))}
 
 
 
@@ -273,12 +273,19 @@ def build_display_settings(app,page):
  wrapped_text(box,text='只显示已发现的好友关系，用于推测组队；未找到时不显示。',style='Muted.TLabel',pady=(8,0))
 
  box=card(page,'网络指标')
+ app.colored_ping_var=tk.BooleanVar(value=bool(app.settings.get('coloredPing',True)))
+ def save_ping_color():
+  app.settings['coloredPing']=app.colored_ping_var.get();app.persist();app.render_key=None;app.render()
+ checkbutton(box,'彩色 Ping（按延迟分色）',app.colored_ping_var,save_ping_color).pack(anchor='w',pady=(0,8))
+
+ wrapped_text(box,text='默认按延迟分成蓝、绿、黄、红；取消勾选后只显示白色数字，两种模式都不带单位。',style='Muted.TLabel',pady=(0,8))
+
 
  for text in [
 
   'Ping：数据发到对方、再返回本机所需的时间（毫秒），显示最近一次测得的数值。',
 
-  '连接质量 = 100%÷(1+0.01×√[(10×ΣPing²−(ΣPing)²)÷100])\n使用最近10次有效Ping。',
+  '连接质量 = 1÷(1+0.01×√[(10×ΣPing²−(ΣPing)²)÷100])，以小数显示（如0.94）\n使用最近10次有效Ping。',
 
  ]:wrapped_text(box,text=text,pady=2)
 

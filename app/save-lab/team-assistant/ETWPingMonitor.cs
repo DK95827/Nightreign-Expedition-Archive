@@ -71,7 +71,7 @@ namespace SteamP2PInfo
             var wrapped=error as System.Reflection.TargetInvocationException;
             if(wrapped!=null && wrapped.InnerException!=null)error=wrapped.InnerException;
             var missing=error as System.IO.FileNotFoundException;
-            return error.GetType().FullName+(missing!=null?": "+missing.FileName:"");
+            return error.GetType().FullName+": "+error.Message+(missing!=null?" ["+missing.FileName+"]":"");
         }
 
         public static void Start()

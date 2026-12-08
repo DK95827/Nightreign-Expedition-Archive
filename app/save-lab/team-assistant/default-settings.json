@@ -6,6 +6,7 @@
   "overlayBackgroundOpacity": 0.0,
   "overlayOutline": false,
   "overlayOutlineWidth": 0.35,
+  "coloredPing": true,
   "showAllFields": true,
   "displayFields": [
     "styles",
