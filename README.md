@@ -2,6 +2,8 @@
 
 Nightreign Expedition Archive · v1.0.0-beta.1 公开测试版 · Windows x64
 
+项目仓库：[https://github.com/DK95827/Nightreign-Expedition-Archive](https://github.com/DK95827/Nightreign-Expedition-Archive)
+
 本工具用于保存与查看战果、配装和玩家标注，提供出击前账号信息、浮窗、局内配装判定及战后自动归档。
 
 ## 普通用户
@@ -10,7 +12,7 @@ Nightreign Expedition Archive · v1.0.0-beta.1 公开测试版 · Windows x64
 
 便携版自带 Python，不需要另装 Python。浮窗需要 Windows .NET Framework 4.8；连接游戏、SteamID 同步及网络指标需要管理员权限。网页可独立使用。默认优先读取当前 Steam 账号的 `NR0000.sl2`，仅在主存档不存在时使用 `.sl2.bak`；也可关闭自动切换并固定手选路径。
 
-数据保存在工具目录的 `data/workspace/`。关闭工具后，复制整个文件夹即可备份或带到另一电脑。不要将使用后的数据目录上传至 GitHub。
+数据保存在工具目录的 `程序文件/data/workspace/`。关闭工具后，复制整个文件夹即可备份或带到另一电脑。不要将使用后的数据目录上传至 GitHub。
 
 ## 从旧版迁入数据
 
