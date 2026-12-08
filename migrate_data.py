@@ -111,13 +111,32 @@ def migrate(new_package,old_package):
     shutil.rmtree(stage)
 
 
+def create_migration_window(new):
+ """Give the chooser a visible, branded owner and raise it on opening."""
+ import tkinter as tk
+ from tkinter import ttk
+ identity_dir=new/'app/save-lab/team-assistant'
+ sys.path.insert(0,str(identity_dir))
+ from windows_identity import set_process_identity,apply_window_identity
+ set_process_identity('Nightreign.ExpeditionArchive.Migration')
+ root=tk.Tk();root.title('黑夜君临 · 出击档案 — 迁移旧版数据')
+ root.geometry('480x130');root.resizable(False,False)
+ icon=identity_dir/'assets/app-icon.ico'
+ apply_window_identity(root,icon,'Nightreign.ExpeditionArchive.Migration')
+ label=ttk.Label(root,text='请选择旧版出击档案的完整程序文件夹。',padding=20,wraplength=440)
+ label.pack(fill='both',expand=True)
+ root.attributes('-topmost',True);root.update();root.lift();root.focus_force()
+ return root,label
+
+
 def main():
  import tkinter as tk
  from tkinter import filedialog,messagebox,ttk
  parser=argparse.ArgumentParser();parser.add_argument('--web-url');parser.add_argument('--token');args=parser.parse_args()
- root=tk.Tk();root.withdraw();new=locate_package(Path(__file__).resolve().parent);closing=False
+ new=locate_package(Path(__file__).resolve().parent);root,label=create_migration_window(new);closing=False
  try:
-  folder=filedialog.askdirectory(parent=root,title='选择旧版出击档案完整程序目录')
+  try:folder=filedialog.askdirectory(parent=root,title='选择旧版出击档案完整程序目录')
+  finally:root.attributes('-topmost',False)
   if not folder:return
   old=locate_package(folder)
   if old==new or old.is_relative_to(new) or new.is_relative_to(old):raise ValueError('请选择另一个旧版目录，不要选择当前新版')
@@ -127,8 +146,7 @@ def main():
    if not args.web_url.startswith('http://127.0.0.1:'):raise ValueError('迁移控制地址无效')
    request=urllib.request.Request(args.web_url+'/api/prepare-migration',data=json.dumps({'token':args.token}).encode(),headers={'Content-Type':'application/json'})
    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request,timeout=10) as response:json.load(response)
-   closing=True;root.title('迁移旧版数据');root.geometry('460x120');root.deiconify()
-   label=ttk.Label(root,text='正在关闭当前工具并等待数据保存…',padding=20);label.pack(fill='both',expand=True);root.update()
+   closing=True;label.configure(text='正在关闭当前工具并等待数据保存…');root.update()
    deadline=time.monotonic()+60
    while True:
     try:
