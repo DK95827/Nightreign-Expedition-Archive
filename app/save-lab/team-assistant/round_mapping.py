@@ -89,6 +89,19 @@ class RoundMappings:
             self.saved['rounds'][key] = mapping; self.persist(); self.reason = ''; return mapping
         self.reason = '等待开局大厅快照及本人编号校验'; return None
 
+    def swap(self, payload):
+        key = self.identity(payload)
+        mapping = self.saved['rounds'].get(key) if key else None
+        if not mapping: return None
+        rows = mapping.get('rows', [])
+        by_seat = {row.get('seat'): row for row in rows}
+        if not {2, 3} <= set(by_seat): return None
+        second, third = by_seat[2], by_seat[3]
+        second['steamId'], third['steamId'] = third.get('steamId', ''), second.get('steamId', '')
+        second['steamName'], third['steamName'] = third.get('steamName', ''), second.get('steamName', '')
+        mapping['source'] = 'manual_swap'; mapping['lockedAt'] = time.time()
+        self.persist(); return mapping
+
     def manual(self, payload, seats):
         key = self.identity(payload)
         if not key: raise ValueError('存档缺少账号或对局编号，无法保存对应')

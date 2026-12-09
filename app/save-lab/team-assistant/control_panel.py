@@ -20,7 +20,7 @@ def app_info():
 
  except (OSError,ValueError):config={}
 
- return {'version':str(config.get('version','1.0.0-beta.2')),'github':str(config.get('github',''))}
+ return {'version':str(config.get('version','1.0.0-beta.3')),'github':str(config.get('github',''))}
 
 
 
@@ -400,6 +400,10 @@ def build_main(app):
 
 
  box=card(page,'浮窗操作');wrapped_text(box,text='点击“最近一场／进行中对局”打开本场战果。\n点击Steam昵称，打开玩家主页。\n点击“同场N次”打开该Steam账号的全部记录。\n拖动空白区域可移动浮窗。')
+
+ line=ttk.Frame(box);line.pack(fill='x',pady=(8,0));app.swap_button=ttk.Button(line,text='交换队友 Steam 顺序',command=app.swap_teammates);app.swap_button.pack(side='left')
+
+ wrapped_text(box,text='开局前不显示颜色，避免猜错；开局后如果绿色和红色的 Steam 账号相反，点一次交换即可。',style='Muted.TLabel',pady=(8,0))
 
  build_display_settings(app,page)
 

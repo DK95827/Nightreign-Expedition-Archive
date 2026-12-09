@@ -1,12 +1,12 @@
 # 黑夜君临 · 出击档案
 
-Nightreign Expedition Archive · v1.0.0-beta.2 公开测试版 · Windows x64
+Nightreign Expedition Archive · v1.0.0-beta.3 公开测试版 · Windows x64
 
 本工具用于保存与查看战果、配装和玩家标注，提供出击前账号信息、浮窗、局内配装判定及战后自动归档。
 
 ## 普通用户
 
-下载 Release 中的 `Nightreign-Expedition-Archive-v1.0.0-beta.2-windows-x64.zip`，完整解压，双击外层“黑夜君临·出击档案.exe”。不要下载本源码 ZIP 来直接运行。
+下载 Release 中的 `Nightreign-Expedition-Archive-v1.0.0-beta.3-windows-x64.zip`，完整解压，双击外层“黑夜君临·出击档案.exe”。不要下载本源码 ZIP 来直接运行。
 
 便携版自带 Python，不需要另装 Python。浮窗需要 Windows .NET Framework 4.8；连接游戏、SteamID 同步及网络指标需要管理员权限。网页可独立使用。默认优先读取当前 Steam 账号的 `NR0000.sl2`，仅在主存档不存在时使用 `.sl2.bak`；也可关闭自动切换并固定手选路径。
 
@@ -21,6 +21,7 @@ Nightreign Expedition Archive · v1.0.0-beta.2 公开测试版 · Windows x64
 - 浮窗 Ping 只显示数字，连接质量用小数显示（如0.94），不再显示百分数。
 - 每位队友两行：第二行说明可延伸到右侧游戏时长、Ping、质量列下方的空白处。
 - 浮窗 Ping 默认按延迟分色（蓝、绿、黄、红），在“网络指标”取消“彩色 Ping（按延迟分色）”后改为白色。
+- 开局前不显示颜色；进入对局后颜色以存档为准，绿/红 Steam 账号相反时可在浮窗页点“交换队友 Steam 顺序”。
 - 角色、流派、夜王、深度及时间统计，Excel 导出。
 
 “完美遗物”是独立标签；同一条记录同时检出暗改且带有完美遗物标签时显示“完美CE”；非法CE优先。规则匹配可能误判或漏判，不代表官方作弊认定。

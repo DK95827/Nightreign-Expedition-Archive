@@ -1270,6 +1270,24 @@ class Assistant:
 
 
 
+    def swap_teammates(self):
+
+        if not self.audit or not self.mapping:
+
+            self.status.set('开局后再交换：当前还没有两位队友的对应关系');return
+
+        swapped=self.rounds.swap(self.audit)
+
+        if not swapped:
+
+            self.status.set('当前没有可交换的两位队友');return
+
+        self.update_mapping();self.render_key=None;self.render()
+
+        self.status.set('已交换两位队友的 Steam 顺序')
+
+
+
     def poll(self):
 
         if self.stop.is_set(): return
@@ -1591,15 +1609,10 @@ class Assistant:
 
                 name=peer.get('steamName') or history.get('steamName') or peer['steamId']
 
-                # Only use the current lobby snapshot for pre-expedition colors.
+                # Before the expedition starts the game has not assigned colors.
+                # Showing a guessed color here is what swapped green/red accounts.
 
                 roster=None
-
-                for lobby in self.bridge_state.get('lobbies',[]):
-
-                    member=next((m for m in lobby.get('members',[]) if str(m.get('steamId'))==str(peer['steamId'])),None)
-
-                    if member is not None:roster=member.get('enumerationIndexNotRoster',-1)+1;break
 
                 first=(history.get('ceLabel') or '') if 'historyCe' in fields else ''
 

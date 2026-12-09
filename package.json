@@ -1,7 +1,7 @@
 {
   "packageId": "5144d6083a7747ed8328586bf54367c7",
   "version": 1,
-  "appVersion": "1.0.0-beta.2",
+  "appVersion": "1.0.0-beta.3",
   "application": "NightreignPortable",
   "dataLayout": "folder-v2",
   "distribution": "public-empty"
