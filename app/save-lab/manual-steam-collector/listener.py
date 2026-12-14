@@ -14,7 +14,7 @@ from contextlib import contextmanager
 from model import atomic,read,calibrated,process
 from result_response_parser import parse_parts
 from winhttp_result_trace import ResultTrace,stop_named_session
-from realtime_response import Reader,Assembler,READER,FLUSH_SECONDS,POLL_SECONDS,latency_log
+from realtime_response import CaptureSignal,Reader,Assembler,READER,FLUSH_SECONDS,POLL_SECONDS,latency_log
 
 ROOT=Path(__file__).resolve().parent
 
@@ -88,6 +88,7 @@ def run(request):
     job=Path(request).resolve().parent;config=read(request,{})
     state_dir=Path(config['stateDir']);capture_path=state_dir/'captures.json';proof_path=state_dir/'calibration.json'
     status={'state':'starting','pid':__import__('os').getpid(),'newLinks':0,'responses':0}
+    signal=CaptureSignal(job)
     active=None;old=None;stream=None;received={};last_team_signature=None
     def save():atomic(job/'status.json',status)
     def sessions():atomic(job/'sessions.json',[trace.name for trace in (active,old) if trace and trace.running])
@@ -102,7 +103,7 @@ def run(request):
             status['currentTeamLobbyId']=current['lobbyId']
         for result in results:received[response_key(result)]=result
         report=process(list(received.values()),config['snapshot'],config['records'],captures,status['calibrated'])
-        status.update(calibrated=report['calibrated'],responses=len(received),newLinks=status['newLinks']+report['added'],warnings=report['errors'])
+        status.update(calibrated=report['calibrated'],responses=len(received),newLinks=status['newLinks']+report['added'],warnings=report['errors'],matchIssues=report['matchIssues'],unmatchedResponses=report['unmatchedResponses'])
         status.pop('previewError',None)
         captured=time.time();status.update(lastCaptureAt=captured,lastDecodedAt=captured,traceStatistics=statistics)
         if timing:
@@ -110,7 +111,7 @@ def run(request):
         status['waitingForResponse']=status['responses']==0 and status.get('decodeCycles',0)>=3
         if report['proof']:
             proof={**report['proof'],'exeSha':exe_sha};atomic(proof_path,proof)
-        atomic(capture_path,captures);save()
+        atomic(capture_path,captures);save();signal.notify()
         if timing:latency_log(job,{'stage':'capture','responses':len(received),**{k:status[k] for k in ('eventToCaptureMs','readerToCaptureMs')}})
     def consume(path,statistics):
         results=decode(path,pid)
@@ -133,7 +134,7 @@ def run(request):
                 proof=read(ROOT/'data/protocol-calibration.json',proof)
             captures=read(capture_path,{})
             status.update(state='starting',captureMode='stable-session-snapshot',gamePid=pid,calibrated=calibrated(proof,exe_sha,config['snapshot']['owner']));save()
-            active=ResultTrace(job/('segment-'+uuid.uuid4().hex+'.etl'),pid,realtime=READER.is_file()).start(enable=False);tick=time.monotonic();last_flush=0
+            active=ResultTrace(job/('segment-'+uuid.uuid4().hex[:12]+'.etl'),pid,realtime=READER.is_file()).start(enable=False);tick=time.monotonic();last_flush=0
             sessions()
             subprocess.Popen([sys.executable,str(__file__),'--watchdog',str(job),'--pid',str(status['pid'])],creationflags=subprocess.CREATE_NO_WINDOW)
             assembler=Assembler()
@@ -148,7 +149,7 @@ def run(request):
                     status.update(captureMode='realtime-response-stream',targetRefreshSeconds=.05,flushSeconds=FLUSH_SECONDS);save()
                 except (OSError,ValueError) as error:
                     if stream:stream.close();stream=None
-                    active.stop();active=ResultTrace(job/('segment-'+uuid.uuid4().hex+'.etl'),pid).start(enable=False);sessions()
+                    active.stop();active=ResultTrace(job/('segment-'+uuid.uuid4().hex[:12]+'.etl'),pid).start(enable=False);sessions()
                     status.update(previewError='已回退到日志解析：'+str(error),captureMode='stable-session-snapshot');save()
                 active.enable()
             attach_stream();status['state']='listening';save()
@@ -161,14 +162,27 @@ def run(request):
                     except (ValueError,KeyError,TypeError) as error:status['previewError']=str(error)
                 if results or teams:accept(results,teams,{'realtime':True},timing)
             while not (job/'stop').exists() and alive(config['parentPid']) and alive(pid):
-                time.sleep(POLL_SECONDS if stream else .25)
                 if stream:
-                    now=time.monotonic()
-                    if now-last_flush>=FLUSH_SECONDS:active.flush();last_flush=now
+                    stream.available.wait(max(0,min(POLL_SECONDS,last_flush+FLUSH_SECONDS-time.monotonic())))
+                else:time.sleep(.25)
+                reload_path=job/'reload-input.json'
+                if reload_path.exists():
+                    update=read(reload_path,{})
+                    if update and update.get('snapshot',{}).get('owner')==config['snapshot']['owner']:
+                        config.update(snapshot=update['snapshot'],records=update['records'])
+                        received.clear()
+                        assembler=Assembler()
+                        status.update(responses=0,reloadId=update['id'],warnings=[],matchIssues={},unmatchedResponses=0,waitingForResponse=False)
+                        reload_path.unlink(missing_ok=True)
+                        save()
+                if stream:
                     consume_stream()
+                    if time.monotonic()-last_flush>=FLUSH_SECONDS:
+                        active.flush();last_flush=time.monotonic()
+                        consume_stream()
                     if stream.error:
                         status.update(previewError='实时读取退出，已回退到日志解析：'+stream.error,captureMode='stable-session-snapshot');save();stream.close();stream=None;tick=now
-                        active.stop();active=ResultTrace(job/('segment-'+uuid.uuid4().hex+'.etl'),pid).start();sessions()
+                        active.stop();active=ResultTrace(job/('segment-'+uuid.uuid4().hex[:12]+'.etl'),pid).start();sessions()
                     elif not active.path.is_file() or active.path.stat().st_size<28*1024*1024:continue
                 if time.monotonic()-tick<max(1,min(10,float(config.get('previewSeconds',4)))):continue
                 if active.path.stat().st_size>=28*1024*1024:
@@ -176,7 +190,7 @@ def run(request):
                     # Never keep two WebIO sessions enabled at once.
                     old=active;statistics=old.stop()
                     if stream:stream.close();stream=None
-                    active=ResultTrace(job/('segment-'+uuid.uuid4().hex+'.etl'),pid,realtime=READER.is_file()).start(enable=False);sessions()
+                    active=ResultTrace(job/('segment-'+uuid.uuid4().hex[:12]+'.etl'),pid,realtime=READER.is_file()).start(enable=False);sessions()
                     consume(old.path,statistics);old=None
                     attach_stream();assembler=Assembler();last_flush=0
                 else:
@@ -195,6 +209,7 @@ def run(request):
     except Exception as exc:
         status.update(state='error',error=str(exc));save()
     finally:
+        signal.close()
         if stream:stream.close()
         for trace in (active,old):
             if trace:

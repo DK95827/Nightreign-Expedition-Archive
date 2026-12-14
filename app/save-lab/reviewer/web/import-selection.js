@@ -11,6 +11,21 @@ $('importMatchChecklist').onchange=e=>{const id=e.target.dataset.match;if(!id||i
 $('selectAllImportMatches').onclick=()=>{if(importSelectionState.committing)return;importSelectionState.selected=new Set((importSelectionState.preview?.matches||[]).filter(r=>r.newPeople||r.newVersions).map(r=>r.matchId));renderImportMatches()};
 $('clearImportMatches').onclick=()=>{if(importSelectionState.committing)return;importSelectionState.selected.clear();renderImportMatches()};
 $('confirmSelectedImport').onclick=()=>settleImportSelection('import');$('skipImportSelection').onclick=()=>settleImportSelection('skip');$('finishImportSelection').onclick=()=>settleImportSelection('finish');$('importSelectionDialog').oncancel=e=>{e.preventDefault();settleImportSelection('finish')};
+const nativePreviews=new Map();
+window.chrome?.webview?.addEventListener('message',({data})=>{
+ if(data?.saveFiles?.length)importSaveFiles(data.saveFiles);
+ const pending=nativePreviews.get(data?.token);
+ if(!pending)return;
+ nativePreviews.delete(data.token);
+ if(data.saveError)pending.reject(Error(data.saveError));else pending.resolve(data.savePreview);
+});
+function previewNativeSave(token,target){
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{nativePreviews.delete(token);reject(Error('预览超时，请重新选择存档'))},190000);
+  nativePreviews.set(token,{resolve:v=>{clearTimeout(timer);resolve(v)},reject:e=>{clearTimeout(timer);reject(e)}});
+  window.chrome.webview.postMessage({action:'previewSave',token,target});
+ });
+}
 async function importSaveFiles(files){
  if(!files.length||importSelectionState.busy)return;await flush();importSelectionState.busy=true;$('importSave').disabled=true;
  const reports=[],target=state.importTarget||selectedLibraryIds()[0];
@@ -19,14 +34,14 @@ async function importSaveFiles(files){
    importSelectionState.pendingAction=null;importSelectionState.preview=null;importSelectionState.selected=new Set();$('importMatchChecklist').innerHTML='';$('importSelectionCount').textContent='';$('importSelectionStatus').textContent='正在只读解析存档…';$('importSelectionSummary').textContent=`文件 ${index+1}/${files.length}：${file.name}`;$('confirmSelectedImport').disabled=true;
    if(!$('importSelectionDialog').open)$('importSelectionDialog').showModal();
    try{
-    const response=await fetch('/api/import-preview',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Save-Name':encodeURIComponent(file.name),'X-Target-Library':target},body:file});const preview=await response.json();if(!response.ok)throw Error(preview.error||'预览失败');
+    let preview;if(file.nativeToken)preview=await previewNativeSave(file.nativeToken,target);else{const response=await fetch('/api/import-preview',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Save-Name':encodeURIComponent(file.name),'X-Target-Library':target},body:file});preview=await response.json();if(!response.ok)throw Error(preview.error||'预览失败');}
     importSelectionState.preview=preview;importSelectionState.selected=new Set(preview.matches.filter(r=>r.newPeople||r.newVersions).map(r=>r.matchId));
     $('importSelectionSummary').textContent=`文件 ${index+1}/${files.length}：${file.name} → ${preview.targetLibraryName}；共 ${preview.matches.length} 场符合导入范围的可解析对局`;
     const r=preview.report;$('importSelectionStatus').textContent=`模式不符合 ${r.notDeep||0} 场；人数不符合 ${r.notThreePlayers||0} 场；无效或遗物不完整 ${r.skippedInvalid||0} 场。`+(r.issues||[]).slice(0,5).map(q=>` 槽${q.slot}：${q.reason}`).join('');renderImportMatches();
    }catch(error){$('importSelectionStatus').textContent=error.message;}
    const choice=importSelectionState.pendingAction?{action:importSelectionState.pendingAction}:await new Promise(resolve=>{importSelectionState.resolve=resolve});if(choice.action==='finish')break;if(choice.action==='skip')continue;
    if(!importSelectionState.preview||!choice.matchIds.length)continue;
-   importSelectionState.committing=true;for(const id of ['confirmSelectedImport','skipImportSelection','finishImportSelection','selectAllImportMatches','clearImportMatches'])$(id).disabled=true;$('importSelectionStatus').textContent='正在导入勾选场次并备份…';for(const input of $('importMatchChecklist').querySelectorAll('input'))input.disabled=true;
+   importSelectionState.committing=true;for(const id of ['confirmSelectedImport','skipImportSelection','finishImportSelection','selectAllImportMatches','clearImportMatches'])$(id).disabled=true;$('importSelectionStatus').textContent='正在导入勾选场次…';for(const input of $('importMatchChecklist').querySelectorAll('input'))input.disabled=true;
    try{const report=await api('/api/import-selection',{token:importSelectionState.preview.token,matchIds:choice.matchIds});reports.push(report)}
    catch(error){reports.push({filename:file.name,issues:[{slot:'—',reason:error.message}]});toast(error.message)}
    finally{importSelectionState.committing=false;for(const id of ['skipImportSelection','finishImportSelection','selectAllImportMatches','clearImportMatches'])$(id).disabled=false;}

@@ -113,19 +113,33 @@ def process(results,snapshot,records,captures,is_calibrated):
             saved=next(m for m in snapshot['manifest'][str(raw['multi_game_id'])] if m['fingerprint']==mapping['fingerprint'])
             if next(p['color'] for p in saved['players'] if p['seat']==1)==1:continue
             is_calibrated=True;proof={'result':raw,'match':saved};break
-    added=0;errors=[]
+    added=0;errors=[];issues={};unmatched=0
     for mapping in mappings:
         if mapping['status']!='consistent':
-            if mapping['status']!='ignored':errors.append(mapping.get('reason','未对应'))
+            if mapping['status']=='ignored':continue
+            reason=mapping.get('reason','未对应')
+            if mapping.get('matchId'):issues[mapping['matchId']]=reason
+            else:
+                candidates=snapshot['manifest'].get(mapping.get('lookupKey'),[])
+                if candidates:
+                    reason='同一查询编号对应多条战果，无法唯一匹配'
+                    for match in candidates:issues[match['matchId']]=reason
+                else:
+                    unmatched+=1
+                    if 'lookupKey' in mapping:reason='当前存档中没有该查询编号'
+            errors.append(reason)
             continue
-        if not is_calibrated:continue
+        if not is_calibrated:
+            issues[mapping['matchId']]='当前游戏版本的队员对应关系尚未验证'
+            continue
         keys=[(snapshot['owner']+'|'+mapping['matchId']+':'+str(p['seat']),p) for p in mapping['rows'] if p['seat']!=1]
         if any(key in captures and captures[key].get('steamId')!=p['steamId'] for key,p in keys):
             errors.append('同一局出现不同账号，已停止自动使用该局对应')
+            issues[mapping['matchId']]=errors[-1]
             for key,p in keys:
                 if key in captures:captures[key]['conflict']=True
             continue
         for key,player in keys:
             if key not in captures:
                 captures[key]={'steamId':player['steamId'],'name':player['name'],'role':player['role'],'matchId':mapping['matchId']};added+=1
-    return {'added':added,'calibrated':is_calibrated,'proof':proof,'errors':errors[-5:],'responses':len(results)}
+    return {'added':added,'calibrated':is_calibrated,'proof':proof,'errors':errors[-5:],'matchIssues':issues,'unmatchedResponses':unmatched,'responses':len(results)}

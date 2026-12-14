@@ -5,6 +5,9 @@ from pathlib import Path
 def payload(module):
  root=module.PARENT_LIBRARY or module
  session=os.environ.get('NIGHTREIGN_PORTABLE_SESSION');package=os.environ.get('NIGHTREIGN_PORTABLE_PACKAGE')
+ if os.environ.get('NIGHTREIGN_USER_DATA'):
+  folder=os.environ['NIGHTREIGN_USER_DATA']
+  return {'portable':True,'copyRoot':folder,'instruction':'升级或备份时，请从托盘退出程序后，复制整个“用户数据”文件夹到新解压的 NEA 目录，与“程序文件”并列。也可点击“从其他版本导入数据”，选择来源程序的 NEA 目录或“用户数据”文件夹。来源数据保持不变。当前程序已有的数据将被整体替换，替换前的副本保留 3 天，到期后下次启动时自动清理。','locations':[{'label':'用户数据','path':folder}]}
  if session and package and os.environ.get('NIGHTREIGN_PORTABLE_LAYOUT')=='folder':
   return {'portable':True,'copyRoot':str(Path(os.environ.get('NIGHTREIGN_PORTABLE_VISIBLE_ROOT',str(Path(package).resolve().parent if Path(package).name=='程序文件' else Path(package).resolve())))),'instruction':'等待显示“已保存”，关闭助手和工具箱后，复制整个程序文件夹即可备份或带走，无需额外同步。',
           'locations':[{'label':'全部工作数据','path':str(Path(session).resolve())}]}

@@ -11,10 +11,19 @@ def valid_group(data, offset):
 unknown=collections.Counter()
 def effect(v):
  if v in (0,0xffffffff):return ''
- tid=PARAM.get(v,{}).get('attachTextId',v)
+ row=PARAM.get(v,{})
+ tid=row.get('attachTextId',v)
  name=TEXT.get('AttachEffectName.fmg',{}).get(str(tid))
  if not name:unknown[f'effect:{v}']+=1;return f'未映射效果ID {v}'
- return name.replace('\n',' ')
+ name=name.replace('\n',' ').strip()
+ # Numeric effects carry their displayed value in AttachEffectParam; the name
+ # alone (e.g. "提升近战攻击力") loses the +15% / % suffix shown in game.
+ value=row.get('displayedModifierValue') or 0
+ if row.get('isNumericEffect') and value and not any(ch in name for ch in ('＋','+','%')):
+  sign='-' if row.get('isDebuff') or value<0 else '+'
+  suffix=f'{sign}{abs(value):g}' + ('%' if row.get('displayPercentageSymbol') else '')
+  name+=suffix
+ return name
 def weapon_name(v):
  if v==0xffffffff:return '空槽'
  v=v&0x0fffffff;names=TEXT['WeaponName.fmg']

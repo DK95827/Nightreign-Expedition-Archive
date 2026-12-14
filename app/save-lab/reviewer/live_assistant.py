@@ -440,6 +440,72 @@ def get(module, route, query):
         raise ValueError('接口不存在')
 
 
+def save_record_steam(root, item):
+    """Set or clear the Steam profile link on a pending or already archived live record."""
+    owner = steam_id(item.get('ownerSteamId', ''))
+    mid = item.get('matchId', '')
+    rid = item.get('id', '')
+    if not isinstance(rid, str) or not mid or mid + ':' not in rid:
+        raise ValueError('局内记录编号无效')
+    try: seat = int(rid.rsplit(':', 1)[1])
+    except (TypeError, ValueError): raise ValueError('局内记录编号无效')
+    if seat not in (1, 2, 3): raise ValueError('局内记录位置无效')
+    saved = _round(root, owner, mid)
+    if not saved: raise ValueError('局内记录不存在')
+    person = next((p for p in json.loads(saved['payload'])['result']['players'] if p['seat'] == seat), None)
+    if not person: raise ValueError('该位置没有队员')
+    value = item.get('value', '')
+    if not isinstance(value, str): raise ValueError('Steam链接格式不正确')
+
+    import player_library as book
+    from player_record_links import sync
+    book.select_store(root)
+    resolved = book.resolve(value) if value.strip() else None
+    new_sid = resolved['steamId'] if resolved else ''
+    new_name = str(resolved.get('name', '') if resolved else '').strip()
+    if new_sid and not new_name:
+        try:
+            from steam_profiles import fetch
+            new_name = fetch(new_sid, timeout=3)
+        except Exception:
+            new_name = ''
+    if new_sid and new_name:
+        try:
+            from steam_profiles import remember
+            remember(root, new_sid, new_name)
+        except Exception:
+            pass
+    current = _drafts(root, owner, mid).get(seat)
+    draft = json.loads(current['payload']) if current else _default(person)
+    old_sid = draft.get('steamId', '')
+    draft['steamId'] = new_sid
+    draft['explicitFields'] = sorted(set(draft.get('explicitFields', [])) | {'steamId'})
+    root.backup()
+    with root.connect() as c:
+        if current:
+            c.execute('UPDATE assistant_reviews SET payload=?,version=version+1,updated=? WHERE owner=? AND match_id=? AND seat=?',
+                      (json.dumps(draft, ensure_ascii=False), root.now(), owner, mid, seat))
+        else:
+            c.execute('INSERT INTO assistant_reviews VALUES (?,?,?,?,0,"{}","",?)',
+                      (owner, mid, seat, json.dumps(draft, ensure_ascii=False), root.now()))
+    if old_sid and old_sid != new_sid:
+        book.merge_account_notes(old_sid, new_sid)
+        book.merge_record_note(mid + ':' + str(seat), new_sid)
+
+    located = _locations(root, mid)
+    module = located.get(seat)
+    if module:
+        with module.LOCK:
+            module.backup()
+            with module.connect() as c:
+                c.execute('INSERT INTO record_accounts VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET steam_id=excluded.steam_id,profile_url=excluded.profile_url,updated=excluded.updated',
+                          (mid + ':' + str(seat), new_sid, 'https://steamcommunity.com/profiles/' + new_sid + '/' if new_sid else '', module.now()))
+            module.load_additions()
+        sync(root)
+    from live_web import view
+    return {'record': view(root, owner, mid, seat), 'playerLibrary': {}}
+
+
 def post(module, route, item):
     root = main(module)
     with LOCK, root.LOCK:
@@ -447,6 +513,7 @@ def post(module, route, item):
         if route == '/api/live-assistant/web-review':
             from live_web import save
             return save(root,item)
+        if route == '/api/live-assistant/record-steam': return save_record_steam(root, item)
         if route == '/api/live-assistant/observe': return observe(root, item)
         if route == '/api/live-assistant/review': return save_review(root, item)
         raise ValueError('接口不存在')

@@ -12,7 +12,10 @@ ALIASES={'复仇者':'蜗','隐士':'隐','执行者':'执','追踪者':'追','�
 COLORS={1:'蓝',2:'绿',3:'红'}
 MENU=json.loads((LAB/'game-menu-zhcn.json').read_text('utf8'))
 BOSS_TEXT={**MENU['CL_MenuText.fmg'],**MENU['CL_MenuText_dlc01.fmg']}
-EXCLUDED={r['key'] for r in json.loads((LAB/'merged/excluded-matches.json').read_text('utf8'))}
+import os
+_excluded=Path(os.environ.get('NIGHTREIGN_MAIN_DATA',LAB/'merged'))/'excluded-matches.json'
+if not _excluded.exists():_excluded=LAB/'merged/excluded-matches.json'
+EXCLUDED={r['key'] for r in json.loads(_excluded.read_text('utf8'))}
 
 def negative(v):return bool(PARAM.get(v,{}).get('isDebuff',6800000<=v<7000000))
 def clean(vs):return [v for v in vs if v not in (0,0xffffffff)]
@@ -27,7 +30,9 @@ def convert_player(meta,p):
   weapons.append({'slot':w['slot'],'name':name,'empty':name in ('徒手','空槽'),
    'skill':TEXT.get('ArtsName.fmg',{}).get(str(w['skill_id']),''),
    'spells':[TEXT.get('MagicName.fmg',{}).get(str(v),f'法术ID {v}') for v in clean(w['magic_ids'])],
-   'positive':effects(w['effects'],False),'negative':effects(w['effects'],True)})
+   'positive':effects(w['effects'],False),'negative':effects(w['effects'],True),
+   'positiveEffectIds':[v for v in clean(w['effects']) if not negative(v)],
+   'negativeEffectIds':[v for v in clean(w['effects']) if negative(v)]})
  relics=[]
  for q in p['relics']:
   vs=q['effects']+q['curses']

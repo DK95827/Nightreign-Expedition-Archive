@@ -5,7 +5,9 @@ from pathlib import Path
 @functools.lru_cache(maxsize=4)
 def load(root):
  root=Path(root)
- compact=root/'data/source-metadata.json'
+ import os
+ compact=Path(os.environ.get('NIGHTREIGN_MAIN_DATA',root/'data'))/'source-metadata.json'
+ if not compact.exists():compact=root/'data/source-metadata.json'
  if compact.is_file():
   d=json.loads(compact.read_text('utf8'));return set(d['repaired']),{(x[0],x[1]):x[2] for x in d['roster']},{(x[0],x[1]):x[2] for x in d['steam']}
  repair=root.parent/'pair-repair-report.json'

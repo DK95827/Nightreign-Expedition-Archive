@@ -1,5 +1,5 @@
 """IPC-only bridge to the standalone SteamP2PInfo-style WPF text renderer."""
-import json,os,subprocess,threading
+import json,os,subprocess,threading,time
 from pathlib import Path
 from native_paths import native_path
 
@@ -9,7 +9,8 @@ class WpfOverlay:
   self.x=x;self.y=y;self.right_margin=32;self.left_margin=None;self.anchor_right=True;self._dragged=False;self.width=1;self.height=1;self.visible=True;self.last_render=None;self.ready=threading.Event();self.lock=threading.RLock();self.closed=False
   self.state_dir=state_dir;self.process=None;self.failed=False;self._start()
  def _start(self):
-  executable=Path(__file__).parent/'bin/OverlayHost-columns-r4.exe'
+  executable=Path(__file__).parent/'bin/OverlayHost-columns-r5.exe'
+  if not executable.is_file():executable=Path(__file__).parent/'bin/OverlayHost-columns-r4.exe'
   if not executable.is_file():executable=Path(__file__).parent/'bin/OverlayHost-columns-r3.exe'
   if not executable.is_file():executable=Path(__file__).parent/'bin/OverlayHost-columns-r2.exe'
   if not executable.is_file():executable=Path(__file__).parent/'bin/OverlayHost-columns.exe'
@@ -36,6 +37,8 @@ class WpfOverlay:
      self.on_move(self.x,self.y)
     elif message.get('type')=='rendered':
      self.width=message['width'];self.height=message['height'];self.x=int(message.get('x',self.x));self.y=int(message.get('y',self.y));self.ready.set()
+    elif message.get('type')=='sync-ready' and getattr(self,'on_rendered',None):
+     self.on_rendered(float(message['sent']),float(message['eventAt']))
     elif message.get('type')=='error':self.on_error(message.get('error','浮窗绘制失败'))
   finally:
    process.stdout.close()
@@ -48,13 +51,14 @@ class WpfOverlay:
     return
    self.process.stdin.write(json.dumps(message,ensure_ascii=False)+'\n');self.process.stdin.flush()
  def position(self):return self.x,self.y
- def render(self,title,rows,max_width,settings,scale=1,show_details=True):
+ def render(self,title,rows,max_width,settings,scale=1,show_details=True,event_at=None):
   settings={k:v for k,v in settings.items() if k.startswith('overlay')}
   if self._dragged:settings.update(overlayAnchorRight=self.anchor_right,overlayLeftMargin=self.left_margin,overlayRightMargin=self.right_margin)
   else:
    settings.setdefault('overlayRightMargin',32)
    self.anchor_right=settings.get('overlayAnchorRight',True);self.right_margin=settings['overlayRightMargin'];self.left_margin=settings.get('overlayLeftMargin')
   self.last_render={'command':'render','title':title,'rows':rows,'maxWidth':max_width,'settings':settings,'x':self.x,'y':self.y,'visible':self.visible,'showDetails':show_details}
+  if event_at is not None:self.last_render.update(sent=str(time.time()),eventAt=str(event_at))
   self._send(self.last_render)
  def show(self,visible=True):
   if self.visible==visible:return

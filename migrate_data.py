@@ -30,7 +30,7 @@ def locked(package):
   try:
    if os.fstat(stream.fileno()).st_size==0:stream.write(b'1');stream.flush()
    stream.seek(0);msvcrt.locking(stream.fileno(),msvcrt.LK_NBLCK,1)
-  except OSError:raise ValueError('请先关闭新版和旧版助手及工具箱，等待几秒后再迁移')
+  except OSError:raise ValueError('请先关闭正在使用这些数据的程序，等待几秒后再导入')
   try:yield
   finally:stream.seek(0);msvcrt.locking(stream.fileno(),msvcrt.LK_UNLCK,1)
 
@@ -40,7 +40,7 @@ def copy_data_file(source,dest):
  if source.suffix=='.sqlite':
   with contextlib.closing(sqlite3.connect(source.resolve().as_uri()+'?mode=ro',uri=True,timeout=30)) as old,contextlib.closing(sqlite3.connect(dest)) as new:
    old.backup(new)
-   if new.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise ValueError('迁移数据库校验失败：'+source.name)
+   if new.execute('PRAGMA quick_check').fetchone()[0]!='ok':raise ValueError('导入数据库校验失败：'+source.name)
  else:
   before=source.stat();value=source.read_bytes();after=source.stat()
   if (before.st_size,before.st_mtime_ns)!=(after.st_size,after.st_mtime_ns):raise ValueError('旧数据正在变化，请关闭旧版后重试')
@@ -53,62 +53,155 @@ def locate_package(path):
  return path/'程序文件' if (path/'程序文件/package.json').is_file() else path
 
 
-def migrate(new_package,old_package):
- new_package,old_package=map(locate_package,(new_package,old_package))
- if new_package==old_package or new_package.is_relative_to(old_package) or old_package.is_relative_to(new_package):
-  raise ValueError('请选择另一个独立的旧版程序目录，不要选择新版本身或它的父子目录')
- metadata=json.loads((new_package/'package.json').read_text('utf8'))
- old_metadata=json.loads((old_package/'package.json').read_text('utf8'))
- if any(v.get('application')!='NightreignPortable' for v in (metadata,old_metadata)):
-  raise ValueError('请选择包含package.json和data的完整出击档案程序目录')
- source=old_package/'data/workspace'
- if not (source/'session.json').is_file():raise ValueError('未找到旧版data/workspace工作数据，请选择当前实际使用的完整程序目录')
- if json.loads((source/'session.json').read_text('utf8')).get('packageId')!=old_metadata['packageId']:
-  raise ValueError('旧版工作数据编号不匹配，未修改任何数据')
- program=json.loads((new_package/'program-manifest.json').read_text('utf8'))
- for name,digest in program.items():
-  if not core.safe_member(name) or core.sha(new_package/name)!=digest:raise ValueError('新版程序校验失败：'+name)
- seed=core.verify_pack(new_package/'data/current.nrpack')
- if seed['packageId']!=metadata['packageId']:raise ValueError('新版数据种子编号不匹配')
- destination=new_package/'data/workspace'
- with contextlib.ExitStack() as stack:
-  for package in sorted((new_package,old_package),key=lambda p:str(p).casefold()):stack.enter_context(locked(package))
-  stage=new_package/'data'/('migration-building-'+uuid.uuid4().hex)
-  backup=None;installed=False
-  try:
-   stage.mkdir()
-   # Start with exactly the NEW release's code. Old executable/cache folders
-   # are intentionally absent from this whitelist and cannot enter the result.
-   for name in program:
-    if name.startswith('app/'):
-     target=stage/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(new_package/name,target)
-   files=core.workspace_files(source)
-   selected={name:path for name,path in files.items() if not name.startswith('extra/') or name in EXTRAS}
-   for name,path in selected.items():
-    if not core.safe_member(name) or not path.resolve().is_relative_to(source.resolve()):raise ValueError('旧数据路径异常')
-    if name.startswith('main/'):relative='app/save-lab/reviewer/data/'+name[5:]
-    elif name.startswith('legacy/'):relative='app/save-lab/legacy-library/data/'+name[7:]
-    else:relative=name
-    copy_data_file(path,stage/relative)
+def user_root(package):
+ package=Path(package).resolve()
+ return (package.parent if package.name=='程序文件' else package)/'用户数据'
+
+
+MAIN='战果数据库/现有库'
+LEGACY='战果数据库/旧版库/data'
+FORMAT={'application':'NightreignPortable','version':1}
+
+
+def verify_users(root):
+ if not (root/'layout.json').is_file() or json.loads((root/'layout.json').read_text('utf8'))!=FORMAT:
+  raise ValueError('用户数据版本不受支持或目录不完整，请检查所选目录或使用最新版程序')
+ if not (root/MAIN/'records.json').is_file():raise ValueError('用户数据缺少主记录文件，请重新复制完整目录')
+
+
+def identify(new,path):
+ old=locate_package(path)
+ direct=(old/'layout.json').is_file()
+ source=old if direct else user_root(old)
+ if direct:
+  sibling=old.parent/'程序文件'
+  old=sibling if (sibling/'package.json').is_file() and user_root(sibling)==source else None
+ if not direct and not (old/'package.json').is_file() and (old/'用户数据/layout.json').is_file():
+  source=old/'用户数据';old=None
+ if old and not (old/'package.json').is_file():raise ValueError('请选择 NEA 目录或用户数据文件夹')
+ if old and json.loads((old/'package.json').read_text('utf8')).get('application')!=FORMAT['application']:
+  raise ValueError('请选择出击档案目录或用户数据文件夹')
+ if not source.exists() or not any(source.iterdir()):
+  if not old:raise ValueError('没有找到可导入的数据')
+  source=old/'data/workspace'
+  if not (source/'session.json').is_file():raise ValueError('未找到用户数据或旧版工作数据')
+  kind='旧版'
+ else:
+  verify_users(source);kind='新版'
+ source=source.resolve()
+ for target in [new.resolve(),user_root(new).resolve()]:
+  if target.is_relative_to(source) or source.is_relative_to(target):raise ValueError('来源与当前程序或用户数据目录重叠，请选择另一份数据')
+ return old,source,kind
+
+
+def translate(name):
+ kind,rest=name.split('/',1)
+ if kind=='shared':return Path('玩家记录' if rest in ('ce_relics.sqlite','players.json') else '判别规则')/rest
+ return Path({'main':MAIN,'legacy':LEGACY,'extra':'设置'}[kind])/rest
+
+
+def install(package,source=None,modern=False):
+ # Caller holds the destination lock. Build on the same volume before swapping.
+ import tempfile,runpy
+ destination=user_root(package)
+ backup=None
+ with tempfile.TemporaryDirectory(prefix='nea-',dir=destination.parent) as temp:
+  stage=Path(temp)/'ready';stage.mkdir()
+  if source is None:
+   source=Path(temp)/'seed'
+   core.unpack(package/'data/current.nrpack',source)
+   items={translate(p.relative_to(source).as_posix()):p for p in source.rglob('*') if p.is_file()}
+  elif modern:
+   verify_users(source)
+   items={p.relative_to(source):p for p in source.rglob('*') if p.is_file() and p.suffix.lower() in ('.json','.sqlite') and
+          (p.relative_to(source).parts[0] in ('战果数据库','判别规则','玩家记录') or
+           p.relative_to(source).as_posix().replace('设置/','extra/',1) in EXTRAS and p.relative_to(source).parts[0]=='设置')}
+  else:
+   items={translate(n):p for n,p in core.workspace_files(source).items() if not n.startswith('extra/') or n in EXTRAS}
    for name in PRIVATE_SEEDS:
-    if (source/name).is_file():copy_data_file(source/name,stage/name)
-   if not (stage/'app/save-lab/reviewer/data/records.json').is_file():raise ValueError('旧版缺少主记录文件，未替换新版数据')
-   core.atomic_json(stage/'session.json',dict(layout='folder',packageId=metadata['packageId'],loadedGeneration=seed['generation'],loadedPackSha256=core.sha(new_package/'data/current.nrpack'),baselineSha256=core.sha(new_package/'data/baseline.nrpack')))
-   if destination.exists():
-    backup=new_package/'data'/('workspace-before-migration-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:6])
-    os.replace(destination,backup)
-   os.replace(stage,destination);installed=True
-   core.atomic_json(new_package/'data/folder-layout.json',dict(version=2,packageId=metadata['packageId']))
-   return dict(dataFiles=len(selected),oldUntouched=True,newProgramPreserved=True,backup=str(backup) if backup else '')
+    if (source/name).is_file():items[Path(MAIN)/Path(name).name]=source/name
+  guard=runpy.run_path(str(package/'app/save-lab/reviewer/library_guard.py'))
+  for relative,p in items.items():
+   if not p.resolve().is_relative_to(source.resolve()) or not core.safe_member(relative.as_posix()):raise ValueError('数据路径异常')
+   copy_data_file(p,stage/relative)
+   if p.name=='records.json':
+    if not isinstance(json.loads(p.read_text('utf8')),list):raise ValueError('记录格式错误')
+    count=0
+    for snapshot in guard['candidates'](p.with_name('reviews.sqlite')):
+     if not snapshot.resolve().is_relative_to(source.resolve()) or not guard['valid'](snapshot,True):continue
+     folder=guard['backup_folder'](stage/relative);folder.mkdir(parents=True,exist_ok=True)
+     shutil.copy2(snapshot,folder/snapshot.name);count+=1
+     if count==2:break
+  for folder in ('判别规则','玩家记录','设置','自动备份'):(stage/folder).mkdir(exist_ok=True)
+  core.atomic_json(stage/'layout.json',FORMAT);verify_users(stage)
+  if destination.exists():
+   if not any(destination.iterdir()):destination.rmdir()
+   else:
+    backup=destination.with_name('迁移前数据-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:6])
+    # Child processes and filesystem scanners may briefly hold open handles.
+    deadline=time.monotonic()+8
+    while True:
+     try:
+      os.replace(destination,backup)
+      break
+     except PermissionError as exc:
+      if time.monotonic()>=deadline:
+       raise ValueError('无法移动目标“用户数据”目录。请检查文件占用及写入权限。来源和目标数据均未替换。') from exc
+      time.sleep(.2)
+  try:os.replace(stage,destination)
   except Exception:
-   if installed and destination.exists():
-    failed=new_package/'data'/('migration-uncommitted-'+uuid.uuid4().hex);os.replace(destination,failed)
-   if backup is not None and backup.exists():os.replace(backup,destination)
+   if backup:os.replace(backup,destination)
    raise
-  finally:
-   if stage.exists():
-    assert stage.resolve().is_relative_to((new_package/'data').resolve()) and stage.name.startswith('migration-building-')
-    shutil.rmtree(stage)
+  if backup:
+   try:track_backup(package,backup)
+   except OSError:pass  # A failed registration leaves the recovery copy intact.
+  return dict(dataFiles=len(items),oldUntouched=True,newProgramPreserved=True,backup=str(backup or ''))
+
+
+def track_backup(package,backup):
+ token=uuid.uuid4().hex
+ stamp=dict(name=backup.name,created=time.time(),token=token)
+ core.atomic_json(backup/'.nea-migration.json',stamp)
+ core.atomic_json(package/'data/migration-expiry'/(token+'.json'),stamp)
+
+
+def cleanup_backups(package,now=None):
+ import re
+ base=user_root(package).parent.resolve()
+ for ticket in (package/'data/migration-expiry').glob('*.json'):
+  try:
+   stamp=json.loads(ticket.read_text('utf8'))
+   if not isinstance(stamp,dict) or ticket.stem!=stamp.get('token'):continue
+   if not re.fullmatch(r'迁移前数据-\d{8}-\d{6}-[a-f0-9]{6}',str(stamp.get('name'))):continue
+   if (time.time() if now is None else now)-float(stamp['created'])<72*3600:continue
+   path=base/stamp['name']
+   if not path.exists():ticket.unlink();continue
+   if path.resolve()!=path or path.is_symlink() or getattr(path,'is_junction',lambda:False)():continue
+   if json.loads((path/'.nea-migration.json').read_text('utf8'))!=stamp:continue
+   shutil.rmtree(path)
+   ticket.unlink()
+  except (TypeError,ValueError,KeyError,OSError):continue
+
+
+def prepare_users(package):
+ root=user_root(package)
+ if root.exists() and any(root.iterdir()):verify_users(root)
+ else:
+  old=package/'data/workspace'
+  if old.exists() and any(old.iterdir()):
+   if not (old/'session.json').is_file():raise ValueError('旧版工作数据不完整，请检查后再启动')
+   install(package,old)
+  else:install(package)
+ cleanup_backups(package)
+ return root
+
+
+def migrate(new_package,old_package):
+ new=locate_package(new_package)
+ old,source,kind=identify(new,old_package)
+ with contextlib.ExitStack() as stack:
+  for package in sorted(filter(None,(new,old)),key=str):stack.enter_context(locked(package))
+  return install(new,source,kind=='新版')
 
 
 def create_migration_window(new):
@@ -119,11 +212,11 @@ def create_migration_window(new):
  sys.path.insert(0,str(identity_dir))
  from windows_identity import set_process_identity,apply_window_identity
  set_process_identity('Nightreign.ExpeditionArchive.Migration')
- root=tk.Tk();root.title('黑夜君临 · 出击档案 — 迁移旧版数据')
- root.geometry('480x130');root.resizable(False,False)
+ root=tk.Tk();root.title('选择数据来源')
+ root.geometry('520x168');root.resizable(False,False)
  icon=identity_dir/'assets/app-icon.ico'
  apply_window_identity(root,icon,'Nightreign.ExpeditionArchive.Migration')
- label=ttk.Label(root,text='请选择旧版出击档案的完整程序文件夹。',padding=20,wraplength=440)
+ label=ttk.Label(root,text='请选择要导入的 NEA 目录或“用户数据”文件夹。\n数据将复制到当前程序，来源数据保持不变。\n当前程序已有的数据将被替换，替换前的副本保留 3 天。',padding=20,wraplength=480)
  label.pack(fill='both',expand=True)
  root.attributes('-topmost',True);root.update();root.lift();root.focus_force()
  return root,label
@@ -135,33 +228,36 @@ def main():
  parser=argparse.ArgumentParser();parser.add_argument('--web-url');parser.add_argument('--token');args=parser.parse_args()
  new=locate_package(Path(__file__).resolve().parent);root,label=create_migration_window(new);closing=False
  try:
-  try:folder=filedialog.askdirectory(parent=root,title='选择旧版出击档案完整程序目录')
+  try:folder=filedialog.askdirectory(parent=root,title='选择数据来源')
   finally:root.attributes('-topmost',False)
   if not folder:return
-  old=locate_package(folder)
-  if old==new or old.is_relative_to(new) or new.is_relative_to(old):raise ValueError('请选择另一个旧版目录，不要选择当前新版')
-  if not (old/'data/workspace/session.json').is_file():raise ValueError('旧目录中没有工作数据，请选择完整的旧版程序文件夹')
-  with locked(old):pass
+  old,source,kind=identify(new,folder)
+  if old:
+   with locked(old):pass
+  if not messagebox.askyesno('确认导入数据',f'数据来源\n{source}\n\n导入到当前程序\n{user_root(new)}\n\n来源数据保持不变。当前程序已有的数据将被整体替换，替换前的副本保留 3 天，到期后下次启动时自动清理。\n\n继续导入吗？',parent=root):return
   if args.web_url:
-   if not args.web_url.startswith('http://127.0.0.1:'):raise ValueError('迁移控制地址无效')
+   if not args.web_url.startswith('http://127.0.0.1:'):raise ValueError('导入控制地址无效')
    request=urllib.request.Request(args.web_url+'/api/prepare-migration',data=json.dumps({'token':args.token}).encode(),headers={'Content-Type':'application/json'})
    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(request,timeout=10) as response:json.load(response)
-   closing=True;label.configure(text='正在关闭当前工具并等待数据保存…');root.update()
+   label.configure(text='正在关闭当前工具并等待数据保存…');root.update()
    deadline=time.monotonic()+60
    while True:
     try:
      with locked(new):pass
+     closing=True
      break
     except ValueError:
-     if time.monotonic()>=deadline:raise ValueError('当前工具还未退出，请关闭后重新迁移')
+     if time.monotonic()>=deadline:raise ValueError('当前工具还未退出，请关闭后重新导入')
      root.update();time.sleep(.2)
-   label.configure(text='正在迁入记录、规则与设置…');root.update()
-  result=migrate(new,old)
-  messagebox.showinfo('迁移完成','旧版数据已迁入新版。旧版目录保留，接下来自动打开新版。' if closing else '数据已迁入当前新版目录，请从新版启动出击档案。',parent=root)
- except Exception as error:messagebox.showerror('数据迁移未完成',str(error)+'\n旧版数据保留。',parent=root)
+   label.configure(text='正在导入记录、规则与设置…');root.update()
+  result=migrate(new,folder)
+  messagebox.showinfo('导入完成','数据已导入，来源数据保持不变。即将重新打开当前程序。' if closing else '数据已导入当前程序，来源数据保持不变。',parent=root)
+ except Exception as error:messagebox.showerror('数据导入未完成',str(error)+'\n来源数据保持不变。',parent=root)
  finally:
+  if args.web_url:
+   marker=new/'data/migration-close.json'
+   if marker.exists() and json.loads(marker.read_text('utf8')).get('token')==args.token:marker.unlink(missing_ok=True)
   if closing:
-   (new/'data/workspace/extra/assistant/migration-close.json').unlink(missing_ok=True)
    subprocess.Popen([str(new/'runtime/python/pythonw.exe'),str(new/'launcher.py'),'--assistant'],cwd=new,creationflags=subprocess.CREATE_NO_WINDOW)
   root.destroy()
 

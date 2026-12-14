@@ -31,7 +31,7 @@ class PeerBridge
             try {
                 SteamFriends.ActivateGameOverlayToWebPage("https://steamcommunity.com/profiles/"+sid+"/",EActivateGameOverlayToWebPageMode.k_EActivateGameOverlayToWebPageMode_Default);
                 Emit(Row("type","overlay-requested","overlayEnabled",SteamUtils.IsOverlayEnabled()));
-            } catch(Exception error){Emit(Row("type","overlay-error","error",error.Message));}
+            } catch(Exception error){Emit(Row("type","overlay-error","steamId",sid,"error",error.Message));}
         }
     }
     static Dictionary<ulong,ulong> OldEndpoints = new Dictionary<ulong,ulong>();
@@ -89,10 +89,13 @@ class PeerBridge
         int value=Convert.ToInt32(data["gamePid"]);return value>0?value:0;
     }
     static readonly HashSet<ulong> Candidates = new HashSet<ulong>();
+    static readonly Dictionary<ulong,long> AuthOrder = new Dictionary<ulong,long>();
+    static long AuthSequence = 0;
     static readonly List<ulong> LobbyCandidates = new List<ulong>();
     static readonly List<IDisposable> LobbyHooks = new List<IDisposable>();
     static long Position = 0;
     static string Partial = "";
+    static bool InitialReplay = true;
     static bool GameIpcSeen=false;
     static ulong MatchedLobby=0;
     static string GameInstance(int pid) {
@@ -140,11 +143,11 @@ class PeerBridge
     }
     static void Emit(object value) { Console.WriteLine(Json.Serialize(value)); Console.Out.Flush(); }
 
-    static void Parse(string line)
+    static void Parse(string line,bool initialReplay=false)
     {
         if (line.IndexOf("nightreign", StringComparison.OrdinalIgnoreCase) < 0) return;
         GameIpcSeen=true;
-        if (line.Contains("LeaveLobby")) { Candidates.Clear(); LobbyCandidates.Clear(); return; }
+        if (line.Contains("LeaveLobby")) { if(!initialReplay){Candidates.Clear(); LobbyCandidates.Clear(); AuthOrder.Clear(); AuthSequence=0;} return; }
         if (line.Contains("Lobby")) {
             foreach (Match lobby in Regex.Matches(line, @"(?<!\d)\d{17,18}(?!\d)")) {
                 ulong number; if (UInt64.TryParse(lobby.Value, out number)) AddLobby(number);
@@ -167,7 +170,15 @@ class PeerBridge
         Match match = Pattern.Match(line);
         uint account;
         if (!match.Success || !UInt32.TryParse(match.Groups[1].Value, out account) || account == 0) return;
-        if (begin) Candidates.Add(BaseId + account); else Candidates.Remove(BaseId + account);
+        if (begin) {
+            ulong id = BaseId + account;
+            Candidates.Add(id);
+            if (!AuthOrder.ContainsKey(id)) AuthOrder[id] = ++AuthSequence;
+        } else {
+            ulong id = BaseId + account;
+            Candidates.Remove(id);
+            AuthOrder.Remove(id);
+        }
     }
     static void AddLobby(ulong value) {
         if ((value >> 56) != 1 || ((value >> 52) & 15) != 8 || (((value >> 32) & 0xfffff) & 0x40000) == 0) return;
@@ -185,8 +196,9 @@ class PeerBridge
             for (int i = 0; i < count; i++) {
                 var id = SteamMatchmaking.GetLobbyMemberByIndex(lobby, i); ulong number = (ulong)id;
                 if (number <= BaseId || number >= BaseId + 0x100000000UL || !ids.Add(number)) continue;
+                long authOrder; AuthOrder.TryGetValue(number, out authOrder);
                 people.Add(Row("enumerationIndexNotRoster", i, "steamId", number.ToString(),
-                               "steamName", SteamFriends.GetFriendPersonaName(id)));
+                               "steamName", SteamFriends.GetFriendPersonaName(id), "authOrder", authOrder));
             }
             if (ids.Count != count || !ids.Contains(own)) continue;
             foreach (ulong id in ids) if (id != own) Candidates.Add(id);
@@ -195,7 +207,7 @@ class PeerBridge
         }
         return result;
     }
-    static void ReadLog(string path)
+    static void ReadLog(string path,bool initialReplay=false)
     {
         using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
         {
@@ -214,12 +226,12 @@ class PeerBridge
             while (offset < bytes.Length && (read = file.Read(bytes, offset, bytes.Length - offset)) > 0) offset += read;
             Position = file.Position;
             string[] lines = (Partial + Encoding.UTF8.GetString(bytes, 0, offset)).Split('\n');
-            for (int i = 0; i < lines.Length - 1; i++) Parse(lines[i]);
+            for (int i = 0; i < lines.Length - 1; i++) Parse(lines[i],initialReplay);
             Partial = lines[lines.Length - 1];
             if (Partial.Length > 65536) Partial = "";
         }
     }
-    static string CurrentFilter(string steam)
+    static string CurrentFilter(string steam,DateTime? since=null)
     {
         try {
             string path = Path.Combine(steam, "logs/console_log.txt");
@@ -230,12 +242,96 @@ class PeerBridge
                     for (int i = lines.Length - 1; i >= 0; i--) {
                         if (lines[i].Contains("IPC logging has been stopped")) return "";
                         Match match = Regex.Match(lines[i], @"Started IPC logging for ([A-Za-z0-9_,]+)\.");
-                        if (match.Success) return match.Groups[1].Value;
+                        if (match.Success) {
+                            DateTime time;
+                            if(since.HasValue&&lines[i].Length>20&&DateTime.TryParseExact(lines[i].Substring(1,19),"yyyy-MM-dd HH:mm:ss",CultureInfo.InvariantCulture,DateTimeStyles.None,out time)&&time.AddSeconds(1)<since.Value)return "";
+                            return match.Groups[1].Value;
+                        }
                     }
                 }
             }
         } catch (IOException) { }
         return "";
+    }
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool IsIconic(IntPtr hwnd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hwnd,out uint pid);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern bool GetLastInputInfo(ref InputInfo info);
+    struct InputInfo {public uint size,tick;}
+    static uint LastInput(){
+        var info=new InputInfo{size=8};
+        return GetLastInputInfo(ref info)?info.tick:0;
+    }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll",CharSet=System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern bool QueryFullProcessImageName(IntPtr process,int flags,StringBuilder path,ref int length);
+    static string ImageName(IntPtr handle){
+        int length=1024;var path=new StringBuilder(length);
+        return QueryFullProcessImageName(handle,0,path,ref length)?Path.GetFileName(path.ToString()).ToLowerInvariant():"";
+    }
+    static bool SteamWindow(IntPtr window) {
+        uint pid;
+        if(window==IntPtr.Zero||GetWindowThreadProcessId(window,out pid)==0)return false;
+        var handle=OpenProcess(0x1000,false,(int)pid);
+        if(handle==IntPtr.Zero)return false;
+        try {
+            string name=ImageName(handle);
+            return name=="steam.exe"||name=="steamwebhelper.exe";
+        } finally {CloseHandle(handle);}
+    }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    static extern bool GetProcessTimes(IntPtr process,out long created,out long exited,out long kernel,out long user);
+    static DateTime SteamStarted() {
+        var steamIds=ProcessIds("steam.exe");
+        using(var key=Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam\ActiveProcess")){
+            int pid;
+            if(key!=null&&Int32.TryParse(Convert.ToString(key.GetValue("pid",0)),out pid)&&pid>0&&!steamIds.Contains(pid))steamIds.Insert(0,pid);
+        }
+        foreach(int id in steamIds){
+            IntPtr handle=OpenProcess(0x1000,false,id);
+            if(handle==IntPtr.Zero)continue;
+            try{
+                long created,exited,kernel,user;
+                if(ImageName(handle)=="steam.exe"&&GetProcessTimes(handle,out created,out exited,out kernel,out user))return DateTime.FromFileTime(created);
+            }finally{CloseHandle(handle);}
+        }
+        return DateTime.MaxValue;
+    }
+    static bool NeedsFilter(string active,string requested,bool exact) {
+        if(exact)return active!=requested;
+        return requested.Split(',').Except(active.Split(',')).Any();
+    }
+    static void EnsureFilter(string steam,string requested,bool exact) {
+        try {
+            if(!Regex.IsMatch(requested,@"^[A-Za-z0-9_,]+$"))return;
+            var started=SteamStarted();
+            if(started==DateTime.MaxValue)return;
+            string active=CurrentFilter(steam,started);
+            if(!NeedsFilter(active,requested,exact))return;
+            string executable=Path.Combine(steam,"steam.exe");
+            if(!File.Exists(executable))return;
+            string merged=exact?requested:string.Join(",",active.Split(',').Concat(requested.Split(',')).Where(x=>x.Length>0).Distinct());
+            var start=new ProcessStartInfo(executable,"-silent +log_ipc "+merged){
+                UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden
+            };
+            var previous=GetForegroundWindow();
+            uint input=LastInput();
+            bool watch=input!=0&&previous!=IntPtr.Zero&&!SteamWindow(previous);
+            using(var child=Process.Start(start)) {
+                // Only undo focus taken by our Steam command, never a user switch.
+                for(int i=0;i<40;i++){
+                    Thread.Sleep(30);
+                    if(!watch)continue;
+                    if(input!=LastInput()){watch=false;continue;}
+                    var now=GetForegroundWindow();
+                    if(now==previous||now==IntPtr.Zero)continue;
+                    if(SteamWindow(now)&&IsWindowVisible(previous)&&!IsIconic(previous)
+                        &&GetForegroundWindow()==now&&input==LastInput())SetForegroundWindow(previous);
+                    watch=false;
+                }
+            }
+        } catch(Exception){}
     }
     static void RegisterLobbyHooks() {
         LobbyHooks.Add(Callback<LobbyEnter_t>.Create(delegate(LobbyEnter_t e) { AddLobby(e.m_ulSteamIDLobby); }));
@@ -302,10 +398,11 @@ class PeerBridge
         if(ValidProfile(Row("action","profile","steamId","76561198000000001","gamePid",124),123,out checkedSid))return false;
         if(ValidProfile(Row("action","profile","steamId","https://invalid","gamePid",123),123,out checkedSid))return false;
         Parse("nightreign.exe BeginAuthSession [U:1:1]"); Parse("nightreign.exe BeginAuthSession [U:1:2]");
+        bool order = AuthOrder[BaseId + 1] == 1 && AuthOrder[BaseId + 2] == 2;
         Parse("nightreign.exe EndAuthSession [U:1:1]");
-        bool ok = Candidates.SetEquals(new ulong[] { BaseId + 2 });
+        bool ok = Candidates.SetEquals(new ulong[] { BaseId + 2 }) && order;
         Parse("nightreign.exe LeaveLobby");
-        if (!ok || Candidates.Count != 0) return false;
+        if (!ok || Candidates.Count != 0 || AuthOrder.Count != 0) return false;
         Parse("nightreign.exe GetNumLobbyMembers( 109775242142295585 )");
         if (!LobbyCandidates.Contains(109775242142295585UL)) return false;
         LobbyCandidates.Clear();
@@ -317,6 +414,20 @@ class PeerBridge
     {
         Console.InputEncoding = new UTF8Encoding(false);
         Console.OutputEncoding = new UTF8Encoding(false);
+        if(args.Length==2&&args[0]=="--set-logging"){
+            using(var reg=Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")){
+                if(reg==null)return 2;
+                EnsureFilter(Convert.ToString(reg.GetValue("SteamPath","")),args[1],true);
+            }
+            return 0;
+        }
+        if(args.Length==1&&args[0]=="--logging-check"){
+            using(var reg=Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam")){
+                if(reg==null)return 2;
+                string current=CurrentFilter(Convert.ToString(reg.GetValue("SteamPath","")),SteamStarted());
+                Console.WriteLine("Steam start: "+SteamStarted()+"; active length: "+current.Length);Console.WriteLine(NeedsFilter(current,Filter,false)?"needs update":"reuse");return 0;
+            }
+        }
         if(args.Length==1 && args[0]=="--process-check") {Emit(Row("gameProcessIds",ProcessIds("nightreign.exe")));return 0;}
         if(args.Length==1 && args[0]=="--steam-check") {Emit(Row("steamRunning",SteamAPI.IsSteamRunning()));return 0;}
         if(args.Length==2 && args[0]=="--inventory-check") {Emit(Row("gamePid",SavedGamePid(args[1])));return 0;}
@@ -356,6 +467,7 @@ class PeerBridge
             steam = key == null ? "" : Convert.ToString(key.GetValue("SteamPath", ""));
         }
         if (String.IsNullOrEmpty(steam)) { Emit(Row("state", "error", "error", "找不到Steam安装目录")); return 2; }
+        EnsureFilter(steam,Filter,false);
         string log = Path.Combine(steam, "logs/ipc_SteamClient.log");
         int pid = 0; bool initialized = false;
         try {
@@ -367,7 +479,7 @@ class PeerBridge
                     else {var games=ProcessIds("nightreign.exe");nextPid=games.Count==1?games[0]:0;}
                     if (nextPid != pid) {
                         if (initialized) Shutdown();
-                        initialized = false; pid = nextPid; Candidates.Clear(); LobbyCandidates.Clear(); Position = 0; Partial = "";GameIpcSeen=false;MatchedLobby=0;
+                        initialized = false; pid = nextPid; Candidates.Clear(); LobbyCandidates.Clear(); Position = 0; Partial = "";GameIpcSeen=false;MatchedLobby=0;AuthOrder.Clear();AuthSequence=0;InitialReplay=true;
                     }
                     if (pid == 0) { Emit(Row("state", "waiting_game", "peers", new object[0])); Thread.Sleep(2000); continue; }
                     if (!initialized) {
@@ -384,7 +496,7 @@ class PeerBridge
                         && DateTime.UtcNow - LastFlush > TimeSpan.FromSeconds(1.5)) {
                         SteamFriends.SendClanChatMessage(new CSteamID(0), ""); LastFlush = DateTime.UtcNow;
                     }
-                    try { ReadLog(log); } catch (FileNotFoundException) { }
+                    try { ReadLog(log,InitialReplay); InitialReplay=false; } catch (FileNotFoundException) { }
                     ulong own = (ulong)SteamUser.GetSteamID();
                     RestorePeerCandidates(inventoryFile,pid,own);
                     ReadMatchedLobby(teamSessionFile,pid);
@@ -397,6 +509,25 @@ class PeerBridge
                     foreach (ulong value in Candidates.Where(x => x != own).ToArray()) {
                         try { var row = Peer(value); if (row != null) peers.Add(row); } catch (Exception) { }
                     }
+                    var lobbyPeers = new List<Dictionary<string, object>>();
+                    var seenLobbyPeers = new HashSet<string>(peers.Select(p => (string)p["steamId"]));
+                    foreach (var rawLobby in lobbies) {
+                        var lobby = rawLobby as Dictionary<string, object>;
+                        if (lobby == null || !lobby.ContainsKey("members")) continue;
+                        var members = lobby["members"] as List<object>;
+                        if (members == null) continue;
+                        foreach (var rawMember in members) {
+                            var member = rawMember as Dictionary<string, object>;
+                            if (member == null || !member.ContainsKey("steamId")) continue;
+                            string sid = Convert.ToString(member["steamId"]);
+                            if (String.IsNullOrEmpty(sid) || sid == own.ToString() || !seenLobbyPeers.Add(sid)) continue;
+                            lobbyPeers.Add(Row("steamId", sid,
+                                               "steamName", Convert.ToString(member["steamName"]),
+                                               "connectionVerified", false, "preGame", true,
+                                               "lobbyId", Convert.ToString(lobby["lobbyId"]),
+                                               "enumerationIndexNotRoster", member["enumerationIndexNotRoster"]));
+                        }
+                    }
                     SavePeerCandidates(inventoryFile,pid,own,peers);
                     foreach (ulong gone in OldEndpoints.Keys.Where(x=>!peers.Any(p=>(string)p["steamId"]==x.ToString())).ToArray()) {
                         SteamP2PInfo.ETWPingMonitor.Unregister(OldEndpoints[gone]);OldEndpoints.Remove(gone);SteamSamples.Remove(gone);
@@ -408,7 +539,7 @@ class PeerBridge
                              "gameIpcSeen",GameIpcSeen,
                              "matchedLobbyId",MatchedLobby.ToString(),
                              "rosterLoggingEnabled",Filter.Split(',').All(new HashSet<string>(CurrentFilter(steam).Split(',')).Contains),
-                             "peers", peers, "lobbies", lobbies, "rosterMappingVerified", false,
+                             "peers", peers, "lobbyPeers", lobbyPeers, "lobbies", lobbies, "rosterMappingVerified", false,
                              "candidateCount", Candidates.Count, "logPath", log, "logPosition", Position,
                              "activeFilter", CurrentFilter(steam)));
                 } catch (Exception exc) {

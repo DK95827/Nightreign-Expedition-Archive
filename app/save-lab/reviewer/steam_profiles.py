@@ -37,11 +37,11 @@ def names(module):
   CACHE[str(path)]=(time.monotonic(),result)
   return result
 
-def fetch(sid):
+def fetch(sid, timeout=10):
  from player_library import steam_id
  sid=steam_id(sid)
  q=urllib.request.Request('https://steamcommunity.com/profiles/'+sid+'/?xml=1',headers={'User-Agent':'NightreignLocalReview/1.0','Accept':'application/xml,text/xml'})
- with urllib.request.urlopen(q,timeout=10) as response:
+ with urllib.request.urlopen(q,timeout=timeout) as response:
   if not response.geturl().startswith('https://steamcommunity.com/'):raise ValueError('Steam资料跳转异常')
   raw=response.read(2000001)
  if len(raw)>2000000:raise ValueError('Steam资料过大')
@@ -52,7 +52,7 @@ def fetch(sid):
   # Some profiles omit their persona in XML; use only target-specific page data,
   # never the signed-in viewer's g_steamID or a page title.
   request=urllib.request.Request('https://steamcommunity.com/profiles/'+sid+'/',headers={'User-Agent':'NightreignLocalReview/1.0'})
-  with urllib.request.urlopen(request,timeout=10) as response:
+  with urllib.request.urlopen(request,timeout=timeout) as response:
    if not response.geturl().startswith('https://steamcommunity.com/'):raise ValueError('Steam资料跳转异常')
    page=response.read(2000001)
   if len(page)>2000000:raise ValueError('Steam资料过大')
@@ -62,6 +62,16 @@ def fetch(sid):
    if isinstance(data,dict) and str(data.get('steamid'))==sid:name=str(data.get('personaname','')).strip()
  if not name:raise ValueError('Steam未返回昵称')
  return name[:120]
+
+def remember(module,sid,name):
+ from player_library import steam_id
+ sid=steam_id(sid);name=str(name or '').strip()[:120]
+ if not sid or not name:return
+ path=database(module)
+ with connect(path) as c:
+  c.execute('INSERT INTO profiles VALUES(?,?,?,?) ON CONFLICT(steam_id) DO UPDATE SET name=excluded.name,checked=excluded.checked,error=excluded.error',(sid,name,time.time(),''))
+  c.commit()
+ with LOCK:CACHE.pop(str(path),None)
 
 def refresh(path,ids):
  path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)

@@ -33,17 +33,25 @@ def elevate(mode, **kwargs):
 
  folder=Path(kwargs['request']).resolve().parent if mode=='listener' else Path(os.environ.get('NIGHTREIGN_ASSISTANT_STATE',Path(os.environ['LOCALAPPDATA'])/'NightreignTeamAssistant'))
 
- folder.mkdir(parents=True,exist_ok=True);context=folder/('elevation-context-'+uuid.uuid4().hex+'.json')
+ # Legacy .NET expands 8.3 aliases before enforcing MAX_PATH.
+ if mode=='listener' and folder.parent.name=='web-jobs':
+  folder=folder.parent.parent
+ folder.mkdir(parents=True,exist_ok=True)
+ name='elevation-context-'+uuid.uuid4().hex+'.json'
+ if len(str(folder/name).encode('utf-16-le'))>=500:name='c-'+uuid.uuid4().hex[:20]+'.json'
+ context=folder/name
 
  context.write_text(json.dumps({'environment':{k:v for k,v in os.environ.items() if k.startswith('NIGHTREIGN_')}},ensure_ascii=False),'utf8')
 
- args+=['--context',native_path(context)]
+ try:args+=['--context',native_path(context)]
+ except BaseException:context.unlink(missing_ok=True);raise
 
  shell=ctypes.windll.shell32.ShellExecuteW
 
  shell.argtypes=[ctypes.c_void_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_int];shell.restype=ctypes.c_void_p
 
- try:result=shell(None,'runas',native_path(EXE,config=True),subprocess.list2cmdline(args),str(EXE.parent),0)
+ verb='open' if mode=='listener' and getattr(ctypes.windll.shell32,'IsUserAnAdmin',lambda:False)() else 'runas'
+ try:result=shell(None,verb,native_path(EXE,config=True),subprocess.list2cmdline(args),str(EXE.parent),0)
 
  except BaseException:context.unlink(missing_ok=True);raise
 

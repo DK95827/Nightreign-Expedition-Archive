@@ -41,11 +41,19 @@ def payload(module):
 def post(module,action,port,options=None):
  folder=state_dir();folder.mkdir(parents=True,exist_ok=True)
  active=read(folder/'web-active.json',{});job=Path(active['job']) if active.get('job') else None
+ if action=='prepare':
+  if alive(active.get('pid')) and payload(module)['state'] in ('starting','listening','draining'):return payload(module)
+  from recent_sync import get_config,validate_path
+  validate_path(get_config(module)['savePath'])
+  job=folder/'web-jobs'/uuid.uuid4().hex[:16];job.mkdir(parents=True)
+  (job/'web-status.json').write_text(json.dumps({'state':'starting','created':time.time()}),encoding='utf8')
+  (folder/'web-active.json').write_text(json.dumps({'pid':0,'job':str(job)}),encoding='utf8')
+  return {'state':'starting','job':str(job),'stateDir':str(folder)}
  if action=='start':
   if alive(active.get('pid')) and payload(module)['state'] in ('starting','listening','draining'):return payload(module)
   from recent_sync import get_config,validate_path
   validate_path(get_config(module)['savePath'])
-  job=folder/'web-jobs'/uuid.uuid4().hex;job.mkdir(parents=True)
+  job=folder/'web-jobs'/uuid.uuid4().hex[:16];job.mkdir(parents=True)
   (job/'web-status.json').write_text(json.dumps({'state':'starting','created':time.time()}),encoding='utf8')
   args=[str(Path(sys.executable).with_name('pythonw.exe')),str(ROOT/'web_listener.py'),'--url',f'http://127.0.0.1:{port}','--job',str(job),'--state',str(folder),'--parent',str(os.getpid())]
   if (options or {}).get('showOverlay') is False:args.append('--hidden')
@@ -53,6 +61,6 @@ def post(module,action,port,options=None):
    process=subprocess.Popen(args,stdout=log,stderr=log,cwd=ROOT,creationflags=subprocess.CREATE_NO_WINDOW)
   (folder/'web-active.json').write_text(json.dumps({'pid':process.pid,'job':str(job)}),encoding='utf8')
   return {'state':'starting','defaultSavePath':get_config(module)['savePath']}
- if action not in ('stop','toggle','retry'):raise ValueError('未知的连接操作')
+ if action not in ('stop','toggle','retry','reload'):raise ValueError('未知的连接操作')
  if job and alive(active.get('pid')):(job/action).touch()
  return payload(module)

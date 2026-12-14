@@ -124,7 +124,13 @@ class Toolbox:
 
         preferred='';self.auto_switch_save=True
 
-        saved_settings=LOCAL/'workspace/extra/assistant/settings.json'
+        from migrate_data import user_root,MAIN
+        users=user_root(PACKAGE)
+        saved_settings=users/'设置/assistant/settings.json'
+        saved_db=users/MAIN/'reviews.sqlite'
+        if not (users/'layout.json').exists():
+            saved_settings=LOCAL/'workspace/extra/assistant/settings.json'
+            saved_db=LOCAL/'workspace/app/save-lab/reviewer/data/reviews.sqlite'
 
         if saved_settings.is_file():
 
@@ -138,7 +144,7 @@ class Toolbox:
 
             except (OSError,ValueError):pass
 
-        if not self.auto_switch_save:preferred=manual_preference({'savePath':preferred},saved_settings.parent,LOCAL/'workspace/app/save-lab/reviewer/data/reviews.sqlite')
+        if not self.auto_switch_save:preferred=manual_preference({'savePath':preferred},saved_settings.parent,saved_db)
 
         discovery=discover(preferred);self.save_path.set(discovery['path'] if self.auto_switch_save else preferred)
 
@@ -148,7 +154,7 @@ class Toolbox:
 
         ttk.Button(line, text='选择并应用', command=self.pick_save).pack(side='left', padx=(8, 0))
 
-        ttk.Label(frame, text='数据位置：本工具文件夹下的 data\\workspace。\n离开前等待网页显示“已保存”，关闭助手和工具箱，再把整个文件夹复制回U盘。\n不需要额外同步。原版P2P可与助手同时使用。', wraplength=790).pack(anchor='w', pady=15)
+        ttk.Label(frame, text='数据位置：本工具文件夹下的 用户数据。\n离开前等待网页显示“已保存”，关闭助手和工具箱，再把整个文件夹复制回U盘。\n不需要额外同步。原版P2P可与助手同时使用。', wraplength=790).pack(anchor='w', pady=15)
 
         self.root.protocol('WM_DELETE_WINDOW', self.close)
 
@@ -184,7 +190,7 @@ class Toolbox:
 
             kernel.CloseHandle.argtypes=[ctypes.c_void_p];kernel.CloseHandle(handle);alive=True
 
-        restart_marker=self.session/'extra/assistant/restart-admin.json' if self.session else None
+        restart_marker=self.session/'设置/assistant/restart-admin.json' if self.session else None
 
         if alive:
 
@@ -229,11 +235,14 @@ class Toolbox:
 
 
     def poll(self):
-        request=PACKAGE/'data/workspace/extra/assistant/migration-close.json'
+        request=PACKAGE/'data/migration-close.json'
         if request.is_file() and not self.busy:
             try:recent=0<=time.time()-json.loads(request.read_text('utf8')).get('at',0)<60
             except (OSError,ValueError,TypeError):recent=False
-            if recent:self.close();return
+            # The elevated assistant is not necessarily self.overlay. It reads
+            # this same request and exits first. watch_assistant then closes the
+            # server and releases toolbox.lock after the shared mutex is gone.
+            if recent and self.overlay is None:self.close();return
 
 
         try:
@@ -297,47 +306,16 @@ class Toolbox:
 
             return '数据已载入，自动保存在本工具文件夹内。'
 
-        if not (PACKAGE/'data/folder-layout.json').exists() and (LEGACY_LOCAL/'last-session.json').is_file() and (LEGACY_LOCAL/'toolbox.lock').exists():
-
-            import msvcrt
-
-            with (LEGACY_LOCAL/'toolbox.lock').open('r+b') as lock:
-
-                try:
-
-                    lock.seek(0);msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-
-                except OSError:raise ValueError('请先关闭旧版便携工具箱，再迁移其本地工作数据')
-
-                else:lock.seek(0);msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1)
-
-        self.notify('正在读取工具文件夹内的数据；首次使用会初始化工作目录……')
-
-        self.session = core.prepare_workspace(PACKAGE, LEGACY_LOCAL)
-
-        # Program updates never replace the user's databases or record sets.
-
+        from migrate_data import prepare_users
+        self.notify('正在读取用户数据…')
         program=json.loads((PACKAGE/'program-manifest.json').read_text('utf8'))
-
         for relative,digest in program.items():
-
-            if not relative.startswith('app/') or not core.safe_member(relative):continue
-
-            if Path(relative).name in ('records.json','reviews.sqlite','players.json','ce_relics.sqlite','steam-profiles.sqlite'):continue
-
-            if core.personal_program_seed(relative) and (self.session/relative).is_file():continue
-
-            source=PACKAGE/relative;dest=self.session/relative
-
-            if core.sha(source)!=digest:raise ValueError('程序文件校验失败：'+relative)
-
-            if not dest.exists() or core.sha(dest)!=digest:
-
-                dest.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,dest)
-
+            if relative.startswith('app/') and core.safe_member(relative) and core.sha(PACKAGE/relative)!=digest:
+                raise ValueError('程序文件校验失败：'+relative)
+        self.session=prepare_users(PACKAGE)
         self._start_server()
 
-        return '已载入。数据自动保存在 data/workspace；关闭工具后复制整个文件夹即可带走。'
+        return '已载入。数据自动保存在 用户数据；关闭工具后复制整个文件夹即可带走。'
 
 
 
@@ -345,27 +323,31 @@ class Toolbox:
 
         from check_dependencies import check
 
-        report=check(self.session, runtime_package=PACKAGE)
+        report=check(PACKAGE, runtime_package=PACKAGE)
 
-        core.atomic_json(self.session/'dependency-check.json',report)
+        core.atomic_json(LOCAL/'dependency-check.json',report)
 
         if not report['ok']:raise ValueError('便携组件不完整：'+'；'.join(report['errors']))
 
         if report['warnings']:self.notify('；'.join(report['warnings']))
 
-        app = self.session / 'app'; extra = self.session / 'extra'; extra.mkdir(exist_ok=True)
+        app = PACKAGE / 'app'; extra = self.session / '设置'; extra.mkdir(exist_ok=True)
 
-        self.env = dict({key:value for key,value in os.environ.items() if not key.startswith('NIGHTREIGN_')}, NIGHTREIGN_SHARED_CE_DB=str(self.session / 'shared/ce_relics.sqlite'),
+        self.env = dict({key:value for key,value in os.environ.items() if not key.startswith('NIGHTREIGN_')}, NIGHTREIGN_USER_DATA=str(self.session),
+                        NIGHTREIGN_MAIN_DATA=str(self.session/'战果数据库/现有库'),
+                        NIGHTREIGN_LEGACY_ROOT=str(self.session/'战果数据库/旧版库'),
+                        NIGHTREIGN_RULES_FILE=str(self.session/'判别规则/decision-rules.json'),
+                        NIGHTREIGN_SHARED_CE_DB=str(self.session / '玩家记录/ce_relics.sqlite'),
 
-                        NIGHTREIGN_PLAYER_LIBRARY=str(self.session / 'shared/players.json'), NIGHTREIGN_CE_STATE_DIR=str(extra / 'overlay'),
+                        NIGHTREIGN_PLAYER_LIBRARY=str(self.session / '玩家记录/players.json'), NIGHTREIGN_CE_STATE_DIR=str(extra / 'overlay'),
 
-                        NIGHTREIGN_SHARED_ENGINE_CONFIG=str(extra / 'shared-engine.json'), NIGHTREIGN_PORTABLE_SESSION=str(self.session),
+                        NIGHTREIGN_SHARED_ENGINE_CONFIG=str(LOCAL / 'shared-engine.json'), NIGHTREIGN_PORTABLE_SESSION=str(self.session),
 
                         NIGHTREIGN_PORTABLE_PACKAGE=str(PACKAGE), NIGHTREIGN_PORTABLE_VISIBLE_ROOT=os.environ.get('NIGHTREIGN_PORTABLE_VISIBLE_ROOT',str(PACKAGE.parent if PACKAGE.name=='程序文件' else PACKAGE)), NIGHTREIGN_PORTABLE_TOOLS=str(PACKAGE), NIGHTREIGN_PORTABLE_LAYOUT='folder',
 
                         NIGHTREIGN_REVIEW_PREFERENCES=str(extra / 'browser-preferences.json'), PYTHONNOUSERSITE='1', PYTHONPATH='')
 
-        core.atomic_json(extra / 'shared-engine.json', dict(reviewerRoot=str(app / 'save-lab/reviewer')))
+        core.atomic_json(LOCAL / 'shared-engine.json', dict(reviewerRoot=str(app / 'save-lab/reviewer')))
 
         with socket.socket() as s:
 
@@ -379,7 +361,10 @@ class Toolbox:
 
         python = PACKAGE / 'runtime/python/pythonw.exe'
 
-        log = (self.session / 'server.log').open('a', encoding='utf8')
+        # Check before starting the server, outside its startup timeout.
+        import runpy
+        runpy.run_path(str(app/'save-lab/reviewer/library_guard.py'))['startup'](app,self.session)
+        log = (LOCAL / 'server.log').open('a', encoding='utf8')
 
         self.server = subprocess.Popen([str(python), str(app / 'save-lab/reviewer/server.py'), '--port', str(self.port)], cwd=app, env=self.env,
 
@@ -387,7 +372,7 @@ class Toolbox:
 
         for _ in range(120):
 
-            if self.server.poll() is not None: raise ValueError('网页服务启动失败，日志：' + str(self.session / 'server.log'))
+            if self.server.poll() is not None: raise ValueError('网页服务启动失败，日志：' + str(LOCAL / 'server.log'))
 
             try:
 
@@ -421,7 +406,7 @@ class Toolbox:
 
         else:self.env.pop('NIGHTREIGN_ASSISTANT_SAVE',None)
 
-        location = self.session / 'extra/assistant/settings.json'
+        location = self.session / '设置/assistant/settings.json'
 
         old = json.loads(location.read_text('utf8')) if location.exists() else {}
 
@@ -449,9 +434,9 @@ class Toolbox:
 
             if self.overlay and self.overlay.poll() is None: return
 
-            self.overlay = subprocess.Popen([str(PACKAGE / 'runtime/python/pythonw.exe'), str(self.session / 'app/save-lab/team-assistant/assistant.py')], env=self.env,
+            self.overlay = subprocess.Popen([str(PACKAGE / 'runtime/python/pythonw.exe'), str(PACKAGE / 'app/save-lab/team-assistant/assistant.py')], env=self.env,
 
-                                            cwd=self.session / 'app', creationflags=subprocess.CREATE_NO_WINDOW)
+                                            cwd=PACKAGE / 'app', creationflags=subprocess.CREATE_NO_WINDOW)
 
         except Exception as e:
 

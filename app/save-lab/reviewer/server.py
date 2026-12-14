@@ -6,14 +6,16 @@ import time
 import argparse,json,sqlite3,datetime,hashlib,io,csv,threading,webbrowser,urllib.request,sys,traceback,contextlib,importlib.util,copy
 ROOT=Path(__file__).resolve().parent
 LIBRARY_KIND='current';LIBRARY_TITLE='现有库';OTHER_LIBRARY=None;PARENT_LIBRARY=None
-LEGACY_ROOT=ROOT.parent/'legacy-library'
+import os
+DEFAULT_DATA=Path(os.environ.get('NIGHTREIGN_MAIN_DATA',ROOT/'data'))
+LEGACY_ROOT=Path(os.environ.get('NIGHTREIGN_LEGACY_ROOT',ROOT.parent/'legacy-library'))
 sys.path.insert(0,str(ROOT.parent))
 from tag_policy import normalize_tags,TAG_ALIASES,DROPPED_TAGS,auto_confirmed_tags
 from ce_consistency import ce_conflicts,group_members
 from statistics_report import build_report,export_bundle,export_workbook,personnel_rows,csv_content,filter_records_by_date,statistics_selection
 from battle_outcome import is_interrupted,outcome
 from style_classifier import RULESET_VERSION,ruleset_version
-BASE_DATA=json.loads((ROOT/'data'/'records.json').read_text('utf8'));DATA=list(BASE_DATA);BYID={r['id']:r for r in DATA}
+BASE_DATA=json.loads((DEFAULT_DATA/'records.json').read_text('utf8'));DATA=list(BASE_DATA);BYID={r['id']:r for r in DATA}
 from source_metadata import load as load_source_metadata
 repaired_matches,legacy_roster,steam_map=load_source_metadata(ROOT)
 def enrich_record(r):
@@ -26,12 +28,14 @@ def enrich_record(r):
  r['steamId']=steam_map.get((r['matchId'],r['seat']),r.get('steamId',''))
  return r
 for r in DATA:enrich_record(r)
-SHA=hashlib.sha256((ROOT/'data'/'records.json').read_bytes()).hexdigest();APP='nightreign-loadout-review-v1'
+SHA=hashlib.sha256((DEFAULT_DATA/'records.json').read_bytes()).hexdigest();APP='nightreign-loadout-review-v1'
 LOCK=threading.RLock();DB=None
 def now():return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
 @contextlib.contextmanager
-def connect():
- c=sqlite3.connect(DB,timeout=15);c.row_factory=sqlite3.Row
+def connect(guard=True):
+ from library_guard import GuardedConnection
+ c=sqlite3.connect(DB,timeout=15,factory=GuardedConnection);c.row_factory=sqlite3.Row
+ if guard:c.guarded_db=DB
  try:
   with c:yield c
  finally:c.close()
@@ -40,11 +44,10 @@ def initialize():
  if DB.exists():
   with contextlib.closing(sqlite3.connect(DB)) as source:
    columns={r[1] for r in source.execute('PRAGMA table_info(reviews)')}
-   if columns and ('tags_manual' not in columns or 'perfect_ce' not in columns):
-    dest=DB.parent/'backups';dest.mkdir(exist_ok=True)
-    label='before-loadout-sync-' if 'tags_manual' not in columns else 'before-perfect-ce-'
-    with contextlib.closing(sqlite3.connect(dest/(label+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.sqlite'))) as saved:source.backup(saved)
- with connect() as c:
+   if columns and not {'confirmed_tags','ce_status','tags_manual','perfect_ce','ce_manual','tag_sync_from','ce_sync_from'}<=columns:
+    from library_guard import snapshot as protect
+    protect(DB,'before-per-tag' if 'confirmed_tags' not in columns else 'before-loadout-sync')
+ with connect(guard=False) as c:
   c.execute('PRAGMA journal_mode=WAL')
   c.execute('CREATE TABLE IF NOT EXISTS additional_records (id TEXT PRIMARY KEY,payload TEXT NOT NULL,source_sha TEXT NOT NULL,imported_at TEXT NOT NULL)')
   c.execute('CREATE TABLE IF NOT EXISTS excluded_matches (match_id TEXT PRIMARY KEY,reason TEXT NOT NULL,created TEXT NOT NULL)')
@@ -64,16 +67,11 @@ def initialize():
   c.execute('CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY,tags TEXT NOT NULL,ce INTEGER NOT NULL DEFAULT 0,notes TEXT NOT NULL DEFAULT "",reviewed INTEGER NOT NULL DEFAULT 0,version INTEGER NOT NULL DEFAULT 1,updated TEXT NOT NULL)')
   had_confirmed='confirmed_tags' in {r['name'] for r in c.execute('PRAGMA table_info(reviews)')}
   if not had_confirmed:
-   dest=DB.parent/'backups';dest.mkdir(exist_ok=True)
-   with contextlib.closing(sqlite3.connect(dest/('before-per-tag-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')+'.sqlite'))) as b:c.backup(b)
    c.execute("ALTER TABLE reviews ADD COLUMN confirmed_tags TEXT NOT NULL DEFAULT '[]'")
    for row in c.execute('SELECT id,tags,reviewed FROM reviews').fetchall():
     tags=json.loads(row['tags']);confirmed=tags if row['reviewed'] and len(tags)==1 else []
     c.execute('UPDATE reviews SET reviewed=?,confirmed_tags=?,version=version+1 WHERE id=?',(int(bool(confirmed)),json.dumps(confirmed,ensure_ascii=False),row['id']))
   if 'ce_status' not in {r['name'] for r in c.execute('PRAGMA table_info(reviews)')}:
-   if had_confirmed:
-    dest=DB.parent/'backups';dest.mkdir(exist_ok=True)
-    with contextlib.closing(sqlite3.connect(dest/('before-ce-three-state-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')+'.sqlite'))) as b:c.backup(b)
    c.execute("ALTER TABLE reviews ADD COLUMN ce_status TEXT NOT NULL DEFAULT 'unknown'")
    for row in c.execute('SELECT id,tags,confirmed_tags,ce FROM reviews').fetchall():
     tags=json.loads(row['tags']);confirmed=json.loads(row['confirmed_tags']);r=BYID.get(row['id'])
@@ -160,7 +158,7 @@ def load_additions(record_ids=None):
  attach_loadouts(sys.modules[__name__],base)
  DATA=sorted((r for r in base.values() if r['matchId'] not in excluded and r['id'] not in excluded_ids),key=lambda r:(r['date'],-r['seat']),reverse=True);BYID={r['id']:r for r in DATA}
 
-def import_save(raw,filename,limit=None,selected_matches=None,parsed=None,retain_source=True,skip_record_ids=None,scope=None):
+def import_save(raw,filename,limit=None,selected_matches=None,parsed=None,retain_source=False,skip_record_ids=None,scope=None):
  from save_importer import parse_backup,validate_restored_records
  parser_kind=globals().get('PARSER_KIND','legacy' if LIBRARY_KIND=='legacy' else 'current')
  if parser_kind=='legacy':
@@ -202,12 +200,7 @@ def import_save(raw,filename,limit=None,selected_matches=None,parsed=None,retain
   for r in fresh:identify_new_record(r)
   report.update(filename=filename,addedMatches=len({r['matchId'] for r in fresh}),addedPeople=len(fresh),addedIds=[r['id'] for r in fresh],duplicateMatches=len({r['matchId'] for r in records if all(r['matchId']+':'+str(seat) in existing for seat in range(1,r.get('playerCount',3)+1))})+report.get('alreadyKnownSkipped',0),alreadyImported=False,
    classificationVersion=ruleset_version(),recognizedPeople=sum(bool(r['baseTags']) for r in fresh),unclassifiedPeople=sum(not r['baseTags'] for r in fresh))
-  # Preserve both source bytes and a database snapshot before appending.
   backup()
-  if retain_source:
-   dest=DB.parent/'imported-saves';dest.mkdir(exist_ok=True)
-   source=dest/(sha+'.sl2')
-   if not source.exists():source.write_bytes(raw)
   with connect() as c:
    for r in fresh:c.execute('INSERT INTO additional_records VALUES (?,?,?,?)',(r['id'],json.dumps(r,ensure_ascii=False),sha,now()))
    c.execute('INSERT INTO save_imports VALUES (?,?,?,?)',(import_token,filename,json.dumps(report,ensure_ascii=False),now()))
@@ -236,7 +229,7 @@ def edit(rid):
  with connect() as c:
   row=c.execute('SELECT * FROM reviews WHERE id=?',(rid,)).fetchone()
   return dict(row) if row else None
-def view(r,e=None,full=False,with_ce=True,ensure_ce=True,ce_snapshot=None,metadata=None):
+def view(r,e=None,full=False,with_ce=True,ensure_ce=True,ce_snapshot=None,metadata=None,queue_initial=None):
  o=dict(r) if full else {k:r[k] for k in ['id','identity','name','role','date','boss','depth','win','interrupted','result','alias','approvalId','relicSearch','equipmentSearch','weaponSearch','wasRepaired','steamId','color']}
  o['matchId']=r['matchId'];o['mode']=r.get('mode',2);o['modeName']=r.get('modeName','深夜');o['playerCount']=r.get('playerCount',3)
  o['steamLinkManual']=bool(r.get('steamLinkManual') and r.get('steamId'))
@@ -256,7 +249,12 @@ def view(r,e=None,full=False,with_ce=True,ensure_ce=True,ce_snapshot=None,metada
  o['ce']=o['ceStatus']=='ce'
  o['manualPerfectCe']=bool(e and e.get('perfect_ce',0) and o['ce']);o['perfectCe']=o['manualPerfectCe']
  o['manualSuspectedCe']=bool(o['ce'] and not o['manualPerfectCe'])
- if not with_ce:
+ if queue_initial is not None:
+  from ce_library_service import audit
+  from ce_marking import audit_flags
+  checked=audit(r)
+  verdict=dict(audit_flags(checked,metadata['marking']),libraryMatches=[],reasons=[],evaluationMode='effective_rules')
+ elif not with_ce:
   saved_audit=r.get('relicAudit') or {}
   from ce_library import evaluate as direct_ce_evaluate
   verdict=direct_ce_evaluate(r,saved_audit,current=ce_snapshot,tags=o['tags'])
@@ -269,13 +267,19 @@ def view(r,e=None,full=False,with_ce=True,ensure_ce=True,ce_snapshot=None,metada
   verdict=direct_ce_evaluate(r,audit(r),current=ce_snapshot,tags=o['tags'])
  o['effectiveAudit']=verdict.get('effectiveAudit') if full else None;o['evaluationMode']=verdict.get('evaluationMode');o['manualCeStatus']=o['ceStatus'];o['ceLibraryMatches']=verdict['libraryMatches'];o['ceVerdictReasons']=verdict['reasons']
  import ce_tags
- initial=ce_tags.initial(sys.modules[__name__],r,verdict)
- tags_ce=ce_tags.resolve(initial,e)
+ if queue_initial is not None:
+  from ce_marking import filter_editable
+  tags_ce=filter_editable(ce_tags.resolve(queue_initial,e,apply_policy=False),queue_initial,e,metadata['marking'])
+ else:
+  initial=ce_tags.initial(sys.modules[__name__],r,verdict)
+  tags_ce=ce_tags.resolve(initial,e)
  o['rulePerfectCe']=bool(verdict.get('automaticPerfectCe'));o['ruleSuspectedCe']=bool(verdict.get('suspectedCe'))
  o['automaticPerfectCe']=False;o['perfectCe']=tags_ce['perfect'];o['suspectedCe']=tags_ce['suspected']
  o['ceDerived']=False
  o['manualPerfectCe']=o['perfectCe'];o['manualSuspectedCe']=o['suspectedCe']
  o['ceStatus']='ce' if o['perfectCe'] or o['suspectedCe'] else 'unknown';o['ce']=o['ceStatus']=='ce';o['manualCeStatus']=o['ceStatus']
+ if queue_initial is not None:
+  for k in ('ceVerdictReasons','ceLibraryMatches','rulePerfectCe','ruleSuspectedCe'):o.pop(k,None)
  o['illegalCe']=bool(verdict.get('visibleIllegalCe',r.get('illegalCe')))
  o['darkModifiedCe']=bool(verdict.get('darkModifiedCe') and not o['illegalCe'])
  o['ceLocked']=bool(o['illegalCe'] or o['darkModifiedCe'])
@@ -292,6 +296,20 @@ def view(r,e=None,full=False,with_ce=True,ensure_ce=True,ce_snapshot=None,metada
   from ce_library_service import audit
   o['relicAudit']=audit(r)
  o['modified']=set(o['tags'])!=set(normalize_tags(r['baseTags'],r['alias']));o['library']=LIBRARY_KIND;o['libraryName']=LIBRARY_TITLE;return o
+
+def queue_rows(records):
+ # Use saved CE choices for summaries. Recompute detail-only evidence on demand.
+ if not records:return []
+ import rule_store,ce_tags,ce_marking
+ module=sys.modules[__name__]; initial=ce_tags.read(module)
+ saved=edits() if len(records)>500 else edits({r['id'] for r in records})
+ missing=[r for r in records if r['id'] not in initial]
+ if missing:
+  list_views(missing,saved)
+  initial=ce_tags.read(module)
+ metadata=view_metadata();metadata['marking']=ce_marking.flags()
+ with rule_store.preview(rule_store.load()):
+  return [view(r,saved.get(r['id']),metadata=metadata,queue_initial=initial[r['id']]) for r in records]
 
 def view_metadata():
  from steam_profiles import names
@@ -356,11 +374,8 @@ def snapshot():
   'ceDismissedGroups':[{'key':r['key'],'members':json.loads(r['member_ids'])} for r in dismissed],'relicDetails':relic_details,'relicAudits':relic_audits,
   'recordAccounts':accounts,'loadoutVersions':__import__('loadout_versions').backup_data(sys.modules[__name__]),'reviews':[{**view(r,e[r['id']]),'ceStatus':e[r['id']]['ce_status'],'ce':e[r['id']]['ce_status']=='ce','perfectCe':bool(e[r['id']].get('perfect_ce',0))} for r in DATA if r['id'] in e]}
 def backup():
- target=DB.parent/'backups';target.mkdir(exist_ok=True)
- day=datetime.datetime.now().strftime('%Y-%m-%d')
- fn=target/f'reviews-{day}.sqlite'
- if not fn.exists():
-  with connect() as c,contextlib.closing(sqlite3.connect(fn)) as b:c.backup(b)
+ from library_guard import snapshot as protect
+ return protect(DB)
 def validate(item,records=None):
  records=BYID if records is None else records
  if not isinstance(item,dict) or item.get('id') not in records:raise ValueError('记录编号不存在')
@@ -393,6 +408,13 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   try:
    p=urlsplit(self.path);q=parse_qs(p.query)
+   if p.path=='/api/reviewer-events':
+    import reviewer_events
+    if self.headers.get('X-NEA')!='1':return self.send(403,{})
+    return self.send(200,reviewer_events.wait(q))
+   if p.path=='/api/reviewer-delta':
+    import reviewer_events
+    return self.send(200,reviewer_events.delta(sys.modules[__name__],q))
    if p.path=='/api/ce-policy':
     from ce_marking import payload
     return self.send(200,payload())
@@ -466,7 +488,7 @@ class Handler(BaseHTTPRequestHandler):
     from relic_legality import OFFICIAL,MANIFEST
     return self.send(200,{'parameterSha256':MANIFEST['sha256'],'relics':list(OFFICIAL.values())})
    if p.path=='/api/bootstrap':
-    e=edits();return self.send(200,{'dataset':SHA,'records':list_views(DATA,e),'roles':list(dict.fromkeys(r['role'] for r in DATA)),'library':LIBRARY_KIND,'libraryTitle':LIBRARY_TITLE,'libraries':library_options(),'selectedLibraryIds':[LIBRARY_KIND]})
+    return self.send(200,{'dataset':SHA,'records':queue_rows(DATA),'roles':list(dict.fromkeys(r['role'] for r in DATA)),'library':LIBRARY_KIND,'libraryTitle':LIBRARY_TITLE,'libraries':library_options(),'selectedLibraryIds':[LIBRARY_KIND]})
    if p.path=='/api/ce-conflicts':
     e=edits();return self.send(200,ce_conflicts(list_views(DATA,e),dismissed_groups()))
    if p.path in ('/api/statistics-report','/api/statistics-bundle','/api/statistics-workbook'):
@@ -511,7 +533,7 @@ class Handler(BaseHTTPRequestHandler):
        if v['ceStatus']=='clean':o['队友非CE次数']+=1
        elif v['ceStatus']=='unknown':o['队友未判断次数']+=1
     return self.send(200,csv_bytes(sorted(counts.values(),key=lambda r:-(r['本人总次数']+r['队友总次数']))),'text/csv; charset=utf-8','nightreign-style-statistics.csv')
-   allowed={'/ce-policy.js':'ce-policy.js','/app-icon.png':'app-icon.png','/rule-forms.js':'rule-forms.js','/steam-sync.js':'steam-sync.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/live-review.js':'live-review.js','/rules-editor.js':'rules-editor.js','/effective-rules.js':'effective-rules.js','/build-presets.js':'build-presets.js','/player-library.js':'player-library.js','/library-manager.js':'library-manager.js','/import-selection.js':'import-selection.js','/style.css':'style.css'}
+   allowed={'/desktop.js':'desktop.js','/desktop.css':'desktop.css','/ce-policy.js':'ce-policy.js','/app-icon.png':'app-icon.png','/rule-forms.js':'rule-forms.js','/steam-sync.js':'steam-sync.js','/':'index.html','/index.html':'index.html','/app.js':'app.js','/live-review.js':'live-review.js','/rules-editor.js':'rules-editor.js','/effective-rules.js':'effective-rules.js','/build-presets.js':'build-presets.js','/player-library.js':'player-library.js','/library-manager.js':'library-manager.js','/import-selection.js':'import-selection.js','/style.css':'style.css'}
    if p.path not in allowed:return self.send(404,{'error':'页面不存在'})
    fn=ROOT/'web'/allowed[p.path];kind='text/html' if fn.suffix=='.html' else 'text/javascript' if fn.suffix=='.js' else 'image/png' if fn.suffix=='.png' else 'image/png' if fn.suffix=='.png' else 'text/css'
    data=fn.read_bytes();etag='"'+hashlib.sha256(data).hexdigest()+'"'
@@ -522,7 +544,7 @@ class Handler(BaseHTTPRequestHandler):
    self.end_headers()
    if self.headers.get('If-None-Match')!=etag:self.wfile.write(data)
    return
-  except (BrokenPipeError,ConnectionResetError):pass
+  except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError):pass
   except (ValueError,TypeError) as e:self.send(400,{'error':str(e)})
   except Exception:
    with (DB.parent/'errors.log').open('a',encoding='utf8') as f:traceback.print_exc(file=f)
@@ -531,6 +553,9 @@ class Handler(BaseHTTPRequestHandler):
   from libraries import combined_get,selected
   return combined_get(self,sys.modules[__name__],p,q,selected(sys.modules[__name__],q))
  def do_POST(self):
+  if self.path=='/api/reviewer-open':
+   # Navigation does not touch the library or wait behind an active import.
+   return Handler.portable_post(self)
   import portable_api
   with portable_api.WRITE_LOCK:
    if portable_api.SEALED and urlsplit(self.path).path!='/api/portable/checkpoint':return self.send(409,{'error':'便携数据已保存，此会话只读；继续编辑请重新载入工具箱'})
@@ -544,6 +569,10 @@ class Handler(BaseHTTPRequestHandler):
    if not 0<size<=64_000_000:raise ValueError('数据大小不正确（上限64MB）')
    body=self.rfile.read(size)
    if len(body)!=size:raise ValueError('上传未完成，请重新选择文件')
+   if self.path=='/api/reviewer-open':
+    import reviewer_events
+    if origin:return self.send(403,{})
+    return self.send(200,reviewer_events.navigate(json.loads(body).get('path')))
    if self.path=='/api/migrate-data':
     from migration_bridge import start
     return self.send(200,start('http://127.0.0.1:'+str(self.server.server_port)))
@@ -564,7 +593,12 @@ class Handler(BaseHTTPRequestHandler):
     return self.send(200,post(sys.modules[__name__],self.path.rsplit('/',1)[-1],self.server.server_port,json.loads(body)))
    if self.path.startswith('/api/live-assistant/'):
     from live_assistant import post,LiveConflict
-    try:return self.send(200,post(sys.modules[__name__],self.path,json.loads(body)))
+    try:
+     result=post(sys.modules[__name__],self.path,json.loads(body))
+     if self.path=='/api/live-assistant/observe':
+      import reviewer_events
+      reviewer_events.notify(result)
+     return self.send(200,result)
     except LiveConflict as e:return self.send(409,{'error':str(e)})
    if self.path=='/api/statistics-complete':
     from statistics_exports import complete
@@ -758,7 +792,7 @@ class Handler(BaseHTTPRequestHandler):
    self.send(500,{'error':'保存失败，原记录未被替换，请重试'})
 def main():
  global DB
- ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8769);ap.add_argument('--data-dir',type=Path,default=ROOT/'data');ap.add_argument('--open',action='store_true');ap.add_argument('--players',action='store_true');args=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8769);ap.add_argument('--data-dir',type=Path,default=DEFAULT_DATA);ap.add_argument('--open',action='store_true');ap.add_argument('--players',action='store_true');args=ap.parse_args()
  if args.data_dir.resolve()==(ROOT/'data').resolve() and args.port in (8769,8770,8772,8773,8774,8775,8776,8777,8778,8779,8780,8781,8782,8783,8784):args.port=8785
  DB=args.data_dir/'reviews.sqlite';url=f'http://127.0.0.1:{args.port}'
  try:

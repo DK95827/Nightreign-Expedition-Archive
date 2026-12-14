@@ -6,9 +6,8 @@ import rule_store
 def apply_batches(prepared,kind,writer):
  backups=[]
  for target,rows in prepared:
-  folder=target.DB.parent/'backups';folder.mkdir(exist_ok=True)
-  path=folder/('before-rules-'+kind+'-'+uuid.uuid4().hex+'.sqlite')
-  with target.connect() as source,contextlib.closing(sqlite3.connect(path)) as destination:source.backup(destination)
+  from library_guard import snapshot
+  path=snapshot(target.DB,'before-rules-'+kind)
   backups.append((target,path))
  try:
   for target,rows in prepared:

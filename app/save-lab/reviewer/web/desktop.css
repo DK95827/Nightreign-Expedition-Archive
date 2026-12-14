@@ -1,0 +1,64 @@
+.desktop .top{height:auto;min-height:68px;padding:9px 18px;gap:12px;flex-wrap:wrap}
+.desktop .brand{min-width:0}
+.desktop .deskNav,.deskActions,.desktop .recordsBar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.desktop .deskNav{margin-right:auto}
+.desktop .deskNav button{background:transparent;border:1px solid transparent;padding:8px 10px}
+.desktop #deskHome,.desktop .deskNav button:hover,#desktopSettings .selected{color:var(--gold);background:#e3c48a13;border-color:#b5955944}
+.desktop .deskActions button,.desktop .recordsBar :is(select,button){font-size:14px;padding:6px 10px}
+.desktop .top .recordsBar{flex:none;flex-wrap:nowrap;padding:0}
+.desktop .top .recordsBar select{width:clamp(104px,9vw,160px)}
+.desktop .deskActions{border-left:1px solid var(--line);padding-left:12px}
+@media(max-width:1500px){
+ .desktop .top{gap:7px;padding-inline:10px}
+ .desktop .top :is(.deskNav,.deskActions,.recordsBar){gap:3px}
+ .desktop .top :is(.deskNav,.deskActions,.recordsBar) :is(button,select){font-size:13px;padding:6px}
+ .desktop .top .brand small{display:none}
+ .desktop .top .brand strong{font-size:16px}
+ .desktop .top .brand img{width:32px;height:32px}
+}
+@media(max-width:1220px){
+ .desktop .top .brand>div{display:none}
+ .desktop .top .deskActions{padding-left:4px}
+ .desktop .top :is(.recordsBar,.deskActions,.deskNav) :is(button,select){font-size:12px;padding:5px 4px}
+}
+.desktop .deskActions #deskConnect{color:var(--gold)}
+.desktop :is(#ruleEditorDialog,#dataManagementDialog,#details:has(#statisticsSheet),#desktopSettings){width:calc(100% - 40px);max-width:1680px;height:calc(100% - 40px);max-height:calc(100% - 40px);border-radius:12px}
+.desktop #desktopSettings{max-width:1160px;max-height:820px;padding:22px}
+.desktop #desktopSettings[open]{display:flex;flex-direction:column}
+.deskLayout{display:grid;grid-template-columns:180px minmax(0,1fr);min-height:0;flex:1;border-top:1px solid var(--line)}
+.deskLayout aside{padding:20px 20px 0 0;border-right:1px solid var(--line)}
+.deskLayout aside button{width:100%;display:block;text-align:left;margin-bottom:6px;background:transparent;border-color:transparent}
+#deskContent{padding:18px 30px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}
+#deskContent h3{color:var(--gold);margin:22px 0 10px;font-size:17px}
+#deskContent h3:first-child{margin-top:0}
+#deskContent p{color:var(--muted);margin:8px 0 14px}
+#deskContent label{display:inline-flex;align-items:center;gap:7px;margin:6px 12px 6px 0;font-size:15px;cursor:pointer}
+#deskContent input[type=checkbox]{width:17px;height:17px;accent-color:var(--gold)}
+#deskContent input[type=number]{width:90px}
+#deskContent input[type=password]{width:45%}
+#deskContent fieldset{margin:0 0 18px;padding:14px;border:1px solid var(--line);border-radius:8px}
+#deskContent fieldset div+div{margin-top:10px}
+#deskContent legend,#deskNotice{color:var(--gold)}
+#deskNotice{min-height:24px;text-align:right}
+#deskContent a{color:var(--blue)}
+.deskGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px}
+.deskGrid label{justify-content:space-between}
+.desktop.deskLight{color-scheme:light;--line:#cbd3de;--gold:#845914;--muted:#526279;--surface:#f5f7fa;--blue:#175a94;background:white;color:#18273d}
+.deskLight :is(header.top,.navigator,.editor,main,footer,.gear-card,.queue-item,dialog,button,select,textarea,input,.dialog-head,.card-body,.filter-grid,.card,.desktopSettings,.workspace,th,td,.rule-editor,.queue-group){background:var(--surface)!important;color:#18273d!important;border-color:var(--line)!important}
+.deskLight :is(button:hover,.queue-item.active,.active,.primary,.selected,.tag){background:#f6e8cf!important;color:#704910!important;border-color:#cda767!important}
+.deskLight :is(.hint,small,.meta,.label,.section-title,.queue-item *,.gear-card *,.editor label){color:#465675}
+.deskLight .gear-card .negative,.deskLight a{color:#145eba}
+@media(max-width:1150px){.desktop .brand small{display:none}.desktop .brand strong{font-size:15px}.desktop .deskNav button,.desktop .deskActions button{font-size:13px;padding:5px 6px}.desktop .brand img{width:32px;height:32px}}
+
+.deskSections{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.deskSections button{background:transparent;border:1px solid transparent;font-size:14px}
+.deskSections button.selected{color:var(--gold);border-color:#a68c5355;background:#e3c48a14}
+#details:not(:has(#statisticsSheet)) .deskSections{display:none}
+.desktop :is(#ruleEditorDialog,#dataManagementDialog,#details:has(#statisticsSheet),#desktopSettings)>.dialog-head{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.desktop :is(#ruleEditorDialog,#dataManagementDialog,#details:has(#statisticsSheet),#desktopSettings)>.dialog-head>h2{display:none}
+.desktop .deskSections{margin-right:auto}
+#desktopSettings .deskLayout aside button:hover{border-color:var(--line);color:var(--gold)}
+.deskLight .deskSections button.selected{background:#f6e8cf!important;color:#704910!important}
+
+.desktop header.top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.desktop header.top>*{flex-shrink:0;flex-wrap:nowrap}

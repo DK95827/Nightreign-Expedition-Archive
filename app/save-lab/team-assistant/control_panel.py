@@ -1,6 +1,6 @@
 """Compact, themed control panel; rendering and detection remain in Assistant."""
 
-import json,os,subprocess,sys,tkinter as tk,webbrowser
+import json,os,subprocess,sys,tkinter as tk,webbrowser,ctypes
 
 from pathlib import Path
 
@@ -14,13 +14,59 @@ BG='#101722';CARD='#182330';TEXT='#e9edf4';MUTED='#a7b5c5';GOLD='#e4c48b'
 
 
 
+def paint_window_classes(root,color):
+
+ """Use the panel color for the window classes Windows erases on restore."""
+
+ try:
+
+  value=color.lstrip('#');red,green,blue=(int(value[i:i+2],16) for i in (0,2,4))
+
+  brush=ctypes.windll.gdi32.CreateSolidBrush(red|green<<8|blue<<16)
+
+  user32=ctypes.windll.user32;user32.SetClassLongPtrW.restype=ctypes.c_void_p
+
+  user32.SetClassLongPtrW.argtypes=[ctypes.c_void_p,ctypes.c_int,ctypes.c_void_p]
+
+  nodes=[root]
+
+  def walk(node):
+
+   for child in node.winfo_children():nodes.append(child);walk(child)
+
+  walk(root)
+
+  handles=[root.winfo_id()]
+
+  try:handles.append(int(root.wm_frame(),0))
+
+  except (tk.TclError,ValueError):pass
+
+  for hwnd in handles:
+
+   try:user32.SetClassLongPtrW(hwnd,-10,brush)
+
+   except (OSError,ValueError):pass
+
+  for node in nodes:
+
+   try:user32.SetClassLongPtrW(node.winfo_id(),-10,brush)
+
+   except (tk.TclError,OSError,ValueError):pass
+
+  root._class_brush_refs=getattr(root,'_class_brush_refs',[])+[brush]
+
+ except (AttributeError,OSError,ValueError,TypeError):pass
+
+
+
 def app_info():
 
  try:config=json.loads(Path(__file__).with_name('app_info.json').read_text('utf8'))
 
  except (OSError,ValueError):config={}
 
- return {'version':str(config.get('version','1.0.0-beta.3')),'github':str(config.get('github',''))}
+ return {'version':str(config.get('version','1.1.0-beta.1')),'github':str(config.get('github',''))}
 
 
 
@@ -105,6 +151,8 @@ def theme(root,mode='light'):
   for child in widget.winfo_children():update_popups(child)
 
  update_popups(root)
+
+ paint_window_classes(root,bg)
 
  root._panel_theme='dark' if dark else 'light'
 
@@ -218,7 +266,7 @@ def build_ce_mark_controls(app,parent):
    try:ce_marking.update({key:value.get()});app.render_key=None;app.render()
    except Exception as error:value.set(ce_marking.flags()[key]);app.status.set(str(error))
   checkbutton(line,text,value,changed).grid(row=0 if key=='styles' else 1 if key in ('illegal','dark') else 2,column=1 if key in ('dark','suspected') else 0,sticky='w',padx=(0,16),pady=3)
- ttk.Button(box,text='判别规则',command=lambda:webbrowser.open(app.backend.url+'/?library=all&rules=styles')).pack(anchor='w',pady=(8,0))
+ ttk.Button(box,text='判别规则',command=lambda:app.open_archive('/?library=all&rules=styles')).pack(anchor='w',pady=(8,0))
 
 def sync_ce_mark_controls(app):
  if not hasattr(app,'ce_mark_flags'):return
@@ -317,6 +365,26 @@ def build_main(app):
 
  theme(root,app.settings.get('panelTheme','light'));root.title('黑夜君临 · 出击档案');root.geometry('840x760');root.minsize(800,730)
 
+ def repaint_panel(_=None):root.update_idletasks();root.after(1,root.update_idletasks)
+
+ def hide_before_restore():
+  if root.state()=='iconic':
+   app._panel_was_minimized=True;root.attributes('-alpha',0)
+   def safety():
+    if root.state()!='iconic':root.attributes('-alpha',1)
+   root.after(1500,safety)
+
+ def restore_after_paint(event=None):
+  if event is not None and event.widget is not root:return
+  if not getattr(app,'_panel_was_minimized',False):return
+  root.attributes('-alpha',0);root.update_idletasks()
+  def show():
+   root.update_idletasks();root.attributes('-alpha',1);app._panel_was_minimized=False
+  root.after(60,show)
+
+ root.bind('<Unmap>',lambda e:root.after(40,hide_before_restore) if e.widget is root else None,add='+')
+ root.bind('<Map>',restore_after_paint,add='+')
+
  shell=ttk.Frame(root,padding=20);shell.pack(fill='both',expand=True)
 
  header=ttk.Frame(shell);header.pack(fill='x')
@@ -329,7 +397,7 @@ def build_main(app):
 
  app.connect_button=ttk.Button(bar,text='连接游戏',command=app.reconnect_game,style='Accent.TButton');app.connect_button.pack(side='left',padx=(0,8))
 
- ttk.Button(bar,text='全部记录',command=lambda:webbrowser.open(app.backend.url)).pack(side='left',padx=(0,8))
+ ttk.Button(bar,text='全部记录',command=app.open_archive).pack(side='left',padx=(0,8))
 
  build_display_controls(app,shell)
 
@@ -362,7 +430,7 @@ def build_main(app):
 
  line=ttk.Frame(saves);line.pack(fill='x',pady=6);app.path_var=tk.StringVar(value=app.target_path)
 
- ttk.Entry(line,textvariable=app.path_var,state='readonly').pack(side='left',fill='x',expand=True);ttk.Button(line,text='选择存档',command=app.browse).pack(side='left',padx=(8,0));ttk.Button(line,text='导入与同步设置',command=lambda:webbrowser.open(app.backend.url+'/#import')).pack(side='left',padx=(8,0));app.path_var.trace_add('write',app.path_changed)
+ ttk.Entry(line,textvariable=app.path_var,state='readonly').pack(side='left',fill='x',expand=True);ttk.Button(line,text='选择存档',command=app.browse).pack(side='left',padx=(8,0));ttk.Button(line,text='导入与同步设置',command=lambda:app.open_archive('/#import')).pack(side='left',padx=(8,0));app.path_var.trace_add('write',app.path_changed)
 
  app.auto=tk.BooleanVar(value=app.auto_enabled);checkbutton(saves,'存档变化时自动检测遗物',app.auto,app.change_auto).pack(anchor='w')
 
@@ -370,18 +438,21 @@ def build_main(app):
 
  line=ttk.Frame(saves);line.pack(fill='x',pady=6);ttk.Label(line,text='默认归档库').pack(side='left');app.library_var=tk.StringVar(value='读取网页默认库……');app.library_select=ttk.Combobox(line,textvariable=app.library_var,state='readonly',width=28);app.library_select.pack(side='left',padx=10);app.library_select.bind('<<ComboboxSelected>>',app.change_library)
 
- ttk.Button(saves,text='迁移旧版数据',command=app.begin_data_migration).pack(anchor='w',pady=(6,0))
+ ttk.Button(saves,text='从其他版本导入数据',command=app.begin_data_migration).pack(anchor='w',pady=(6,0))
  app.archive_status=tk.StringVar(value='共享后台：正在连接');wrapped_text(saves,textvariable=app.archive_status,style='Muted.TLabel',pady=(4,0))
 
  page=app.panel_tabs['overlay'].body;box=card(page,'外观')
 
  line=ttk.Frame(box);line.pack(fill='x',pady=4)
 
- app.width_limit=tk.IntVar(value=app.settings.get('overlayMaxWidth',760));app.font_size=tk.DoubleVar(value=app.settings.get('overlayFontSize',20.25))
+ app.width_limit=tk.IntVar(value=app.settings.get('overlayMaxWidth',760));app.font_size=tk.DoubleVar(value=app.settings.get('overlayFontSize',20.25));app.second_width=tk.IntVar(value=app.settings.get('overlaySecondLineWidth',0))
 
  for label,var,lo,hi,step,callback in [('最大宽度',app.width_limit,320,1600,40,app.change_width),('字体大小',app.font_size,10,32,.25,app.change_opacity)]:
 
   ttk.Label(line,text=label).pack(side='left',padx=(0,8));spin=ttk.Spinbox(line,from_=lo,to=hi,increment=step,textvariable=var,width=7,command=callback);spin.pack(side='left',padx=(0,24));spin.bind('<Return>',callback);spin.bind('<FocusOut>',callback)
+
+ line=ttk.Frame(box);line.pack(fill='x',pady=4)
+
 
  app.text_percent=tk.DoubleVar(value=app.settings.get('overlayTextOpacity',1)*100);app.bar_percent=tk.DoubleVar(value=app.settings.get('overlayBarOpacity',1)*100);app.background_percent=tk.DoubleVar(value=app.settings.get('overlayBackgroundOpacity',app.settings.get('overlayOpacity',.35))*100);app.alpha_percent=app.text_percent
 
@@ -446,6 +517,8 @@ def build_main(app):
   '• 请遵守游戏与Steam的使用规则，自行评估使用风险，并妥善保管数据及API Key。',
 
  ]:wrapped_text(box,text=paragraph,pady=(0,10))
+
+ paint_window_classes(app.root,app.root.cget('background'))
 
 
 

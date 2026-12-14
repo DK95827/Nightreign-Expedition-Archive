@@ -14,3 +14,6 @@ dist/
 *.jsonl
 *.dmp
 *.sl2*
+data/WebView2/
+用户数据/
+迁移前数据-*/

@@ -1,9 +1,5 @@
-"""Freeze a validated opening lobby snapshot per saved expedition, not connection.
-
-Rule calibrated on the user-confirmed three-player case: lobby index + 1 is roster ID.
-Each new lock requires three distinct Steam accounts and the saved owner's roster
-number to agree. A locked round is never remapped when lobby members reorder.
-"""
+"""Bind live accounts only from checked game slot messages and a unique roster."""
+from datetime import datetime
 import copy
 import json
 import time
@@ -40,19 +36,24 @@ class RoundMappings:
         owner = message.get('ownSteamId')
         if valid_id(owner): self.own_id = str(owner)
         now = time.time()
+        self.candidates.clear()
+        proof = message.get('slotProof') or {}
+        if not proof.get('token') or not pid or 'peers' not in message:
+            return
         for priority, lobby in enumerate(message.get('lobbies', [])):
             members = lobby.get('members', [])
             if len(members) != 3 or lobby.get('memberCount') != 3 or not valid_id(owner): continue
-            if {m.get('enumerationIndexNotRoster') for m in members} != {0, 1, 2}: continue
+            lid = str(lobby.get('lobbyId',''))
+            if not lid.isdecimal() or (int(lid) & 0xffffffff) != proof.get('lobby'): continue
             ids = [str(m.get('steamId', '')) for m in members]
             if len(set(ids)) != 3 or str(owner) not in ids or not all(valid_id(i) for i in ids): continue
             if 'peers' in message:
                 connected = {str(p['steamId']) for p in message['peers'] if p.get('connectionVerified')}
-                if connected != set(ids) - {str(owner)}: continue
+                if connected != set(ids) - {str(owner)} or connected != set(proof['peers']): continue
             key = str(lobby['lobbyId'])
             # Live candidates can change; only the per-round locked mapping freezes.
             self.candidates[key] = {**copy.deepcopy(lobby), 'ownSteamId': str(owner),
-                                    'lastSeen': now, 'priority': priority}
+                                    'lastSeen': now, 'priority': priority, 'proof': copy.deepcopy(proof)}
 
     def identity(self, payload):
         owner = payload.get('ownerSteamId')
@@ -65,7 +66,9 @@ class RoundMappings:
 
     def lock(self, payload):
         existing = self.get(payload)
-        if existing: return existing
+        if existing:
+            self.reason = ''
+            return existing
         result = payload.get('result', {}); owner = str(payload.get('ownerSteamId', ''))
         key = self.identity(payload)
         if not key or result.get('scope') != 'pending_expedition_snapshot':
@@ -75,19 +78,52 @@ class RoundMappings:
             self.reason = '存档不是完整三人，未自动对应'; return None
         own = [p for p in players if p.get('identity') == '本人']
         if len(own) != 1: self.reason = '无法唯一识别本人编号'; return None
-        for lobby in sorted(self.candidates.values(), key=lambda c: (c['lastSeen'], -c['priority']), reverse=True):
-            if lobby['ownSteamId'] != owner: continue
-            if time.time() - lobby['lastSeen'] > 10: continue
-            by_number = {m['enumerationIndexNotRoster'] + 1: m for m in lobby['members']}
-            if str(by_number[own[0]['rosterId']]['steamId']) != owner: continue
+        self.reason = '等待本场队员编号，未按连接顺序推断账号'
+        if not result.get('isCurrentSession') or len(self.candidates) != 1: return None
+        for lobby in self.candidates.values():
+            if lobby['ownSteamId'] != owner or time.time()-lobby['lastSeen'] > 5: continue
+            proof = lobby['proof']
+            # Do not attach a new party to a pending snapshot left by a prior run.
+            if 'opened' in proof:
+                try:
+                    started = datetime.fromisoformat(result['record']['date']).timestamp()
+                except (KeyError, TypeError, ValueError, OSError, OverflowError):
+                    return None
+                if not -5 <= started - proof['opened'] <= 240:
+                    self.reason = '存档开局时间与队伍连接时间不符'
+                    return None
+            if any(m.get('openingToken') == proof['token'] for m in self.saved['rounds'].values()):
+                self.reason = '该组编号已用于其他对局'
+                return None
+            members = {str(m['steamId']): m for m in lobby['members']}
+            if not all(valid_id(sid) for sid in members): continue
+            roster = own[0]['rosterId']
+            by_number = {roster: members[owner]}
+            seen = {owner: roster}
+            own_seen = False
+            for peer, role, number in proof['hits']:
+                if (peer not in members or peer == owner or role not in ('self','peer')
+                    or type(number) is not int or number not in (1,2,3)): return None
+                sid = owner if role == 'self' else peer
+                own_seen |= role == 'self'
+                if (sid in seen and seen[sid] != number) or (number in by_number and by_number[number] is not members[sid]):
+                    self.reason = '网络队员编号冲突，未绑定账号'
+                    return None
+                by_number[number] = members[sid]
+                seen[sid] = number
+            if len(seen) < 2 or (not own_seen and len(seen) < 3): continue
+            if len(seen) == 2:
+                missing, = {1,2,3} - by_number.keys()
+                sid, = members.keys() - seen.keys()
+                by_number[missing] = members[sid]
             rows = [{**compact_player(p), 'steamId': str(by_number[p['rosterId']]['steamId']),
                      'steamName': by_number[p['rosterId']].get('steamName', '')}
                     for p in players]
             mapping = {'recordId': result['record']['id'], 'ownerSteamId': owner, 'lobbyId': lobby['lobbyId'],
-                       'source': 'opening_lobby_index_self_checked', 'lockedAt': time.time(),
+                       'source': 'network_player_slot', 'openingToken': proof['token'], 'lockedAt': time.time(),
                        'openingSnapshotAt': lobby.get('observedAt'), 'rows': rows}
             self.saved['rounds'][key] = mapping; self.persist(); self.reason = ''; return mapping
-        self.reason = '等待开局大厅快照及本人编号校验'; return None
+        return None
 
     def swap(self, payload):
         key = self.identity(payload)

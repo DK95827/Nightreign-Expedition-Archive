@@ -41,15 +41,17 @@ def rows(connection, table):
 class HistoryIndex:
     def __init__(self, root=REVIEWER, player_path=None):
         self.root = Path(root)
+        self.data = Path(os.environ.get('NIGHTREIGN_MAIN_DATA',self.root/'data'))
         self.player_path = Path(player_path or os.environ.get('NIGHTREIGN_PLAYER_LIBRARY') or
                                 Path(os.environ['LOCALAPPDATA']) / 'NightreignShared/players.json')
         self.signature = None
         self.entries = {}
+        self.records_by_id = {}
         self.record_count = 0
 
     def libraries(self):
-        data = self.root / 'data'
-        libraries = [('current', data), ('legacy', self.root.parent / 'legacy-library/data')]
+        data = self.data
+        libraries = [('current', data), ('legacy', Path(os.environ.get('NIGHTREIGN_LEGACY_ROOT',self.root.parent/'legacy-library'))/'data')]
         deleted = set()
         if (data / 'reviews.sqlite').exists():
             with database(data / 'reviews.sqlite') as connection:
@@ -61,12 +63,12 @@ class HistoryIndex:
     def refresh(self, force=False):
         libraries = self.libraries()
         mapping_path = self.root.parent / 'merged/steam-profile-mappings.json'
-        compact_path = self.root / 'data/source-metadata.json'
-        files = [ce_marking.path(),self.player_path, mapping_path, compact_path, self.root / 'data/steam-profiles.sqlite',
-                 self.root / 'data/steam-profiles.sqlite-wal']
+        compact_path = self.data / 'source-metadata.json'
+        files = [ce_marking.path(),self.player_path, mapping_path, compact_path, self.data / 'steam-profiles.sqlite',
+                 self.data / 'steam-profiles.sqlite-wal']
         for _, folder in libraries:
             files.extend(folder / name for name in ('records.json', 'reviews.sqlite', 'reviews.sqlite-wal'))
-        files.append(self.root / 'data/reviews.sqlite-wal')
+        files.append(self.data / 'reviews.sqlite-wal')
         signature = []
         for path in files:
             try:
@@ -81,6 +83,11 @@ class HistoryIndex:
             mapping = {(r['对局ID'], r['队伍位置']): str(r['SteamID64'])
                        for r in json_file(mapping_path, {}).get('records', [])}
         result = collections.defaultdict(lambda: {'matches': set(), 'names': set(), 'records': [], 'ceRecords': []})
+        # Build into a local table and publish it only after the full refresh.
+        # Clearing the live table here makes a 3-second refresh briefly look like
+        # "this record has no saved tags/Steam link" and the overlay flips between
+        # the save snapshot and the website record.
+        records_by_id = {}
         total = 0
         for library, folder in libraries:
             base = {r['id']: r for r in json_file(folder / 'records.json', [])}
@@ -110,14 +117,20 @@ class HistoryIndex:
                 tags=resolve_tags(initials.get(rid,{}),saved)
                 marks=ce_marking.audit_flags(audit)
                 kind=ce_kind(illegal=marks['visibleIllegalCe'],dark=marks['darkModifiedCe'],perfect=tags['perfect'],suspected=tags['suspected'])
+                try: saved_tags=json.loads(saved.get('tags') or '[]')
+                except (ValueError,TypeError): saved_tags=[]
+                tags_list=saved_tags if saved and (saved.get('tags_manual',1) or saved.get('tag_sync_from')) else list(record.get('baseTags') or [])
                 row = {'recordId': rid, 'library': library, 'matchId': record['matchId'], 'date': record['date'],
-                       'name': record['name'], 'role': record['role'], 'ceKind': kind}
+                       'name': record['name'], 'role': record['role'], 'ceKind': kind,
+                       'seat': record.get('seat'), 'rosterId': record.get('rosterId'),
+                       'steamId': str(sid), 'tags': list(tags_list), 'recordVersion': saved.get('version', 0)}
                 entry['records'].append(row)
+                records_by_id[rid] = row
                 if kind: entry['ceRecords'].append(row)
         book = json_file(self.player_path, {'players': {}})
         all_ids = set(result) | set(book.get('players', {})) | set(book.get('accountPreferences', {}))
         names = {}
-        profiles = self.root / 'data/steam-profiles.sqlite'
+        profiles = self.data / 'steam-profiles.sqlite'
         if profiles.exists():
             with database(profiles) as connection:
                 names = {r['steam_id']: r['name'] for r in rows(connection, 'profiles')}
@@ -145,7 +158,12 @@ class HistoryIndex:
                                                for r in player.get('sourceRecords',[])],
                             'records': sorted(history['records'], key=lambda r: r['date'], reverse=True)}
         self.entries = entries; self.record_count = total; self.signature = signature
+        for row in records_by_id.values(): row['steamName'] = names.get(row['steamId'], '')
+        self.records_by_id = records_by_id
         return True
+
+    def record(self, record_id):
+        return self.records_by_id.get(str(record_id), {})
 
     def lookup(self, sid):
         return self.entries.get(str(sid), {'steamId': str(sid), 'steamName': '', 'matchCount': 0, 'ceLabel': '',

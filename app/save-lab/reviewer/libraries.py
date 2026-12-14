@@ -133,25 +133,23 @@ def locate(module,rid,allowed=None):
  if allowed is not None and library not in allowed:raise ValueError('记录不在所选数据库中')
  return context(module,library),raw
 
-def combined_records(module,full=False,ids=None):
+def combined_records(module,full=False,ids=None,queue=False):
  from ce_library_service import ensure
  from ce_library import snapshot as ce_snapshot_read
  root=main(module);ids=ids or selection(root,'all');records=[];seen=set()
- ensure(root);ce_snapshot=ce_snapshot_read()
+ if not queue:ensure(root);ce_snapshot=ce_snapshot_read()
  for library in ids:
   instance=context(root,library)
   with instance.LOCK:
-   edits=instance.edits();matches={r['matchId'] for r in instance.DATA}
-   for row in instance.list_views([r for r in instance.DATA if r['id'] not in seen],edits,full,ce_snapshot):
+   selected_rows=[r for r in instance.DATA if r['id'] not in seen]
+   for row in (instance.queue_rows(selected_rows) if queue else instance.list_views(selected_rows,instance.edits(),full,ce_snapshot)):
     row['id']=qualify(library,row['id']);records.append(row)
    seen.update(r['id'] for r in instance.DATA)
  return sorted(records,key=lambda r:(r['date'],r['id']),reverse=True)
 
 def snapshot_backup(instance,label):
- folder=instance.DB.parent/'backups';folder.mkdir(exist_ok=True)
- dest=folder/(label+'-'+uuid.uuid4().hex+'.sqlite')
- with instance.connect() as c,contextlib.closing(sqlite3.connect(dest)) as b:c.backup(b)
- return str(dest)
+ from library_guard import snapshot
+ return str(snapshot(instance.DB,label))
 
 def _match(instance,match_id):
  if not isinstance(match_id,str) or len(match_id)>100:raise ValueError('对局编号无效')
@@ -288,7 +286,7 @@ def combined_get(handler,module,p,q,ids):
   from loadout_versions import select as select_loadout
   row=instance.view(select_loadout(instance.BYID[raw],q.get('loadout',[''])[0]),instance.edit(raw),True);row['id']=qualify(instance.LIBRARY_KIND,raw);return handler.send(200,row)
  if p.path=='/api/bootstrap':
-  rows=combined_records(root,ids=ids)
+  rows=combined_records(root,ids=ids,queue=True)
   return handler.send(200,{'dataset':hashlib.sha256(''.join(i.SHA+i.LIBRARY_KIND for i in instances).encode()).hexdigest(),'records':rows,'roles':list(dict.fromkeys(r['role'] for r in rows)),'library':'all' if len(ids)==len(definitions(root)) else 'selection','libraryTitle':'＋'.join(i.LIBRARY_TITLE for i in instances),'libraries':options(root),'selectedLibraryIds':ids})
  if p.path=='/api/health':return handler.send(200,{'application':root.APP,'dataset':root.SHA,'records':len(combined_records(root,ids=ids))})
  if p.path=='/api/ce-conflicts':

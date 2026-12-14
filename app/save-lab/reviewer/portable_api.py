@@ -27,7 +27,7 @@ def get(module):
     try: values = json.loads(path.read_text('utf8'))
     except FileNotFoundError: values = {}
     session=os.environ.get('NIGHTREIGN_PORTABLE_SESSION');session_id=Path(session).name if session else ''
-    if session and os.environ.get('NIGHTREIGN_PORTABLE_LAYOUT')=='folder':
+    if session and not os.environ.get('NIGHTREIGN_USER_DATA') and os.environ.get('NIGHTREIGN_PORTABLE_LAYOUT')=='folder':
         info=json.loads((Path(session)/'session.json').read_text('utf8'));session_id=info.get('packageId',session_id)
     return dict(enabled=True, portable=bool(session), folderData=os.environ.get('NIGHTREIGN_PORTABLE_LAYOUT')=='folder', sessionId=session_id, sealed=SEALED, values=values)
 

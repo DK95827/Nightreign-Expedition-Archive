@@ -92,7 +92,7 @@ def save_path():
 
     if configured: return configured
 
-    db = REVIEWER / 'data/reviews.sqlite'
+    db = Path(os.environ.get('NIGHTREIGN_MAIN_DATA',REVIEWER/'data'))/'reviews.sqlite'
 
     if db.exists():
 
@@ -174,10 +174,13 @@ class Hotkeys(threading.Thread):
 
 class Assistant:
 
-    def __init__(self, root, workers=True):
+    def __init__(self, root, workers=True, startup_prompted=False):
+        self.startup_prompted=startup_prompted
 
         self.workers_enabled=workers
 
+        from slot_network import SlotReader
+        self.slot_reader = SlotReader()
         self.root = root; self.surface = None; self.events = queue.Queue(); self.stop = threading.Event(); self.force = threading.Event(); self.bridge_restart=threading.Event()
 
         self.index = HistoryIndex(); self.index_lock = threading.RLock(); self.bridge = None
@@ -186,7 +189,7 @@ class Assistant:
 
         self.capture_attempted_pid=0
 
-        self.peers = []; self.audit = None; self.visible = True; self.last_event = 0; self.team_epoch = 0
+        self.peers = []; self.lobby_peers = []; self.network_cache = {}; self.network_game_pid = None; self.audit = None; self.visible = True; self.last_event = 0; self.team_epoch = 0
 
         self.team_key = None; self.team_version = 0; self.manual_links = {}; self.last_game_pid = None
 
@@ -235,7 +238,7 @@ class Assistant:
 
         self.auto_switch_save=bool(self.settings.get('autoSwitchSaveAccount',True))
 
-        preferred=os.environ.get('NIGHTREIGN_ASSISTANT_SAVE') or (self.settings.get('savePath','') if self.auto_switch_save else manual_preference(self.settings,STATE,REVIEWER/'data/reviews.sqlite'))
+        preferred=os.environ.get('NIGHTREIGN_ASSISTANT_SAVE') or (self.settings.get('savePath','') if self.auto_switch_save else manual_preference(self.settings,STATE,Path(os.environ.get('NIGHTREIGN_MAIN_DATA',REVIEWER/'data'))/'reviews.sqlite'))
 
         self.target_path=(discover(preferred)['path'] or save_path()) if self.auto_switch_save else preferred
 
@@ -249,6 +252,7 @@ class Assistant:
 
         self.archive_enabled = self.settings.get('autoArchive', True); self.target_library = self.settings.get('targetLibrary', '')
 
+        self.desktop=None
         build_main(self)
 
         self.update_save_identity()
@@ -391,13 +395,16 @@ class Assistant:
 
     def metric_cells(self,sid,peer):
 
-        selected=self.visible_fields();info=self.steam_info.snapshot().get(str(sid),{});cells=[]
+        selected=self.visible_fields();info=self.steam_info.snapshot().get(str(sid),{});cells=[];cached=self.network_cache.get(str(sid),{})
 
         for key in ('playtime','etwPing','quality'):
 
             if key not in selected:continue
 
-            raw=info.get('playtime') if key=='playtime' else peer.get('connectionQuality' if key=='quality' else key)
+            if key=='playtime':raw=info.get('playtime')
+            else:
+                field='connectionQuality' if key=='quality' else key
+                raw=peer.get(field) if peer.get(field) is not None else cached.get(field)
 
             color='#ffffff';value=''
 
@@ -447,23 +454,25 @@ class Assistant:
 
         return parts
 
-    def overlay_row(self,roster,first,pieces,alert,sid,peer):
+    def overlay_row(self,roster,first,pieces,alert,sid,peer,badge="",note="",live_network=True):
 
         parts=[]
 
         for index,text in enumerate(pieces):
 
             part={'text':text}
+            if note and index==len(pieces)-1:part.update(kind='note')
 
             if sid and index==0 and 'steam' in self.visible_fields():part.update(action='steam',steamId=str(sid))
 
-            if sid and text.startswith('同场 '):part.update(action='encounters',steamId=str(sid))
+            if sid and text.startswith('同场 ') and not part.get('kind') and not part.get('action'):part.update(action='encounters',steamId=str(sid))
 
             parts.append(part)
 
         metrics=self.metric_cells(sid,peer)
+        if not live_network:metrics=[cell for cell in metrics if cell['key']=='playtime']
 
-        return (roster,first,' · '.join([*pieces,*(c['text'] for c in metrics if c['text'])]),alert,{'parts':parts,'metrics':metrics})
+        return (roster,first,' · '.join([*pieces,*(c['text'] for c in metrics if c['text'])]),alert,{'parts':parts,'metrics':metrics,'badge':badge})
 
     def overlay_action(self,action):
 
@@ -475,15 +484,20 @@ class Assistant:
 
         if action.get('action')=='steam':self.open_steam_overlay(sid)
 
-        elif action.get('action')=='encounters':webbrowser.open(self.backend.url+'/?library=all&playerSteam='+sid)
+        elif action.get('action')=='encounters':self.open_archive('/?library=all&playerSteam='+sid)
 
 
 
     def open_steam_overlay(self,sid):
 
+        target=self.settings.get('profileTarget','auto')
+        if target=='browser':
+            import webbrowser
+            webbrowser.open('https://steamcommunity.com/profiles/'+sid+'/')
+            return
         process=self.bridge
 
-        if self.game_pid and process is not None and process.poll() is None and process.stdin and self.bridge_state.get('state')=='connected':
+        if target=='auto' and self.game_pid and process is not None and process.poll() is None and process.stdin and self.bridge_state.get('state')=='connected':
 
             try:
 
@@ -493,6 +507,9 @@ class Assistant:
 
             except (OSError,ValueError):pass
 
+        self.external_profile(sid)
+
+    def external_profile(self,sid):
         from profile_links import open_external
 
         destination=open_external(sid)
@@ -519,7 +536,7 @@ class Assistant:
 
         width=self.overlay.winfo_width();x=max(0,min(self.overlay.winfo_x(),self.root.winfo_screenwidth()-width));right=max(0,self.root.winfo_screenwidth()-x-width)
 
-        self.settings.update(x=x,y=self.overlay.winfo_y(),overlayRightMargin=right,overlayLeftMargin=x,overlayAnchorRight=right<x);self.persist();self.drag=None
+        self.settings.update(x=x,y=self.overlay.winfo_y(),overlayRightMargin=right,overlayLeftMargin=x,overlayAnchorRight=False);self.persist();self.drag=None
 
         self.fit_overlay(len(self.overlay_cards))
 
@@ -587,6 +604,16 @@ class Assistant:
 
         self.render_key=None;self.render()
 
+    def change_second_width(self,*_):
+
+        try: value=max(0,min(1600,self.second_width.get()))
+
+        except (ValueError,tk.TclError): return
+
+        self.second_width.set(value);self.settings['overlaySecondLineWidth']=value;self.persist()
+
+        self.render_key=None;self.render()
+
     def change_opacity(self,*_):
 
         try:
@@ -619,7 +646,7 @@ class Assistant:
 
     def surface_moved(self,x,y):
 
-        self.settings.update(x=x,y=y,overlayRightMargin=self.surface.right_margin if self.surface else 32,overlayLeftMargin=self.surface.left_margin if self.surface else x,overlayAnchorRight=self.surface.anchor_right if self.surface else True);self.persist()
+        self.settings.update(x=x,y=y,overlayRightMargin=self.surface.right_margin if self.surface else 32,overlayLeftMargin=self.surface.left_margin if self.surface else x,overlayAnchorRight=False);self.persist()
 
     def change_archive(self):
 
@@ -643,7 +670,8 @@ class Assistant:
 
     def browse(self):
 
-        path = filedialog.askopenfilename(filetypes=[('存档／备份', '*.sl2 *.bak'), ('全部文件', '*.*')])
+        from desktop import save_directory
+        path = filedialog.askopenfilename(initialdir=save_directory(self.path_var.get()),filetypes=[('存档／备份', '*.sl2 *.bak'), ('全部文件', '*.*')])
 
         if path:
 
@@ -685,17 +713,20 @@ class Assistant:
 
         self.visible = not self.visible
 
-        if self.surface:self.surface.show(self.visible)
-
-        elif self.visible: self.overlay.deiconify(); self.overlay.lift()
-
-        else: self.overlay.withdraw()
+        self.update_overlay_visibility()
 
         self.render_key = None; self.render()
 
         from control_panel import update_display_state
 
         update_display_state(self)
+
+    def update_overlay_visibility(self):
+        show=self.visible and not (getattr(self,'desktop_active',False) and self.settings.get('hideOverlayOnFocus',True))
+        if self.surface:self.surface.show(show)
+        elif show: self.overlay.deiconify(); self.overlay.lift()
+
+        else: self.overlay.withdraw()
 
 
 
@@ -759,6 +790,28 @@ class Assistant:
 
 
 
+    def start_steam_listener(self):
+        # Only start the packaged controller. The web view supplies no paths or commands.
+        if not ctypes.windll.shell32.IsUserAnAdmin():
+            raise PermissionError('请先在主窗口点击连接游戏，允许管理员授权后再打开 SteamID 同步。')
+        result=self.backend.request('/api/steam-sync/prepare',{})
+        if not result.get('job'):return
+        folder=Path(os.environ.get('NIGHTREIGN_MANUAL_STEAM_STATE',str(STATE.parent/'manual-steam'))).resolve()
+        job=Path(result['job']).resolve()
+        if job.parent!=folder/'web-jobs' or len(job.name) not in (16,32) or not all(c in '0123456789abcdef' for c in job.name):
+            raise ValueError('同步任务目录与当前程序不一致')
+        script=APP.parent/'manual-steam-collector/web_listener.py'
+        if not script.is_file():raise FileNotFoundError('缺少 SteamID 同步组件')
+        python=Path(sys.executable).with_name('pythonw.exe')
+        with (job/'worker.log').open('a',encoding='utf8') as log:
+            process=subprocess.Popen([str(python),str(script),'--url',self.backend.url,'--job',str(job),
+                                      '--state',str(folder),'--parent',str(os.getpid())],
+                                     cwd=script.parent,creationflags=subprocess.CREATE_NO_WINDOW,stdout=log,stderr=log)
+        active=folder/'web-active.json'
+        temp=job/'active.tmp'
+        temp.write_text(json.dumps({'pid':process.pid,'job':str(job)}),'utf8')
+        temp.replace(active)
+
     def backend_loop(self):
 
         connected = False; last_refresh = 0; last_account_check = 0
@@ -789,7 +842,7 @@ class Assistant:
 
                     self.capture_attempted_pid=self.game_pid
 
-                    self.backend.request('/api/steam-sync/start',{'showOverlay':False})
+                    # The SteamID panel starts collection on demand.
 
                 job = self.backend.outbox.next()
 
@@ -887,10 +940,46 @@ class Assistant:
 
 
 
+    def encounter_count(self, history):
+
+        result = (self.audit or {}).get('result') or {}
+
+        current = (result.get('record') or {}).get('id')
+
+        scope = result.get('scope')
+
+        matches = {r.get('matchId') for r in (history.get('records') or []) if r.get('matchId')}
+
+        if not matches:
+
+            count = int(history.get('matchCount', 0) or 0)
+
+            if current and scope == 'pending_expedition_snapshot':
+
+                count += 1
+
+            return count
+
+        # During and immediately after an expedition that match is part of the
+        # shared history. The caller hides the unavoidable "1 time" (this match)
+        # and only prints two or more.
+        if current and scope in ('pending_expedition_snapshot', 'latest_saved_record'):
+
+            matches.add(current)
+
+        return len(matches)
+
+    def encounter_threshold(self):
+
+        scope = ((self.audit or {}).get('result') or {}).get('scope')
+
+        return 2 if scope in ('pending_expedition_snapshot', 'latest_saved_record') else 1
+
+
+
     def review_values(self, person):
 
         state = self.live_state
-
         if not state or not self.audit or not state.get('round') or state['round']['match_id'] != self.audit['result'].get('record', {}).get('id'): return {}
 
         row = next((p for p in state['players'] if p['person']['seat'] == person['seat']), None)
@@ -919,21 +1008,50 @@ class Assistant:
             self.status.set('请在弹出的窗口中选择旧版程序目录；取消选择不会退出工具。')
         except Exception as error:self.status.set(str(error))
 
+    def open_archive(self, path='/?library=all'):
+        if self.desktop:
+            self.desktop.show(path);return
+        # The browser acknowledges delivery before a second tab is considered.
+        def route():
+            try:
+                sent=self.backend.request('/api/reviewer-open', {'path':path}, timeout=3).get('sent')
+            except Exception:
+                sent=False
+            if not sent:
+                webbrowser.open(self.backend.url+path)
+                return
+            import ctypes.wintypes as wt
+            user=ctypes.windll.user32
+            callback=ctypes.WINFUNCTYPE(wt.BOOL,wt.HWND,wt.LPARAM)
+            @callback
+            def activate(hwnd,_):
+                window=wt.HWND(hwnd)
+                if not user.IsWindowVisible(window):return True
+                title=ctypes.create_unicode_buffer(512)
+                user.GetWindowTextW(window,title,512)
+                if not title.value.startswith('黑夜君临 · 战果记录'):return True
+                if user.IsIconic(window):user.ShowWindowAsync(window,9)
+                user.SetForegroundWindow(window)
+                return False
+            user.EnumWindows(activate,0)
+        threading.Thread(target=route,daemon=True).start()
+
     def open_review(self):
 
         if self.connection_view():
 
-            query=urlencode({'connectedSteam':','.join(p['steamId'] for p in self.peers[:2]),
+            displayed=self.visible_connections()[:2]
+            query=urlencode({'connectedSteam':','.join(p['steamId'] for p in displayed),
 
-                             'connectedNames':json.dumps([p.get('steamName','') for p in self.peers[:2]],ensure_ascii=False)})
+                             'connectedNames':json.dumps([p.get('steamName','') for p in displayed],ensure_ascii=False)})
 
-            webbrowser.open(self.backend.url+'/?'+query);return
+            self.open_archive('/?'+query);return
 
         observation=self.build_observation()
 
         if not observation:
 
-            webbrowser.open(self.backend.url);return
+            self.open_archive();return
 
         self.enqueue_observation()
 
@@ -943,7 +1061,7 @@ class Assistant:
 
         query=urlencode({'liveOwner':snapshot['ownerSteamId'],'liveMatch':snapshot['result']['record']['id'],'liveSeat':seat})
 
-        webbrowser.open(self.backend.url+'/?'+query)
+        self.open_archive('/?'+query)
 
 
 
@@ -984,7 +1102,7 @@ class Assistant:
     def accept_game_inventory(self,payload):
 
         previous=self.game_pid;self.game_pid=int(payload.get('gamePid') or 0)
-        if (self.game_pid and self.workers_enabled
+        if (self.game_pid and self.workers_enabled and not getattr(self,"startup_prompted",False)
             and not ctypes.windll.shell32.IsUserAnAdmin()
             and getattr(self,'_auto_admin_attempted_pid',0)!=self.game_pid):
             self._auto_admin_attempted_pid=self.game_pid
@@ -1038,6 +1156,7 @@ class Assistant:
 
     def bridge_loop(self):
 
+        pending_since = pending_key = None
         executable = APP / 'bin/PeerBridge-overlay-r4.exe'
 
         if not executable.exists():executable=APP/'bin/PeerBridge-overlay-r3.exe'
@@ -1060,6 +1179,7 @@ class Assistant:
 
             if not self.game_pid:
 
+                if self.slot_reader.pid: self.slot_reader.close()
                 self.stop.wait(.5);continue
 
             self.bridge_restart.clear()
@@ -1083,6 +1203,7 @@ class Assistant:
                                                creationflags=subprocess.CREATE_NO_WINDOW)
 
                     self.bridge = process
+                    audit_deadline=time.monotonic()+3
 
                     self.bridge_last_message=time.monotonic()
 
@@ -1094,12 +1215,37 @@ class Assistant:
 
                             item = json.loads(line)
 
+                            if isinstance(item,dict) and item.get('type')=='overlay-error' and item.get('steamId'):
+                                self.events.put(('callback',lambda sid=item['steamId']:self.external_profile(sid)))
+                                continue
                             if isinstance(item, dict) and 'state' in item:
 
                                 self.bridge_last_message=time.monotonic()
 
                                 if item.get('gamePid') and item['gamePid']!=self.game_pid:continue
 
+                                if item.get('state') == 'connected' and item.get('gamePid'):
+                                    try:
+                                        audit = self.audit or {}
+                                        pending = audit.get('result') or {}
+                                        in_round = pending.get('scope') == 'pending_expedition_snapshot'
+                                        current = in_round and pending.get('isCurrentSession')
+                                        key = (item['gamePid'], self.rounds.identity(audit)) if current else None
+                                        if key != pending_key:
+                                            pending_key, pending_since = key, time.monotonic()
+                                        locked = in_round and self.rounds.get(audit)
+                                        # A previous pending snapshot may survive a switch to another team.
+                                        if locked and not current:
+                                            known={str(r['steamId']) for r in locked['rows']}
+                                            locked=all(str(r['steamId']) in known for r in item.get('peers',[]) if r.get('connectionVerified'))
+                                        expired = current and time.monotonic()-pending_since > 15
+                                        if locked or expired:
+                                            if self.slot_reader.pid:self.slot_reader.close()
+                                        elif audit or time.monotonic()>=audit_deadline:
+                                            proof=self.slot_reader.poll(item,False)
+                                            if proof:item['slotProof']=proof
+                                    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                                        item['slotError'] = str(exc)
                                 self.events.put(('peers', item))
 
                         except ValueError: pass
@@ -1184,7 +1330,8 @@ class Assistant:
 
         self.network_log.write(message)
 
-        self.bridge_state = message; self.rounds.observe(message)
+        self.bridge_state = message
+        if message.get("slotProof") or self.rounds.candidates:self.rounds.observe(message)
 
         self.journal.write('connections', {k:v for k,v in message.items() if k not in ('observedAt','logPosition')})
 
@@ -1192,6 +1339,29 @@ class Assistant:
 
         peers = [r for r in message.get('peers', []) if r.get('connectionVerified')]
 
+        if message.get('gamePid') != self.network_game_pid:
+            if message.get('gamePid') and self.network_game_pid:self.retired_peers={}
+            self.network_cache = {}; self.network_game_pid = message.get('gamePid')
+        for peer in peers:
+            sid = str(peer.get('steamId', '') or '')
+            if not sid: continue
+            snapshot = {k: peer.get(k) for k in ('etwPing', 'connectionQuality') if peer.get(k) is not None}
+            if snapshot: self.network_cache[sid] = snapshot
+
+        lobby_peers = [dict(r) for r in message.get('lobbyPeers', [])
+                       if r.get('steamId') and str(r.get('steamId')) not in
+                       {str(p.get('steamId')) for p in peers}]
+
+        if message.get('state')=='connected':
+            active={str(p['steamId']) for p in peers+lobby_peers}
+            retired=getattr(self,'retired_peers',{})
+            now=time.monotonic()
+            for sid,last in list(retired.items()):
+                if sid in active:retired[sid]=now
+                elif now-last>=2:del retired[sid]
+            self.network_cache={k:v for k,v in self.network_cache.items() if k in active and k not in retired}
+        elif message.get('state')=='waiting_game':
+            self.retired_peers={}
         order={p['steamId']:i for i,p in enumerate(self.peers)}
 
         peers.sort(key=lambda p:(order.get(p['steamId'],len(order)),p['steamId']))
@@ -1206,6 +1376,8 @@ class Assistant:
 
             self.peers = peers
 
+            self.lobby_peers = lobby_peers
+
         self.update_mapping()
 
         self.connect_button.configure(text='重新连接' if message.get('gamePid') else '连接游戏')
@@ -1216,7 +1388,7 @@ class Assistant:
 
                         '游戏已识别 · Steam接口可用，等待本场匹配响应' if message.get('gameIpcSeen') is False and message.get('matchedLobbyId','0')=='0' else
 
-                        '游戏已识别 · Steam已连接 · %s 位队友%s' % (len(peers), '' if message.get('loggingEnabled') else '；Steam日志尚未确认开启'))
+                        '游戏已识别 · Steam已连接 · %s 位队友%s' % (len(peers) or len(lobby_peers), '' if message.get('loggingEnabled') else '；Steam日志尚未确认开启'))
 
         self.render()
 
@@ -1260,6 +1432,8 @@ class Assistant:
 
     def update_mapping(self):
 
+        saved=self.rounds.get(self.audit) if self.audit else None
+        if saved and saved is self.mapping and self.manual_links=={r['seat']:r['steamId'] for r in saved['rows']}:return
         self.mapping = self.rounds.lock(self.audit) if self.audit else None
 
         self.journal.write('round-mapping', {'record':(self.audit or {}).get('result',{}).get('record'),
@@ -1291,13 +1465,17 @@ class Assistant:
     def poll(self):
 
         if self.stop.is_set(): return
-        migration_request=STATE/'migration-close.json'
+        package=os.environ.get('NIGHTREIGN_PORTABLE_PACKAGE')
+        migration_request=Path(package)/'data/migration-close.json' if package else STATE/'migration-close.json'
         if migration_request.is_file():
             try:recent=0<=time.time()-json.loads(migration_request.read_text('utf8')).get('at',0)<60
             except (OSError,ValueError,TypeError):recent=False
             if recent:self.close();return
         from control_panel import sync_ce_mark_controls
         sync_ce_mark_controls(self)
+        if self.desktop:
+            try:self.desktop.sync()
+            except Exception:self.desktop.stop();self.desktop.fallback()
 
         if self.poll_job is not None:
 
@@ -1389,7 +1567,7 @@ class Assistant:
 
                     # A transient file read failure does not discard the last successful save.
 
-                    if payload is not None: self.audit = payload; self.update_mapping();self.update_save_identity()
+                    if payload is not None: self.accept_snapshot(payload); self.update_mapping();self.update_save_identity()
 
                     if error: self.audit_status.set(error)
 
@@ -1517,7 +1695,7 @@ class Assistant:
 
         height=sum(w.winfo_reqheight() for w in self.overlay.pack_slaves())+4
 
-        right=self.settings.get('overlayAnchorRight',True);gap=max(0,self.settings.get('overlayRightMargin',32) if right else self.settings.get('overlayLeftMargin',self.settings.get('x',0)) or 0)
+        right='overlayLeftMargin' not in self.settings and 'x' not in self.settings;gap=max(0,self.settings.get('overlayRightMargin',32) if right else self.settings.get('overlayLeftMargin',self.settings.get('x',0)) or 0)
 
         if gap>self.root.winfo_screenwidth()-160:gap=32
 
@@ -1533,13 +1711,36 @@ class Assistant:
 
 
 
+    def accept_snapshot(self,payload):
+        previous=(self.audit or {}).get('result',{})
+        pending='pending_expedition_snapshot'
+        if payload['result'].get('scope')==pending:
+            self.retired_peers={}
+        elif previous.get('scope')==pending:
+            # Steam may keep reporting the last team for several ticks after settlement.
+            ids={str(v) for v in self.manual_links.values() if v}
+            connected={str(p['steamId']) for p in self.peers+self.lobby_peers}
+            if not ids or previous.get('isCurrentSession'):ids.update(connected)
+            self.retired_peers={sid:time.monotonic() for sid in ids}
+            for sid in ids:self.network_cache.pop(sid,None)
+        self.audit=payload
+
+    def visible_connections(self):
+        retired=getattr(self,'retired_peers',{})
+        return [p for p in self.peers+self.lobby_peers if str(p['steamId']) not in retired]
+
     def connection_view(self):
 
         result=self.audit['result'] if self.audit else {}
 
-        if not self.peers:return False
+        if not self.visible_connections():return False
 
         if result.get('scope')!='pending_expedition_snapshot':return True
+
+        # The save already carries the current expedition's seats and colors.
+        # Even when Steam account mapping is unavailable, show the authoritative
+        # in-game colors/styles instead of falling back to the pre-game no-color view.
+        if result.get('isCurrentSession'):return False
 
         mapped={str(r['steamId']) for r in (self.mapping or {}).get('rows',[]) if r.get('identity')=='队友' or r.get('seat') in (2,3)}
 
@@ -1587,7 +1788,7 @@ class Assistant:
 
         fields=self.visible_fields()
 
-        ids={str(p['steamId']) for p in self.peers}|{str(sid) for sid in self.manual_links.values() if sid}
+        ids={str(p['steamId']) for p in self.peers + self.lobby_peers}|{str(sid) for sid in self.manual_links.values() if sid}
 
         self.steam_info.request(ids,self.settings.get('steamWebApiKey',''),fields)
 
@@ -1603,7 +1804,9 @@ class Assistant:
 
         if connection:
 
-            for peer in self.peers[:2]:
+            view_peers=self.visible_connections()
+
+            for peer in view_peers[:2]:
 
                 history=self.index.lookup(peer['steamId'])
 
@@ -1618,19 +1821,40 @@ class Assistant:
 
                 pieces=[name] if 'steam' in fields else []
 
-                if 'encounters' in fields and history.get('matchCount',0)>1:pieces.append('同场 %s 次'%history['matchCount'])
+                if 'encounters' in fields:
 
-                if 'notes' in fields and history.get('notes'):pieces.append(history['notes'])
+                    count=self.encounter_count(history)
 
-                pieces.extend(self.public_extra(peer['steamId'],peer,False));summary=' · '.join(pieces)
+                    if count>=1:pieces.append('同场 %s 次'%count)
 
-                rows.append(self.overlay_row(roster,first or '—',pieces,bool(first),peer['steamId'],peer))
+                if first:pieces.append(first)
+                pieces.extend(self.public_extra(peer['steamId'],peer,False))
+                note=history.get('notes','') if 'notes' in fields else ''
+                if note:pieces.append(note)
+
+                rows.append(self.overlay_row(roster,'',pieces,bool(first),peer['steamId'],peer,note=note))
 
         else:
 
             for person in people[:2]:
 
-                review=self.review_values(person);link=self.manual_links.get(person['seat'])
+                review=self.review_values(person)
+
+                current_id=((self.audit or {}).get('result') or {}).get('record',{}).get('id')
+
+                saved=self.index.record(f'{current_id}:{person["seat"]}') if current_id else {}
+
+                if saved:
+
+                    link=saved.get('steamId','')
+
+                elif 'steamId' in review.get('explicitFields',[]):
+
+                    link=review.get('steamId','')
+
+                else:
+
+                    link=self.manual_links.get(person['seat'])
 
                 mapped=next((r for r in (self.mapping or {}).get('rows',[]) if r['seat']==person['seat']),{})
 
@@ -1638,7 +1862,7 @@ class Assistant:
 
                 peer=next((p for p in self.peers if p['steamId']==link),{})
 
-                steam=peer.get('steamName') or mapped.get('steamName') or history.get('steamName') or ''
+                steam=saved.get('steamName','') or peer.get('steamName') or mapped.get('steamName') or history.get('steamName') or ''
 
                 from ce_labels import kind as ce_kind
 
@@ -1650,25 +1874,35 @@ class Assistant:
                 suspected=bool(review.get('ceStatus')=='ce' or person.get('suspectedCe')) and (explicit_ce or marking['suspected'])
                 tag=LABELS.get(ce_kind(illegal=marks['visibleIllegalCe'],dark=marks['darkModifiedCe'],perfect=perfect,suspected=suspected),'')
 
-                styles=review.get('tags',person.get('systemStyles') or [])
+                if saved:
+
+                    styles=saved.get('tags') or []
+
+                else:
+
+                    styles=review.get('tags') or person.get('systemStyles') or []
 
                 title=merged_styles(styles) if 'styles' in fields else ''
 
                 if tag and 'ce' in fields:title+=(' · ' if title else '')+tag
 
-                pieces=[steam or link or '—'] if 'steam' in fields else []
+                pieces=[steam or link or person.get('name') or '—'] if 'steam' in fields else []
 
-                if 'encounters' in fields and history.get('matchCount',0)>1:pieces.append('同场 %s 次'%history['matchCount'])
+                if 'encounters' in fields:
+
+                    count=self.encounter_count(history)
+
+                    if count>=self.encounter_threshold():pieces.append('同场 %s 次'%count)
 
                 warning=self.steam_warning(history,tag)
 
                 if warning and 'historyCe' in fields:pieces.append(warning)
 
-                if 'notes' in fields and history.get('notes'):pieces.append(history['notes'])
+                pieces.extend(self.public_extra(link or '',peer,False))
+                note=history.get('notes','') if 'notes' in fields else ''
+                if note:pieces.append(note)
 
-                pieces.extend(self.public_extra(link or '',peer,False));summary=' · '.join(pieces)
-
-                rows.append(self.overlay_row(person.get('rosterId'),title or ('未识别流派' if 'styles' in fields else '—'),pieces,bool(tag),link or '',peer))
+                rows.append(self.overlay_row(person.get('rosterId'),title or ('未识别流派' if 'styles' in fields else ''),pieces,bool(tag),link or '',peer,tag if 'ce' in fields else '',note,live_network=pending))
 
         rows.sort(key=lambda row:row[0] if row[0] in (1,2,3) else 4)
 
@@ -1680,7 +1914,7 @@ class Assistant:
 
         self.write_latest()
 
-        key=(title,tuple(rows),self.settings.get('overlayMaxWidth',760))
+        key=(title,tuple(rows),self.settings.get('overlayMaxWidth',760),self.settings.get('overlaySecondLineWidth',0))
 
         if key==self.render_key:return
 
@@ -1730,7 +1964,7 @@ class Assistant:
 
             limit=self.settings.get('overlayMaxWidth',760)
 
-            self.surface.render(title,rows,limit,self.settings,scale=self.root.winfo_fpixels('1i')/96);self.surface.show(self.visible)
+            self.surface.render(title,rows,limit,dict(self.settings,overlayInitial='x' not in self.settings),scale=self.root.winfo_fpixels('1i')/96);self.update_overlay_visibility()
 
     def write_latest(self):
 
@@ -1772,6 +2006,7 @@ class Assistant:
 
         self.stop.set()
 
+        if self.desktop:self.desktop.stop()
         self.steam_info.close()
 
         self.network_log.close()
@@ -1790,6 +2025,7 @@ class Assistant:
 
             self.stop_bridge(self.bridge)
 
+        self.slot_reader.close()
         if self.surface:self.surface.close()
 
         self.journal.close()
@@ -1798,6 +2034,24 @@ class Assistant:
 
 
 
+
+
+def authorize_before_window(args):
+    # The portable launcher keeps its non-elevated web server alive during handoff.
+    if args.smoke_test or args.restart_after_pid or not os.getenv('NIGHTREIGN_ASSISTANT_WEB'):
+        return False,''
+    if ctypes.windll.shell32.IsUserAnAdmin():return False,''
+    try:
+        from game_connection import elevate
+        STATE.mkdir(parents=True,exist_ok=True)
+        if not elevate('assistant',parent_pid=os.getpid()):
+            return False,'已使用普通权限启动，点击连接游戏可重新申请授权'
+    except Exception as exc:
+        return False,'普通权限启动，管理员授权失败：'+str(exc)
+    # The approved successor waits for this process to exit before taking the mutex.
+    try:(STATE/'restart-admin.json').write_text(json.dumps({'until':time.time()+8}),'utf8')
+    except OSError:pass
+    return True,''
 
 
 def main():
@@ -1842,11 +2096,24 @@ def main():
 
             return
 
+    handed_off,startup_notice=authorize_before_window(args)
+    if handed_off:return
     try: ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
 
     except (AttributeError, OSError): pass
 
-    root = tk.Tk(); app = Assistant(root, workers=not args.smoke_test)
+    root = tk.Tk()
+    use_desktop=not args.smoke_test and (Path(__file__).parent/'bin/ArchiveHost.exe').is_file() and bool(os.getenv('NIGHTREIGN_ASSISTANT_WEB'))
+    if use_desktop:root.withdraw()
+    app=Assistant(root,workers=not args.smoke_test,startup_prompted=bool(startup_notice or args.restart_after_pid))
+    if startup_notice:app.status.set(startup_notice)
+    if use_desktop:
+        try:
+            from desktop import Desktop
+            app.desktop=Desktop(app,STATE)
+        except Exception:
+            (STATE/'desktop-error.log').write_text(traceback.format_exc(),'utf8')
+            root.deiconify()
 
     if args.smoke_test:
 

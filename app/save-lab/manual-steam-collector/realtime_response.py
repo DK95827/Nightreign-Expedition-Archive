@@ -4,17 +4,34 @@ from pathlib import Path
 from result_response_parser import parse_parts,MAX_BODY
 from team_sessions import extract
 READER=Path(__file__).resolve().parent.parent/'team-assistant/bin/ResultResponseReader.exe'
-FLUSH_SECONDS=.1
+FLUSH_SECONDS=.05
 POLL_SECONDS=.05
 
 def latency_log(job,values,max_bytes=512*1024):
  # Diagnostics contain timings/counts only, never response bodies or account IDs.
- allowed={'stage','eventToCaptureMs','readerToCaptureMs','captureToRenderMs','eventToRenderMs','responses','pendingMatches'}
+ allowed={'stage','renderToReadyMs','eventToReadyMs','eventToCaptureMs','readerToCaptureMs','captureToRenderMs','eventToRenderMs','responses','pendingMatches'}
  path=Path(job)/'response-latency.jsonl'
  try:
   if path.exists() and path.stat().st_size>=max_bytes:os.replace(path,path.with_suffix('.previous.jsonl'))
   with path.open('a',encoding='utf8') as f:f.write(json.dumps({'time':time.time(),**{k:v for k,v in values.items() if k in allowed}})+'\n')
  except OSError:pass
+
+class CaptureSignal:
+ """Wake the overlay following publication. Timeout polling remains a fallback."""
+ def __init__(self,job):
+  import ctypes as c
+  self.kernel=c.WinDLL('kernel32',use_last_error=True)
+  self.kernel.CreateEventW.restype=c.c_void_p
+  name='Local\\NEA-Sync-'+hashlib.sha256(str(Path(job).resolve()).casefold().encode()).hexdigest()
+  self.handle=c.c_void_p(self.kernel.CreateEventW(None,False,False,name))
+ def notify(self):
+  if self.handle:self.kernel.SetEvent(self.handle)
+ def wait(self):
+  if not self.handle or self.kernel.WaitForSingleObject(self.handle,int(POLL_SECONDS*1000))==-1:
+   time.sleep(POLL_SECONDS)
+ def close(self):
+  if self.handle:self.kernel.CloseHandle(self.handle);self.handle=None
+
 
 class Assembler:
  def __init__(self):self.groups=collections.OrderedDict();self.seen=collections.OrderedDict();self.total=0
@@ -53,7 +70,7 @@ class Assembler:
 
 class Reader:
  def __init__(self,session,pid,job):
-  self.queue=queue.Queue(maxsize=512);self.closed=threading.Event();self.ready=False;self.error=None
+  self.available=threading.Event();self.queue=queue.Queue(maxsize=512);self.closed=threading.Event();self.ready=False;self.error=None
   path=Path(job)/'realtime-reader.log'
   if path.exists() and path.stat().st_size>1024*1024:path.write_text('',encoding='utf8')
   self.log=path.open('a',encoding='utf8')
@@ -71,12 +88,13 @@ class Reader:
     if item.get('kind')=='ready':self.ready=True;continue
     if item.get('kind') in ('error','decode-error'):self.error=item.get('error','实时读取失败');continue
     while not self.closed.is_set():
-     try:self.queue.put(item,timeout=.05);break
+     try:self.queue.put(item,timeout=.05);self.available.set();break
      except queue.Full:pass
   finally:
    self.process.stdout.close()
    if not self.closed.is_set():self.error=self.error or '实时读取进程已退出'
  def drain(self):
+  self.available.clear()
   values=[]
   for _ in range(128):
    try:values.append(self.queue.get_nowait())

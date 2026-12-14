@@ -81,7 +81,7 @@ class Backend:
             raise ValueError('共享后台必须是本机HTTP地址')
         self.port = parsed.port or 80
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        self.expected_root = Path(expected_root or REVIEWER / 'data').resolve()
+        self.expected_root = Path(expected_root or os.environ.get('NIGHTREIGN_MAIN_DATA') or REVIEWER / 'data').resolve()
         self.outbox = Outbox(self.state / 'outbox.sqlite')
         self.lock = threading.Lock(); self.started_at = 0
     def request(self, route, body=None, timeout=45):
@@ -105,6 +105,11 @@ class Backend:
                 except APIError: basic = None
                 if basic is not None:
                     raise APIError('共享后台仍在运行，暂时繁忙；本地队列保留并稍后重试') from exc
+                # During migration the launcher owns shutdown. Do not leave an
+                # elevated server holding files after the launcher releases its lock.
+                package=os.environ.get('NIGHTREIGN_PORTABLE_PACKAGE')
+                if package and (Path(package)/'data/migration-close.json').exists():
+                    raise APIError('正在导入数据，暂停重启后台') from exc
                 if time.monotonic() - self.started_at > 10:
                     self.state.mkdir(parents=True, exist_ok=True)
                     with (self.state / 'backend-error.log').open('a', encoding='utf8') as log:
