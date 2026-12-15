@@ -26,7 +26,7 @@ def batch(module):
  # computing all players or calling back into module/player-book locks.
  with LOCK:values=read(module)
  state={'module':module,'values':values,'new':{}};token=_SCOPE.set(state)
- try:yield
+ try:yield state['values']
  finally:
   try:
    if state['new']:

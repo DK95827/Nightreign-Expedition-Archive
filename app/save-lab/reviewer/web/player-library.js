@@ -52,8 +52,6 @@ $('playerImportAll').onclick=()=>{document.querySelectorAll('#playerImportDialog
 $('playerImportNone').onclick=()=>{document.querySelectorAll('#playerImportDialog input[type=checkbox]').forEach(e=>e.checked=false);updatePlayerImportPreview()};
 $('closePlayerImport').onclick=()=>$('playerImportDialog').close();
 $('confirmPlayerImport').onclick=async()=>{const button=$('confirmPlayerImport');button.disabled=true;try{const result=await api('/api/player-library/import',{players:playerImportState.rows,selection:selectedPlayerImport()});$('playerImportDialog').close();await loadPlayerList();resetPlayerEditor();toast(`新增 ${result.added} 个账号，合并 ${result.merged} 个账号`)}catch(e){$('playerImportPreview').textContent=e.message;button.disabled=false}};
-if(location.hash==='#players')openPlayerLibrary().catch(e=>toast(e.message));
-
 function renderRecordSteam(){
  const r=state.current,input=$('recordSteamInput');if(!input)return;renderPlayerNote();
  input.value=r?.steamProfileUrl||(r?.steamId?'https://steamcommunity.com/profiles/'+r.steamId+'/':'');
@@ -70,57 +68,220 @@ async function saveRecordSteam(clear=false){
 }
 $('saveRecordSteam').onclick=()=>saveRecordSteam();$('clearRecordSteam').onclick=()=>saveRecordSteam(true);
 
-// Account-wide annotations use a separate queue and never alter CE decisions.
-const playerNoteState={sid:'',base:'',value:'',loaded:false,dirty:false,timer:null,saving:null,request:0};
+// Account-wide annotations use a separate per-target queue and never alter CE decisions.
+const playerNoteState={sid:'',base:'',value:'',loaded:false,dirty:false,request:0};
+const playerNoteLanes=new Map();
 let playerNoteChannel=null;
 document.addEventListener('DOMContentLoaded',()=>{
  if(typeof BroadcastChannel==='undefined')return;playerNoteChannel=new BroadcastChannel('nr-account-notes');
  playerNoteChannel.onmessage=event=>{
- const {sid,notes}=event.data||{};if(!/^\d{17}$/.test(String(sid))||typeof notes!=='string'||notes.length>4000)return;
- updateQueueAccountNote(sid,notes,false);
- if(playerNoteState.sid===sid&&playerNoteState.loaded){
-  if(playerNotePending()){$('accountNoteStatus').textContent='此账号标注已在其他页面更新，当前输入已保留';return;}
-  Object.assign(playerNoteState,{base:notes,value:notes});$('accountNote').value=notes;
- }
+  const {sid,notes}=event.data||{};if(!/^\d{17}$/.test(String(sid))||typeof notes!=='string'||notes.length>4000)return;
+  updateQueueAccountNote(sid,notes,false);
+  if(playerNoteState.sid===sid&&playerNoteState.loaded){
+   const lane=playerNoteLanes.get(sid);
+   if(playerNoteState.dirty||(lane&&(lane.localSeq>lane.ackedSeq||lane.running||lane.retryTimer))){$('accountNoteStatus').textContent='此账号标注已在其他页面更新，当前输入已保留';return;}
+   Object.assign(playerNoteState,{base:notes,value:notes});$('accountNote').value=notes;
+  }
  };
 });
-function updateQueueAccountNote(sid,notes,broadcast=true){
- if(String(sid).startsWith('@record:')){const id=String(sid).slice(8);const row=state.byId.get(id);if(row)row.accountNotes=notes;if(recordCache.has(id))recordCache.get(id).accountNotes=notes;if(state.current?.id===id)state.current.accountNotes=notes;state.dataRevision=(state.dataRevision||0)+1;state.renderedQueueKey=null;renderQueue();return;}
- let changed=false;
- for(const row of state.records)if(String(row.steamId||'')===String(sid)&&row.accountNotes!==notes){row.accountNotes=notes;changed=true;}
- for(const row of recordCache.values())if(String(row.steamId||'')===String(sid))row.accountNotes=notes;
- if(String(state.current?.steamId||'')===String(sid))state.current.accountNotes=notes;
- if(changed){state.dataRevision=(state.dataRevision||0)+1;state.renderedQueueKey=null;renderQueue();if(broadcast&&playerNoteChannel)playerNoteChannel.postMessage({sid:String(sid),notes});}
+function playerNoteKey(record){return record?.steamId?String(record.steamId):record?.id?'@record:'+record.id:''}
+function playerNoteLaneFor(key,base=''){
+ let lane=playerNoteLanes.get(key);
+ if(!lane){
+  lane={key,base:typeof base==='string'?base:'',localSeq:0,ackedSeq:0,latestValue:'',pending:null,inFlightSeq:null,running:false,timer:null,retryTimer:null,retries:0,error:''};
+  playerNoteLanes.set(key,lane);
+ }
+ return lane;
 }
-function playerNotePending(){return playerNoteState.dirty||Boolean(playerNoteState.saving);}
+function updateMountedPlayerNote(id,notes){
+ const list=$('recordList');if(!list)return;
+ const row=[...list.querySelectorAll('.record-item')].find(item=>item.dataset.id===id);if(!row)return;
+ const text=String(notes||'').replace(/\s+/g,' ').trim();let span=row.querySelector('.queue-player-note');
+ if(!text){if(span)span.remove();return;}
+ if(!span){const strong=row.querySelector('.list-title strong');if(!strong)return;span=document.createElement('span');span.className='queue-player-note';strong.insertAdjacentElement('afterend',span);}
+ if(span.textContent!==text)span.textContent=text;span.title=String(notes||'');
+}
+function updateQueueAccountNote(sid,notes,broadcast=true){
+ const key=String(sid),value=String(notes??''),changed=[];
+ if(key.startsWith('@record:')){
+  const id=key.slice(8),row=state.byId.get(id);
+  if(row&&row.accountNotes!==value){row.accountNotes=value;changed.push(id)}
+  if(recordCache.has(id))recordCache.get(id).accountNotes=value;
+  if(state.current?.id===id)state.current.accountNotes=value;
+ }else{
+  for(const row of state.records)if(String(row.steamId||'')===key&&row.accountNotes!==value){row.accountNotes=value;changed.push(row.id)}
+  for(const row of recordCache.values())if(String(row.steamId||'')===key)row.accountNotes=value;
+  if(String(state.current?.steamId||'')===key)state.current.accountNotes=value;
+ }
+ for(const id of changed)updateMountedPlayerNote(id,value);
+ if(changed.length)fitQueueTags($('recordList'));
+ if(broadcast&&!key.startsWith('@record:')&&playerNoteChannel&&changed.length)playerNoteChannel.postMessage({sid:key,notes:value});
+}
+function playerNotePending(){
+ if(playerNoteState.dirty)return true;
+ for(const lane of playerNoteLanes.values())if(lane.localSeq>lane.ackedSeq||lane.running||lane.pending||lane.timer||lane.retryTimer)return true;
+ return false;
+}
+function playerNoteError(){
+ const active=playerNoteState.sid&&playerNoteLanes.get(playerNoteState.sid);
+ if(active&&active.error)return active.error;
+ for(const lane of playerNoteLanes.values())if(lane.error)return lane.error;
+ return '';
+}
+function refreshPlayerNoteHint(){
+ const hint=$('accountNoteStatus');if(!hint)return;
+ const lane=playerNoteState.sid&&playerNoteLanes.get(playerNoteState.sid);
+ hint.textContent=lane&&lane.error?'未保存：'+lane.error:'';
+}
+function enqueuePlayerNoteLane(key,options={}){
+ const lane=playerNoteLanes.get(key);if(!lane)return;
+ if(lane.timer){clearTimeout(lane.timer);lane.timer=null}
+ if(options.reset){if(lane.retryTimer){clearTimeout(lane.retryTimer);lane.retryTimer=null}lane.error='';lane.retries=0}
+ if(lane.localSeq<=lane.ackedSeq)return;
+ if(lane.inFlightSeq===lane.localSeq)return;
+ if(lane.error||lane.retryTimer){if(!lane.pending||lane.pending.seq<lane.localSeq)lane.pending={value:lane.latestValue,seq:lane.localSeq};return}
+ if(!lane.pending||lane.pending.seq<lane.localSeq)lane.pending={value:lane.latestValue,seq:lane.localSeq};
+ if(!lane.running)startPlayerNoteLane(lane);
+}
+function queueActivePlayerNote(){
+ if(!playerNoteState.loaded||!playerNoteState.sid)return;
+ if(!playerNoteState.dirty)return;
+ const key=playerNoteState.sid,lane=playerNoteLaneFor(key,playerNoteState.base);
+ if(lane.latestValue!==playerNoteState.value){lane.latestValue=playerNoteState.value;lane.localSeq++}
+ if(lane.localSeq<=lane.ackedSeq)lane.localSeq=lane.ackedSeq+1;
+ enqueuePlayerNoteLane(key);
+}
+function applyPendingPlayerNote(record){
+ if(!record)return;
+ const key=playerNoteKey(record),lane=key&&playerNoteLanes.get(key);
+ if(lane&&lane.latestValue!==undefined)updateQueueAccountNote(key,lane.latestValue,false);
+}
+function refreshPlayerNoteInput(){
+ const input=$('accountNote');if(!input)return;
+ const key=playerNoteState.sid,lane=key&&playerNoteLanes.get(key);
+ if(lane&&lane.latestValue!==undefined){
+  playerNoteState.base=lane.base;playerNoteState.value=lane.latestValue;playerNoteState.loaded=true;
+  if(input.value!==lane.latestValue)input.value=lane.latestValue;
+  input.disabled=Boolean(state.portableSealed);
+ }
+}
 function renderPlayerNote(){
  const input=$('accountNote'),hint=$('accountNoteStatus');if(!input)return;
  const sid=state.current?.steamId||(state.current?.id?'@record:'+state.current.id:'');if(playerNoteState.sid===sid&&playerNoteState.loaded)return;
  const token=++playerNoteState.request;Object.assign(playerNoteState,{sid,base:'',value:'',loaded:false,dirty:false});
  input.value='';input.disabled=true;hint.textContent='';input.title='';
  if(!sid)return;
+ const lane=playerNoteLanes.get(sid);
+ if(lane&&lane.latestValue!==undefined){
+  playerNoteState.base=lane.base;playerNoteState.value=lane.latestValue;playerNoteState.loaded=true;playerNoteState.dirty=lane.localSeq>lane.ackedSeq;
+  input.value=lane.latestValue;input.disabled=Boolean(state.portableSealed);refreshPlayerNoteHint();updateQueueAccountNote(sid,lane.latestValue,false);return;
+ }
  api(sid.startsWith('@record:')?'/api/record-player-note?id='+encodeURIComponent(sid.slice(8)):'/api/player-library/account-note?steamId='+encodeURIComponent(sid)).then(data=>{
-  if(token!==playerNoteState.request)return;Object.assign(playerNoteState,{base:data.notes,value:data.notes,loaded:true});input.value=data.notes;input.disabled=Boolean(state.portableSealed);hint.textContent='';updateQueueAccountNote(sid,data.notes);
+  if(token!==playerNoteState.request)return;
+  const currentLane=playerNoteLanes.get(sid);
+  if(currentLane&&currentLane.localSeq>currentLane.ackedSeq){
+   playerNoteState.base=currentLane.base;playerNoteState.value=currentLane.latestValue;playerNoteState.loaded=true;playerNoteState.dirty=true;
+   input.value=currentLane.latestValue;input.disabled=Boolean(state.portableSealed);refreshPlayerNoteHint();return;
+  }
+  Object.assign(playerNoteState,{base:data.notes,value:data.notes,loaded:true,dirty:false});
+  input.value=data.notes;input.disabled=Boolean(state.portableSealed);hint.textContent='';updateQueueAccountNote(sid,data.notes,false);
  }).catch(e=>{if(token===playerNoteState.request)hint.textContent=e.message});
 }
+function schedulePlayerNoteRetry(lane,error){
+ if(error&&(error.status===400||error.status===409))return;
+ if(lane.retries>=3)return;
+ const delays=[800,1800,3500];lane.retries++;const timer=setTimeout(()=>{lane.retryTimer=null;retryPlayerNoteLane(lane)},delays[Math.min(lane.retries-1,delays.length-1)]);
+ lane.retryTimer=timer;
+}
+function retryPlayerNoteLane(lane){
+ if(!lane||lane.localSeq<=lane.ackedSeq)return;
+ if(lane.retryTimer){clearTimeout(lane.retryTimer);lane.retryTimer=null}
+ if(!lane.pending)lane.pending={value:lane.latestValue,seq:lane.localSeq};
+ if(!lane.running)startPlayerNoteLane(lane);
+}
+async function startPlayerNoteLane(lane){
+ if(lane.running)return;
+ lane.running=true;
+ try{
+  while(lane.pending){
+   const job=lane.pending;lane.pending=null;lane.inFlightSeq=job.seq;
+   const unlinked=lane.key.startsWith('@record:');
+   const url=unlinked?'/api/record-player-note':'/api/player-library/account-note';
+   const body=unlinked?{id:lane.key.slice(8),notes:job.value,baseNotes:lane.base,unlinked:true}:{steamId:lane.key,notes:job.value,baseNotes:lane.base};
+   let saved;
+   try{
+    const request=()=>api(url,body);
+    saved=await (typeof withSaveSlot==='function'?withSaveSlot(request):request());
+   }catch(error){
+    lane.inFlightSeq=null;lane.error=(error&&error.message)||'保存失败';
+    if(!lane.pending)lane.pending={value:lane.latestValue,seq:lane.localSeq};
+    schedulePlayerNoteRetry(lane,error);refreshPlayerNoteHint();if(typeof refreshSaveStatus==='function')refreshSaveStatus();
+    break;
+   }
+   lane.inFlightSeq=null;lane.ackedSeq=Math.max(lane.ackedSeq,job.seq);lane.base=saved.notes||'';lane.error='';lane.retries=0;
+   if(lane.retryTimer){clearTimeout(lane.retryTimer);lane.retryTimer=null}
+   const newer=lane.localSeq>job.seq;
+   if(playerNoteState.sid===lane.key)playerNoteState.base=saved.notes||'';
+   if(!newer){
+    if(playerNoteState.sid===lane.key&&playerNoteState.loaded){
+     playerNoteState.value=saved.notes||'';playerNoteState.dirty=false;
+     if($('accountNote').value!==(saved.notes||''))$('accountNote').value=saved.notes||'';
+     $('accountNoteStatus').textContent='';
+    }
+    updateQueueAccountNote(lane.key,saved.notes||'',false);
+    if(!unlinked&&playerNoteChannel)playerNoteChannel.postMessage({sid:lane.key,notes:saved.notes||''});
+   }else if(playerNoteState.sid===lane.key&&playerNoteState.loaded){
+    playerNoteState.dirty=true;
+   }
+   if(!newer&&lane.localSeq<=lane.ackedSeq&&!lane.pending&&!lane.timer){
+    playerNoteLanes.delete(lane.key);
+    if(playerNoteState.sid===lane.key&&playerNoteState.loaded&&playerNoteState.value===(saved.notes||''))playerNoteState.dirty=false;
+    refreshPlayerNoteHint();if(typeof refreshSaveStatus==='function')refreshSaveStatus();
+    break;
+   }
+   if(typeof refreshSaveStatus==='function')refreshSaveStatus();
+   if(newer&&!lane.pending&&!lane.timer&&!lane.error){lane.pending={value:lane.latestValue,seq:lane.localSeq}}
+  }
+ }finally{
+  lane.running=false;lane.inFlightSeq=null;
+  if(playerNoteLanes.get(lane.key)===lane&&lane.pending&&!lane.timer&&!lane.retryTimer&&!lane.error)startPlayerNoteLane(lane);
+ }
+}
+function retryPlayerNotes(){
+ for(const lane of playerNoteLanes.values()){
+  if(lane.error||lane.retryTimer||lane.localSeq>lane.ackedSeq){
+   if(lane.retryTimer){clearTimeout(lane.retryTimer);lane.retryTimer=null}
+   lane.error='';lane.retries=0;
+   if(lane.localSeq>lane.ackedSeq){if(!lane.pending)lane.pending={value:lane.latestValue,seq:lane.localSeq};if(lane.pending&&!lane.running)startPlayerNoteLane(lane)}
+  }
+ }
+ refreshPlayerNoteHint();if(typeof refreshSaveStatus==='function')refreshSaveStatus();
+}
 async function flushPlayerNote(){
- clearTimeout(playerNoteState.timer);
- if(playerNoteState.saving){await playerNoteState.saving;if(playerNoteState.dirty)return flushPlayerNote();return;}
- if(!playerNoteState.dirty||!playerNoteState.sid)return;
- const sid=playerNoteState.sid,value=playerNoteState.value,base=playerNoteState.base;
- playerNoteState.dirty=false;
- playerNoteState.saving=(async()=>{
-  try{const pending=sid.startsWith('@record:');const saved=await api(pending?'/api/record-player-note':'/api/player-library/account-note',pending?{id:sid.slice(8),notes:value,baseNotes:base,unlinked:true}:{steamId:sid,notes:value,baseNotes:base});
-   updateQueueAccountNote(sid,saved.notes);
-   if(playerNoteState.sid===sid){playerNoteState.base=saved.notes;$('accountNoteStatus').textContent='';status(playerNoteState.dirty?'正在保存到电脑…':'已保存到电脑');}
-  }catch(e){playerNoteState.dirty=true;$('accountNoteStatus').textContent='未保存：'+e.message;throw e;}
- })();
- try{await playerNoteState.saving}finally{playerNoteState.saving=null}
- if(playerNoteState.dirty)return flushPlayerNote();
+ queueActivePlayerNote();
+ for(const lane of playerNoteLanes.values())if(lane.timer){clearTimeout(lane.timer);lane.timer=null;enqueuePlayerNoteLane(lane.key)}
+ for(;;){
+  const lanes=[...playerNoteLanes.values()];
+  const blocked=lanes.find(lane=>lane.error&&!lane.running&&!lane.retryTimer&&!lane.timer);
+  if(blocked)throw Error(blocked.error);
+  const work=lanes.some(lane=>lane.localSeq>lane.ackedSeq||lane.running||lane.pending||lane.timer||lane.retryTimer)||playerNoteState.dirty;
+  if(!work)return;
+  await new Promise(resolve=>setTimeout(resolve,25));
+ }
 }
 $('accountNote').addEventListener('input',()=>{
- if(!playerNoteState.loaded)return;playerNoteState.value=$('accountNote').value;playerNoteState.dirty=true;$('accountNoteStatus').textContent='';status('正在保存到电脑…');
- clearTimeout(playerNoteState.timer);playerNoteState.timer=setTimeout(()=>flushPlayerNote().catch(e=>toast(e.message)),450);
+ if(!playerNoteState.loaded)return;
+ const key=playerNoteState.sid;if(!key)return;
+ playerNoteState.value=$('accountNote').value;playerNoteState.dirty=true;$('accountNoteStatus').textContent='';
+ const lane=playerNoteLaneFor(key,playerNoteState.base);
+ if(lane.latestValue!==playerNoteState.value){lane.latestValue=playerNoteState.value;lane.localSeq++}
+ if(lane.localSeq<=lane.ackedSeq)lane.localSeq=lane.ackedSeq+1;
+ if(lane.retryTimer){clearTimeout(lane.retryTimer);lane.retryTimer=null}
+ if(lane.error){lane.error='';lane.retries=0}
+ if(lane.timer)clearTimeout(lane.timer);
+ lane.timer=setTimeout(()=>{lane.timer=null;enqueuePlayerNoteLane(key)},450);
+ updateQueueAccountNote(key,playerNoteState.value,false);
+ if(typeof refreshSaveStatus==='function')refreshSaveStatus();
 });
-$('accountNote').addEventListener('blur',()=>flushPlayerNote().catch(e=>toast(e.message)));
-window.addEventListener('beforeunload',e=>{if(playerNotePending()){e.preventDefault();e.returnValue='';}});
+$('accountNote').addEventListener('blur',()=>queueActivePlayerNote());
+if(location.hash==='#players')openPlayerLibrary().catch(e=>toast(e.message));

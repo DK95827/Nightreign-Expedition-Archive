@@ -14,22 +14,7 @@ def auto_confirmed_tags(tags,alias):
  return []
 
 def transform_tags(tags,alias,policy=None):
- if policy is None:
-  from rule_store import load
-  policy=load()['policy']
- from rule_store import upgrade_policy
- policy=upgrade_policy(dict(policy))
- roles={'蜗':'复仇者','隐':'隐士','执':'执行者','追':'追踪者','爵':'女爵','学':'学者','修':'送葬者','赖':'无赖','鹰':'守护者','眼':'铁之眼'}
- current=list(dict.fromkeys(tags));mapping={t:t for t in current}
- for row in policy['outputRules']:
-  if not row['enabled'] or row['roles'] and roles.get(alias) not in row['roles']:continue
-  if row.get('whenAny') and not any(t in current for t in row['whenAny']):continue
-  source=row['from']
-  if source not in current:continue
-  target=row['to'] if row['action']=='replace' else None
-  current=list(dict.fromkeys(target if t==source else t for t in current if t!=source or target))
-  mapping={k:target if v==source else v for k,v in mapping.items()}
- current=[t for t in current if t not in policy.get('dropped',[])]
- return current,{k:v for k,v in mapping.items() if v in current}
+ current=list(dict.fromkeys(tags))
+ return current,{t:t for t in current}
 
 def normalize_tags(tags,alias,policy=None):return transform_tags(tags,alias,policy)[0]

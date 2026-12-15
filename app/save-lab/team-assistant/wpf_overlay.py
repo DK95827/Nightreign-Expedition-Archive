@@ -9,7 +9,8 @@ class WpfOverlay:
   self.x=x;self.y=y;self.right_margin=32;self.left_margin=None;self.anchor_right=True;self._dragged=False;self.width=1;self.height=1;self.visible=True;self.last_render=None;self.ready=threading.Event();self.lock=threading.RLock();self.closed=False
   self.state_dir=state_dir;self.process=None;self.failed=False;self._start()
  def _start(self):
-  executable=Path(__file__).parent/'bin/OverlayHost-columns-r5.exe'
+  executable=Path(__file__).parent/'bin/OverlayHost-columns-r6.exe'
+  if not executable.is_file():executable=Path(__file__).parent/'bin/OverlayHost-columns-r5.exe'
   if not executable.is_file():executable=Path(__file__).parent/'bin/OverlayHost-columns-r4.exe'
   if not executable.is_file():executable=Path(__file__).parent/'bin/OverlayHost-columns-r3.exe'
   if not executable.is_file():executable=Path(__file__).parent/'bin/OverlayHost-columns-r2.exe'
@@ -20,7 +21,7 @@ class WpfOverlay:
   state=Path(self.state_dir or os.environ.get('NIGHTREIGN_ASSISTANT_STATE',str(Path(os.environ['LOCALAPPDATA'])/'NightreignTeamAssistant')));state.mkdir(parents=True,exist_ok=True)
   self.error_log=(state/'wpf-renderer.log').open('a',encoding='utf8')
   self.process=subprocess.Popen([launch_path,'--parent-pid',str(os.getpid())],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=self.error_log,text=True,encoding='utf-8',errors='replace',creationflags=subprocess.CREATE_NO_WINDOW)
-  threading.Thread(target=self._read,args=(self.process,),daemon=True).start()
+  threading.Thread(target=self._read,args=(self.process,),daemon=True,name='wpf-overlay-read').start()
  def _read(self,process):
   try:
    for line in process.stdout:

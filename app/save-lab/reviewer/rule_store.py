@@ -4,20 +4,29 @@ from pathlib import Path
 LOCK=threading.RLock();_cache={};_preview=contextvars.ContextVar('decision_rules_preview',default=None)
 SEED=Path(__file__).parent/'data/decision-rules-default.json'
 ROLES=['复仇者','隐士','执行者','追踪者','女爵','学者','送葬者','无赖','守护者','铁之眼']
+FOUND_TYPES=['短剑','直剑','大剑','特大剑','曲剑','大曲剑','刀','双头剑','刺剑','重刺剑','斧','大斧','槌','大槌','连枷','矛','大矛','戟','镰刀','拳头','钩爪','软鞭','特大武器','弓','大弓','弩','弩炮','小盾','中盾','大盾','手杖','圣印记','火把']
+# The 20 role-specific stat-transfer relic affixes ("转职词条"). A branch that
+# requires a transfer accepts either affix belonging to the record's role.
+JOB_CHANGE_TERMS={
+ '复仇者':('【复仇者】提升力气，但降低信仰','【复仇者】提升生命力、耐力，但降低集中力'),
+ '隐士':('【隐士】提升生命力、耐力、灵巧，但降低智力、信仰','【隐士】提升智力、信仰，但降低集中力'),
+ '执行者':('【执行者】提升灵巧、感应，但降低生命力','【执行者】提升生命力、耐力，但降低感应'),
+ '追踪者':('【追踪者】提升智力、信仰，但降低力气、灵巧','【追踪者】提升集中力，但降低生命力'),
+ '女爵':('【女爵】提升生命力、力气，但降低集中力','【女爵】提升集中力、信仰，但降低智力'),
+ '学者':('【学者】提升耐力、灵巧，但降低智力、感应','【学者】提升集中力，但降低生命力'),
+ '送葬者':('【送葬者】提升灵巧，但降低生命力、信仰','【送葬者】提升集中力、信仰，但降低力气'),
+ '无赖':('【无赖】提升集中力、智力，但降低生命力、耐力','【无赖】提升感应，但降低生命力'),
+ '守护者':('【守护者】提升力气、灵巧，但降低生命力','【守护者】提升集中力、信仰，但降低生命力'),
+ '铁之眼':('【铁之眼】提升感应，但降低灵巧','【铁之眼】提升生命力、力气，但降低灵巧'),
+}
+CATEGORIES=('magic','weapon','other')
 @functools.lru_cache(maxsize=1)
 def defaults():
- data=json.loads(SEED.read_text('utf8'));upgrade_policy(data['policy']);upgrade_internal(data);return data
+ data=json.loads(SEED.read_text('utf8'));upgrade_internal(data);return data
 def path():
  if os.environ.get('NIGHTREIGN_RULES_FILE'):return Path(os.environ['NIGHTREIGN_RULES_FILE'])
  parent=Path(os.environ['NIGHTREIGN_SHARED_CE_DB']).parent if os.environ.get('NIGHTREIGN_SHARED_CE_DB') else Path(os.environ['LOCALAPPDATA'])/'NightreignShared'
  return parent/'decision-rules.json'
-def upgrade_policy(policy):
- if 'outputRules' not in policy:
-  names=policy.get('magic',[])
-  policy['outputRules']=[{'enabled':True,'roles':['女爵'],'whenAny':[name+'爵' for name in names],'action':'remove','from':tag,'to':''} for tag in ('法爵','通用法爵')] if names else []
- policy.pop('magic',None)
- return policy
-
 def upgrade_internal(data):
  for key,title in [('missing_paired_negative','正面词条对应槽缺少必需负面'),('unexpected_paired_negative','无需负面的正面词条对应槽出现负面')]:
   data.setdefault('internal',{}).setdefault(key,{'id':key,'title':title,'enabled':True,'category':'illegal','show':True,'explanation':'{message}'})
@@ -35,7 +44,6 @@ def upgrade_internal(data):
   row['category']='illegal' if key in visible else 'dark'
   if key in dynamic:row.update(category='dark',visibleCategory='illegal')
  return data
-
 def load():
  if _preview.get() is not None:return _preview.get()
  p=path()
@@ -43,18 +51,20 @@ def load():
  except FileNotFoundError:return defaults()
  with LOCK:
   if key not in _cache:
-   data=json.loads(p.read_text('utf-8-sig'));validate(data);_cache.clear();_cache[key]=data
+   data=json.loads(p.read_text('utf-8-sig'))
+   if isinstance(data,dict) and data.get('schemaVersion')==1:
+    from migrate_style_groups_v2 import migrate
+    data,_=migrate(data)
+   validate(data);_cache.clear();_cache[key]=data
   return _cache[key]
 @contextlib.contextmanager
 def preview(config):
  validate(config);token=_preview.set(config)
  try:yield
  finally:_preview.reset(token)
-
 def digest(data):return hashlib.sha256(json.dumps(data,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 def version(section):
- data=load();part={k:data[k] for k in ('styles','policy')} if section=='styles' else data['internal']
- original={k:defaults()[k] for k in ('styles','policy')} if section=='styles' else defaults()['internal']
+ data=load();part=data['styles'] if section=='styles' else data['internal'];original=defaults()['styles'] if section=='styles' else defaults()['internal']
  return '' if part==original else digest(part)[:16]
 def validate(data):
  def text(v,n=4000):
@@ -69,37 +79,64 @@ def validate(data):
   fields=re.findall(r'\{([^{}]+)\}',v)
   for field in fields:
    if field not in ('conditions','boss','role','alias','label','found','message') and not re.fullmatch(r'(minimum|count|keywords)\d+',field):raise ValueError('不支持的说明变量：'+field)
- if not isinstance(data,dict) or data.get('schemaVersion')!=1:raise ValueError('规则配置格式不正确')
- if not isinstance(data.get('styles'),dict) or not 1<=len(data['styles'])<=800:raise ValueError('流派规则数量应为1～800')
- for key,row in data['styles'].items():
-  if not re.fullmatch(r'[A-Za-z0-9_-]{1,50}',key) or row.get('id')!=key:raise ValueError('规则编号无效或重复')
-  text(row.get('label',''),39)
-  if not row.get('label','').strip():raise ValueError('流派名称不能为空')
-  explanation(row.get('description',''))
-  if type(row.get('enabled')) is not bool or type(row.get('onlyEmpty')) is not bool:raise ValueError('启用／仅补空应为开关')
-  if type(row.get('order')) is not int or not -100000<=row['order']<=100000:raise ValueError('执行顺序无效')
-  if row.get('join') not in ('all','any'):raise ValueError('条件关系应为全部或任一')
-  if not isinstance(row.get('roles'),list) or any(r not in ROLES for r in row['roles']):raise ValueError('角色范围无效')
-  for name in ('bosses','names','excludeTags'):words(row.get(name,[]))
-  if row.get('kind','conditions') not in ('conditions','first_found'):raise ValueError('未知流派规则类型')
-  if row.get('kind')=='first_found':
-   words(row.get('foundTypes',[]))
-   if any(len(v)>39 for v in row.get('foundTypes',[])):raise ValueError('武器类别名称过长')
-   if not isinstance(row.get('foundAliases',{}),dict) or not isinstance(row.get('foundOverrides',{}),dict) or not isinstance(row.get('suppressFound',{}),dict):raise ValueError('找到类映射无效')
-  conditions=row.get('conditions',[])
-  if not isinstance(conditions,list) or len(conditions)>24:raise ValueError('一条规则最多24个条件')
-  for c in conditions:
-   if c.get('kind') not in ('terms','weapon'):raise ValueError('未知条件类型')
-   if type(c.get('minimum')) is not int or not 1<=c['minimum']<=99:raise ValueError('次数必须为1～99')
-   text(c.get('name',''),300)
-   if c['kind']=='terms':
-    if c.get('source') not in ('全部','遗物','武器','护符','装备') or c.get('mode') not in ('total','any'):raise ValueError('词条来源／计数方式无效')
-    words(c.get('words',[]))
-    if any(s not in ('direct_hp','physical_dr2') for s in c.get('specials',[])):raise ValueError('特殊匹配类型无效')
-    if not c.get('words') and not c.get('specials'):raise ValueError('至少填写一个关键词')
-   else:
-    for name in ('nameContains','skill','weaponType'):text(c.get(name,''),120)
-    if c.get('weaponType','') not in ('','大剑'):raise ValueError('当前武器类型识别支持大剑；其他类型可用名称条件')
+ if not isinstance(data,dict) or data.get('schemaVersion')!=2:raise ValueError('规则配置格式不正确')
+ if 'policy' in data:raise ValueError('规则配置已移除旧版标签策略字段')
+ if 'foundTypes' in data:raise ValueError('找到类武器类别已改为内部固定名录，规则文件不应包含 foundTypes')
+ catalog=data.get('styleCatalog')
+ if not isinstance(catalog,dict) or set(catalog)!={'magic','weapon'}:raise ValueError('流派分类名录格式无效')
+ for key in ('magic','weapon'):
+  names=catalog.get(key)
+  if not isinstance(names,list) or len(names)>1000:raise ValueError('流派分类名录无效')
+  for name in names:
+   text(name,39)
+   if not name.strip():raise ValueError('流派分类名录不能有空项')
+  if len(set(names))!=len(names):raise ValueError('流派分类名录不能重复')
+ if set(catalog['magic'])&set(catalog['weapon']):raise ValueError('同一流派名不能同时归入魔法与祷告和武器')
+ if not isinstance(data.get('styles'),dict) or not 1<=len(data['styles'])<=800:raise ValueError('流派数量应为1～800')
+ labels=set()
+ for key,group in data['styles'].items():
+  if not re.fullmatch(r'[A-Za-z0-9_-]{1,50}',key) or group.get('id')!=key:raise ValueError('流派编号无效或重复')
+  text(group.get('label',''),39)
+  if not group.get('label','').strip():raise ValueError('流派名称不能为空')
+  if group['label'] in labels:raise ValueError('流派名称不能重复，请把同名判定合并到一个流派的多个分支')
+  labels.add(group['label'])
+  branches=group.get('branches')
+  if not isinstance(branches,list) or not 1<=len(branches)<=100:raise ValueError('每个流派需要1～100个判定分支')
+  for branch in branches:
+   if not isinstance(branch,dict):raise ValueError('判定分支格式不正确')
+   explanation(branch.get('description',''))
+   if type(branch.get('enabled')) is not bool or type(branch.get('onlyEmpty')) is not bool:raise ValueError('启用／仅补空应为开关')
+   if type(branch.get('order')) is not int or not -100000<=branch['order']<=100000:raise ValueError('执行顺序无效')
+   if branch.get('join') not in ('all','any'):raise ValueError('条件关系应为全部或任一')
+   if not isinstance(branch.get('roles'),list) or any(r not in ROLES for r in branch['roles']):raise ValueError('角色范围无效')
+   requirements=branch.get('jobChangeRequirements')
+   if requirements is not None:
+    if not isinstance(requirements,dict):raise ValueError('转职词条要求格式不正确')
+    for role,selected in requirements.items():
+     if role not in branch['roles']:raise ValueError('转职词条要求的角色必须在角色范围内')
+     if not isinstance(selected,list) or not selected or any(not isinstance(term,str) for term in selected) or len(set(selected))!=len(selected):raise ValueError('转职词条选择格式不正确')
+     if any(term not in JOB_CHANGE_TERMS.get(role,()) for term in selected):raise ValueError('转职词条不在对应角色的转职词条中')
+   if 'bosses' in branch or 'names' in branch:raise ValueError('判定分支不再支持夜王／昵称匹配')
+   words(branch.get('excludeTags',[]))
+   conditions=branch.get('conditions',[])
+   if not isinstance(conditions,list) or len(conditions)>24:raise ValueError('一个分支最多24个条件')
+   for c in conditions:
+    if not isinstance(c,dict) or c.get('kind') not in ('terms','weapon','found'):raise ValueError('未知条件类型')
+    if type(c.get('minimum')) is not int or not 1<=c['minimum']<=99:raise ValueError('次数必须为1～99')
+    text(c.get('name',''),300)
+    if c['kind']=='terms':
+     if c.get('source') not in ('全部','遗物','武器','护符','装备') or c.get('mode') not in ('total','any'):raise ValueError('词条来源／计数方式无效')
+     words(c.get('words',[]))
+     if any(s not in ('direct_hp','physical_dr2') for s in c.get('specials',[])):raise ValueError('特殊匹配类型无效')
+     if not c.get('words') and not c.get('specials'):raise ValueError('至少填写一个关键词')
+    elif c['kind']=='weapon':
+     for name in ('nameContains','skill','weaponType'):text(c.get(name,''),120)
+     if c.get('weaponType','') not in ('','大剑'):raise ValueError('当前武器类型识别支持大剑；其他类型可用名称条件')
+    else:
+     text(c.get('foundType',''),39)
+     if not c.get('foundType','').strip():raise ValueError('请填写找到类武器的具体类别')
+     if c.get('foundType') not in FOUND_TYPES:raise ValueError('找到类武器类别不在内部名录中：'+c.get('foundType',''))
+     if c['minimum']!=1:raise ValueError('找到类武器条件的次数只能为1')
  upgrade_internal(data)
  if not isinstance(data.get('internal'),dict):raise ValueError('内部检查表无效')
  for key,row in data['internal'].items():
@@ -107,29 +144,6 @@ def validate(data):
   if type(row.get('enabled')) is not bool or type(row.get('show')) is not bool or row.get('category') not in ('auto','illegal','dark'):raise ValueError('内部检查设置无效')
   text(row.get('title',''),200);explanation(row.get('explanation','{message}'))
   if 'visibleCategory' in row and row['visibleCategory'] not in ('illegal','dark'):raise ValueError('可见异常的CE分类无效')
- policy=data.get('policy')
- if not isinstance(policy,dict):raise ValueError('标签输出设置无效')
- words(policy.get('dropped',[]));upgrade_policy(policy)
- if not isinstance(policy.get('outputRules'),list) or len(policy['outputRules'])>300:raise ValueError('标签替换与排除规则最多300条')
- for row in policy['outputRules']:
-  if not isinstance(row,dict) or type(row.get('enabled')) is not bool or row.get('action') not in ('remove','replace'):raise ValueError('标签处理动作无效')
-  if not isinstance(row.get('roles'),list) or any(r not in ROLES for r in row['roles']):raise ValueError('标签处理角色无效')
-  words(row.get('whenAny',[]));text(row.get('from',''),40);text(row.get('to',''),40)
-  if not row.get('from','').strip() or row['action']=='replace' and not row.get('to','').strip():raise ValueError('请填写要处理的标签和替换后的标签')
- # Read old exports, but do not preserve the retired confirmation configuration.
- policy.pop('autoConfirmRoles',None);policy.pop('autoConfirmExtra',None)
- policy.pop('aliases',None);policy.pop('roleLabelOverrides',None)
- for row in data['styles'].values():
-  if row.get('kind')!='first_found':continue
-  for key,value in row.get('foundAliases',{}).items():text(key,39);text(value,39)
-  for key,values in row.get('suppressFound',{}).items():text(key,40);words(values)
-  for role,overrides in row.get('foundOverrides',{}).items():
-   if role not in ROLES or not isinstance(overrides,dict):raise ValueError('找到类角色替换无效')
-   for word,entry in overrides.items():
-    text(word,39)
-    if not isinstance(entry,dict):raise ValueError('找到类替换项无效')
-    text(entry.get('label',''),39);explanation(entry.get('description',''))
-    if not re.fullmatch(r'[A-Za-z0-9_-]{1,50}',entry.get('ruleId','F01')):raise ValueError('找到类说明编号无效')
  if len(json.dumps(data,ensure_ascii=False).encode())>1500000:raise ValueError('规则配置超过1.5MB')
  return data
 def save(data,expected):

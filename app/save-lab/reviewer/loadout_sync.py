@@ -151,4 +151,7 @@ def save_review(module,item):
    result=module.view(origin,module.edit(item['id']),True)
    if changed or protected_tags or protected_ce:
     result['loadoutSync']={'tagsUpdated':tag_count,'ceUpdated':ce_count,'protectedTags':protected_tags,'protectedCe':protected_ce,'records':[{key:record[key] for key in ('id','library','tags','confirmedTags','autoConfirmedTags','reviewed','partial','reviewStatus','version','ce','ceStatus','perfectCe','notes','updated','modified','tagsManuallyEdited','ceManuallyEdited','tagSyncFrom','ceSyncFrom')} for record in (context.view(context.BYID[rid],context.edit(rid)) for context,rid in changed)]}
+   result['reviewSourceChanged']=bool(tags_changed or ce_changed)
+   if result['reviewSourceChanged']:
+    result['reviewSourceChangedKeys']=list(dict.fromkeys([module.LIBRARY_KIND+':'+item['id']]+[context.LIBRARY_KIND+':'+rid for context,rid in changed]))
    return result

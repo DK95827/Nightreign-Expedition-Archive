@@ -9,13 +9,18 @@ function effectiveScopeAllowed(){return true;}
 function effectiveOptions(values,selected,all){return (all?`<option value="*">${all}</option>`:'')+values.map(v=>`<option value="${esc(v)}"${v===selected?' selected':''}>${esc(v)}</option>`).join('');}
 function effectiveTerms(){const q=keywordText(effectiveUI.query);return effectiveUI.data.effects.filter(e=>!q||keywordText([e.name,e.id].join(' ')).includes(q));}
 function effectiveOrigin(rows,role,style){const hits=rows.filter(c=>c.allow&&(c.role==='*'||c.role===role)&&(c.style==='*'||c.style===style));return [...new Set(hits.map(c=>c.role==='*'?(c.style==='*'?'全部角色公共':'流派共用'):c.style==='*'?'角色公共':'角色＋流派'))].join('／');}
+function effectiveStyleGroups(values=[]){
+ const catalog=effectiveUI.data.styleCatalog||{},magic=new Set(catalog.magic||[]),weapon=new Set(catalog.weapon||[]);
+ const groups=[[],[],[]];for(const value of values)groups[magic.has(value)?0:weapon.has(value)?1:2].push(value);
+ return groups.filter(group=>group.length);
+}
 function effectiveOrderedTerms(terms,role,style){
  const byId=new Map();for(const cell of effectiveUI.config.cells){if(!byId.has(cell.effectId))byId.set(cell.effectId,[]);byId.get(cell.effectId).push(cell)}
  const rows=terms.map(effect=>{const rules=byId.get(effect.id)||[];return {effect,rules,on:effectiveAllowed(rules,role,style)}});
  return rows.filter(row=>row.on).concat(rows.filter(row=>!row.on));
 }
 function renderEffective(){
- const u=effectiveUI;if(!u.config)return;renderCePolicyControls('effectiveAutoControls',['perfect','suspected'],$('effectiveBody'));$('effectiveSearch').disabled=!['term','role','style'].includes(u.tab);const terms=effectiveTerms(),styles=ruleDisplayGroups(u.data.styles).flat(),roles=u.data.roles;
+ const u=effectiveUI;if(!u.config)return;renderCePolicyControls('effectiveAutoControls',['perfect','suspected'],$('effectiveBody'));$('effectiveSearch').disabled=!['term','role','style'].includes(u.tab);const terms=effectiveTerms(),styles=effectiveStyleGroups(u.data.styles).flat(),roles=u.data.roles;
  $('effectiveEnabled').checked=u.config.enabled;$('effectiveMissing').value=u.config.settings.suspectedMissing??1;$('effectiveMinFullRelics').value=u.config.settings.suspectedMinFullRelics??0;
  document.querySelectorAll('[data-effective-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.effectiveTab===u.tab));
  let html='';
@@ -26,7 +31,7 @@ function renderEffective(){
   const e=u.data.effects.find(e=>e.id===u.effect);html=`<label>词条<select id="effectiveTermSelect">${terms.map(e=>`<option value="${e.id}"${e.id===u.effect?' selected':''}>${esc(e.name)} [${e.id}]</option>`).join('')}</select></label>`;
   if(e){const rows=effectiveRows(e.id),direct=(r,s)=>rows.find(c=>c.role===r&&c.style===s)?.allow===true;
    html+=`<div class="effective-scope"><h3>对哪些角色的全部流派有效</h3><div class="effective-checks">${roles.map(r=>`<label><input type="checkbox" data-effective-role="${esc(r)}" ${effectiveScopeAllowed(e.id,r,'*')?'':'disabled'} ${direct(r,'*')?'checked':''}>${esc(r)}</label>`).join('')}</div></div>`;
-   html+=`<details class="effective-scope"><summary>对哪些流派有效（不限定角色）</summary><div class="effective-checks">${ruleDisplayGroups(styles).map(group=>`<div class="effective-style-group">${group.map(s=>`<label><input type="checkbox" data-effective-style="${esc(s)}" ${effectiveScopeAllowed(e.id,'*',s)?'':'disabled'} ${direct('*',s)?'checked':''}>${esc(s)}</label>`).join('')}</div>`).join('')}</div></details>`;
+   html+=`<details class="effective-scope"><summary>对哪些流派有效（不限定角色）</summary><div class="effective-checks">${effectiveStyleGroups(styles).map(group=>`<div class="effective-style-group">${group.map(s=>`<label><input type="checkbox" data-effective-style="${esc(s)}" ${effectiveScopeAllowed(e.id,'*',s)?'':'disabled'} ${direct('*',s)?'checked':''}>${esc(s)}</label>`).join('')}</div>`).join('')}</div></details>`;
    html+=`<div class="effective-scope"><h3>指定角色＋流派</h3><div class="effective-toolbar"><select id="effectivePairRole">${effectiveOptions(roles,u.role)}</select><input id="effectivePairStyle" placeholder="流派，不带角色简称" list="effectiveStyleChoices"><button id="effectivePairAllow">设为有效</button><button id="effectivePairDeny">设为无效</button></div></div>`;
    html+=`<div class="effective-scope"><h3>本词条已有规则</h3>${rows.map(c=>`<div class="effective-cell"><span>${esc(c.role==='*'?'所有角色':c.role)} ／ ${esc(c.style==='*'?'全部流派':c.style)} ／ ${c.allow?'有效':'排除'}</span><button data-effective-remove="${u.config.cells.indexOf(c)}">删除这项规则</button></div>`).join('')||'<p>尚未设置</p>'}</div>`;
    const profile=e.activation||{},over=u.config.stackOverrides[String(e.id)]||{};

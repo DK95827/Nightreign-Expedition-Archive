@@ -22,9 +22,16 @@ namespace NightreignFloating {
 // Adjacent text runs: only the four trailing metrics use table columns.
 class CompactLine : Panel {
  readonly List<double> widths=new List<double>();
+ static double NaturalWidth(FrameworkElement child) {
+  var text=child as OverlayTextBlock;
+  if(text!=null)return Math.Ceiling(text.NaturalWidth)+text.Margin.Left+text.Margin.Right;
+  var border=child as Border;
+  if(border!=null){var inner=border.Child as OverlayTextBlock;if(inner!=null)return Math.Ceiling(inner.NaturalWidth)+inner.Margin.Left+inner.Margin.Right+border.Padding.Left+border.Padding.Right+border.BorderThickness.Left+border.BorderThickness.Right+border.Margin.Left+border.Margin.Right;}
+  return child.DesiredSize.Width;
+ }
  protected override Size MeasureOverride(Size available){
   widths.Clear();double total=0,height=0;
-  foreach(FrameworkElement child in InternalChildren){child.Measure(new Size(double.PositiveInfinity,available.Height));widths.Add(child.DesiredSize.Width);total+=child.DesiredSize.Width;height=Math.Max(height,child.DesiredSize.Height);}
+  foreach(FrameworkElement child in InternalChildren){child.Measure(new Size(double.PositiveInfinity,available.Height));double natural=NaturalWidth(child);widths.Add(natural);total+=natural;height=Math.Max(height,child.DesiredSize.Height);}
   double excess=Double.IsInfinity(available.Width)?0:Math.Max(0,total-available.Width);
   // Reduce notes/styles before nicknames, then other labels only as a last resort.
   for(int pass=0;pass<3&&excess>.1;pass++){
@@ -55,6 +62,8 @@ class OverlayHost : Window {
  FrameworkElement detailsTarget;
  readonly List<FrameworkElement> clickTargets=new List<FrameworkElement>();
  bool outline;double outlineWidth=.35;
+ [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hWnd);
+ [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int dwProcessId);
  public OverlayHost() {
   Title="黑夜君临 · 队友信息"; WindowStyle=WindowStyle.None; ResizeMode=ResizeMode.NoResize;
   AllowsTransparency=true; Background=Brushes.Transparent; Topmost=true; ShowInTaskbar=false; ShowActivated=false;
@@ -113,10 +122,20 @@ class OverlayHost : Window {
  static double TextWidth(string text,double size) {
   return new FormattedText(text,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,new Typeface("Segoe UI"),size,Brushes.White,1).WidthIncludingTrailingWhitespace;
  }
- Border Click(OverlayTextBlock text,object message) {
+ // The overlay is a separate topmost process. A Windows click activates it,
+ // not the ArchiveHost WebView window. Grant the foreground handoff before
+ // asking the assistant to open the main page.
+ void GrantForeground() {
+  try {
+   Activate();
+   SetForegroundWindow(new WindowInteropHelper(this).Handle);
+   AllowSetForegroundWindow(-1);
+  } catch(Exception) {}
+ }
+ Border Click(OverlayTextBlock text,object message,bool opensMain=false) {
   var box=new Border{Child=text,Background=new SolidColorBrush(System.Windows.Media.Color.FromArgb(1,17,27,38)),Cursor=Cursors.Hand,Focusable=false,ToolTip=text.Text};clickTargets.Add(box);
   box.MouseLeftButtonDown+=delegate(object sender,MouseButtonEventArgs e){e.Handled=true;};
-  box.MouseLeftButtonUp+=delegate(object sender,MouseButtonEventArgs e){e.Handled=true;Emit(message);};return box;
+  box.MouseLeftButtonUp+=delegate(object sender,MouseButtonEventArgs e){e.Handled=true;if(opensMain)GrantForeground();Emit(message);};return box;
  }
  public void Render(Dictionary<string,object> data) {
   if(dragging){deferredRender=data;return;}
@@ -176,7 +195,7 @@ class OverlayHost : Window {
   var header=new Grid{Margin=new Thickness(3,0,3,3),Background=new SolidColorBrush(System.Windows.Media.Color.FromArgb(1,17,27,38)),Cursor=Cursors.SizeAll};
   var heading=Text(title,14,textAlpha);heading.HorizontalAlignment=HorizontalAlignment.Left;heading.TextTrimming=TextTrimming.None;
   bool showDetails=Flag(data,"showDetails",true);detailsTarget=null;
-  if(showDetails){var link=Click(heading,new{type="details"});link.HorizontalAlignment=HorizontalAlignment.Left;detailsTarget=link;header.Children.Add(link);}else header.Children.Add(heading);
+  if(showDetails){var link=Click(heading,new{type="details"},true);link.HorizontalAlignment=HorizontalAlignment.Left;detailsTarget=link;header.Children.Add(link);}else header.Children.Add(heading);
   panel.Children.Add(header);
   foreach(var a in people){
    int roster=0;try{roster=Convert.ToInt32(a[0]);}catch{}
@@ -184,7 +203,7 @@ class OverlayHost : Window {
    foreach(var key in metricOrder)card.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(metricWidths[key])});
    card.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
    string color=roster==1?"#62b8ef":roster==2?"#8fbd71":roster==3?"#e87973":"#748497";
-   var stripe=new Rectangle{Fill=title=="出击前"?Brushes.Transparent:Color(color),Opacity=barAlpha,Margin=new Thickness(0,3,0,3)};Grid.SetRowSpan(stripe,2);card.Children.Add(stripe);
+   var stripe=new Rectangle{Fill=Color(color),Opacity=barAlpha,Margin=new Thickness(0,3,0,3)};Grid.SetRowSpan(stripe,2);card.Children.Add(stripe);
    var lines=new StackPanel{Margin=new Thickness(5,0,0,0),ClipToBounds=true};
    var meta=a.Length>4?a[4] as Dictionary<string,object>:null;
    string all=Convert.ToString(a[1]),badge=meta==null?"":Convert.ToString(Get(meta,"badge",""));
@@ -201,7 +220,7 @@ class OverlayHost : Window {
      string value=Convert.ToString(Get(part,"text",""));string action=Convert.ToString(Get(part,"action",""));
      var text=Text(value,second,textAlpha);text.ToolTip=value;
      FrameworkElement element=text;
-     if(action=="steam"||action=="encounters")element=Click(text,new{type="action",action=action,steamId=Convert.ToString(Get(part,"steamId",""))});
+     if(action=="steam"||action=="encounters")element=Click(text,new{type="action",action=action,steamId=Convert.ToString(Get(part,"steamId",""))},action=="encounters");
      element.Tag=Convert.ToString(Get(part,"kind",""))=="note"?0:action=="steam"?1:2;summary.Children.Add(element);
     }
     summary.Margin=new Thickness(5,0,0,0);summary.VerticalAlignment=VerticalAlignment.Top;
@@ -232,6 +251,22 @@ class OverlayHost : Window {
   if(command=="visibility"){wantedVisible=Flag(data,"visible",true);if(wantedVisible)Show();else Hide();return;}
   Render(data);
  }
+ static void LayoutContent(Window window) {
+  var content=(FrameworkElement)window.Content;
+  content.Measure(new Size(window.Width,1000));content.Arrange(new Rect(0,0,window.Width,content.DesiredSize.Height));content.UpdateLayout();
+ }
+ static CompactLine CardSummary(Window window,int cardIndex) {
+  var panel=(StackPanel)((Border)window.Content).Child;
+  if(panel==null||panel.Children.Count<=cardIndex)return null;
+  var card=panel.Children[cardIndex] as Grid;if(card==null)return null;
+  foreach(UIElement item in card.Children){var line=item as CompactLine;if(line!=null)return line;}
+  return null;
+ }
+ static void SavePng(FrameworkElement content,double width,double height,string path) {
+  if(String.IsNullOrEmpty(path))return;
+  var bmp=new RenderTargetBitmap((int)Math.Ceiling(width),(int)Math.Ceiling(height),96,96,PixelFormats.Pbgra32);bmp.Render(content);
+  var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));using(var output=File.Create(path))encoder.Save(output);
+ }
  static int SelfTest(string dest) {
   var window=new OverlayHost();
   var command=new Dictionary<string,object> {{"title","进行中对局"},{"visible",false},{"maxWidth",700},{"rows",new object[]{new object[]{1,"战技追 · 完美CE","Steam：测试账号 · 同场 8 次 · 很团队",false},new object[]{3,"兽爪蜗","Steam：P2P 字体与描边测试",false}}},{"settings",new Dictionary<string,object>{{"overlayBackgroundOpacity",0},{"overlayTextOpacity",1},{"overlayBarOpacity",.5},{"overlayOutline",true}}}};
@@ -251,11 +286,13 @@ class OverlayHost : Window {
   var secondCard=(Grid)testPanel.Children[2];
   if(testCard.ColumnDefinitions.Count!=6||window.clickTargets.Count!=4)throw new Exception("Metric columns and click targets missing");
   for(int i=2;i<5;i++)if(testCard.ColumnDefinitions[i].Width!=secondCard.ColumnDefinitions[i].Width)throw new Exception("Metric columns must align");
+  if(!(((Rectangle)testCard.Children[0]).Fill is SolidColorBrush)||((SolidColorBrush)((Rectangle)testCard.Children[0]).Fill).Color!=((SolidColorBrush)Color("#62b8ef")).Color)throw new Exception("Roster 1 color bar regressed");
+  if(!(((Rectangle)secondCard.Children[0]).Fill is SolidColorBrush)||((SolidColorBrush)((Rectangle)secondCard.Children[0]).Fill).Color!=((SolidColorBrush)Color("#e87973")).Color)throw new Exception("Roster 3 color bar regressed");
   CompactLine summary=null;foreach(UIElement item in testCard.Children){summary=item as CompactLine;if(summary!=null)break;}
   if(summary==null||Grid.GetRow(summary)!=1||Grid.GetColumnSpan(summary)!=5)throw new Exception("Summary must use the free area under metric columns");
   if(Grid.GetRowSpan((UIElement)testCard.Children[0])!=2)throw new Exception("Color bar must span both text rows");
   if(!( ((StackPanel)testCard.Children[testCard.Children.Count-1]).Children[0] is CompactLine))throw new Exception("Missing compact first row");
-  if(!String.IsNullOrEmpty(dest)) {var bmp=new RenderTargetBitmap((int)Math.Ceiling(window.Width),(int)Math.Ceiling(content.ActualHeight),96,96,PixelFormats.Pbgra32);bmp.Render(content);var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(bmp));using(var output=File.Create(dest))encoder.Save(output);}
+  if(!String.IsNullOrEmpty(dest))SavePng(content,window.Width,content.ActualHeight,dest);
   double fullWidth=window.Width;
   foreach(object[] row in (IEnumerable)command["rows"])
    foreach(Dictionary<string,object> metric in (IEnumerable)((Dictionary<string,object>)row[4])["metrics"])metric["text"]="";
@@ -283,15 +320,38 @@ class OverlayHost : Window {
    using(var face=(System.Drawing.Font)System.ComponentModel.TypeDescriptor.GetConverter(typeof(System.Drawing.Font)).ConvertFromInvariantString(cell.Typeface))if(TextWidth(cell.Text,face.SizeInPoints)>cell.Width+.1)throw new Exception("Numeric text must not be clipped");
   }
   command["title"]="出击前";
+  int lobbyRoster=0;
   foreach(object[] row in (IEnumerable)command["rows"]){
-   row[1]="";row[0]=0;
+   row[1]="";row[0]=(lobbyRoster++%2)+1;
    var meta=(Dictionary<string,object>)row[4];meta.Remove("badge");meta["parts"]=new object[0];
    foreach(Dictionary<string,object> metric in (IEnumerable)meta["metrics"])metric["text"]=metric["key"].ToString()=="etwPing"?"38":"";
   }
   window.Render(command);
   var lobby=(Grid)((StackPanel)((Border)window.Content).Child).Children[1];
   foreach(UIElement item in lobby.Children){var cell=item as OverlayTextBlock;if(cell!=null&&cell.Typeface!=window.Text("38",18.25,1).Typeface)throw new Exception("Lobby Ping shrank");}
-  if(((Rectangle)lobby.Children[0]).Fill!=Brushes.Transparent)throw new Exception("Lobby color guessed");
+  var lobbyStripe=(Rectangle)lobby.Children[0];var neutral=(SolidColorBrush)Color("#748497");
+  if(!(lobbyStripe.Fill is SolidColorBrush)||((SolidColorBrush)lobbyStripe.Fill).Color!=((SolidColorBrush)Color("#62b8ef")).Color)throw new Exception("Lobby proof color must show");
+  if(lobbyStripe.Opacity!=.5)throw new Exception("Lobby color bar opacity test failed");
+  foreach(object[] row in (IEnumerable)command["rows"])row[0]=0;
+  window.Render(command);
+  lobby=(Grid)((StackPanel)((Border)window.Content).Child).Children[1];
+  lobbyStripe=(Rectangle)lobby.Children[0];
+  if(!(lobbyStripe.Fill is SolidColorBrush)||((SolidColorBrush)lobbyStripe.Fill).Color!=neutral.Color)throw new Exception("Lobby without proof must stay neutral gray");
+  if(lobbyStripe.Opacity!=.5)throw new Exception("Lobby neutral color bar opacity test failed");
+  var recentRows=Json.DeserializeObject(@"[[1,""刀杀人书战技爵"","""",false,{""badge"":"""",""parts"":[{""text"":""Violet"",""action"":""steam"",""steamId"":""76561198000000001""}],""metrics"":[{""key"":""playtime"",""text"":""2870.8h"",""color"":""#ffffff"",""label"":""游戏时长""},{""key"":""etwPing"",""text"":""""},{""key"":""quality"",""text"":""""}]}],[3,""战技追"","""",false,{""badge"":"""",""parts"":[{""text"":""不如原神"",""action"":""steam"",""steamId"":""76561198000000002""},{""kind"":""note"",""text"":""哥们太卡了""}],""metrics"":[{""key"":""playtime"",""text"":""2085.1h"",""color"":""#ffffff"",""label"":""游戏时长""},{""key"":""etwPing"",""text"":""""},{""key"":""quality"",""text"":""""}]}]]");
+  var recent=new OverlayHost();
+  var recentData=new Dictionary<string,object>{{"title","最近一场"},{"visible",false},{"maxWidth",760},{"rows",recentRows},{"settings",new Dictionary<string,object>{{"overlayFontSize",20.0},{"overlayBackgroundOpacity",.35},{"overlayTextOpacity",1},{"overlayBarOpacity",.5},{"overlayOutline",false}}}};
+  recent.Render(recentData);LayoutContent(recent);
+  var recentSummary=CardSummary(recent,2);
+  if(recentSummary==null||recentSummary.Children.Count!=2)throw new Exception("Screenshot regression: summary parts missing");
+  var recentName=((Border)recentSummary.Children[0]).Child as OverlayTextBlock;var recentNote=recentSummary.Children[1] as OverlayTextBlock;
+  if(recentName==null||recentName.Text!="不如原神"||!recentName.IsTextComplete())throw new Exception("Screenshot regression: nickname truncated");
+  if(recentNote==null||recentNote.Text!="哥们太卡了"||!recentNote.IsTextComplete())throw new Exception("Screenshot regression: note lost its final character");
+  if(!String.IsNullOrEmpty(dest))SavePng((FrameworkElement)recent.Content,recent.Width,((FrameworkElement)recent.Content).ActualHeight,System.IO.Path.Combine(System.IO.Path.GetDirectoryName(dest),System.IO.Path.GetFileNameWithoutExtension(dest)+"-recent.png"));
+  recentData["maxWidth"]=190;recent.Render(recentData);LayoutContent(recent);
+  var clippedSummary=CardSummary(recent,2);var clippedNote=clippedSummary==null?null:clippedSummary.Children[1] as OverlayTextBlock;
+  if(clippedNote==null||clippedNote.IsTextComplete())throw new Exception("Width-limited annotation must still be trimmed");
+  recent.Close();
   command["rows"]=Json.DeserializeObject(completeRows);command["title"]="进行中对局";
   var area=new Rect(-1920,30,1920,1050);
   if(LeftAt(area,760,-5)<area.Left||LeftAt(area,760,9999)+760>area.Right)throw new Exception("Extreme saved positions must be clamped");

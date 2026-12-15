@@ -26,12 +26,12 @@ function configureLiveReview(){
   for(const selector of ['.notes-label[for=notes]','.base-tags','.view-switch'])hide(document.querySelector(selector));
   heading.textContent='玩家信息';
  }
- const back=document.createElement('button');back.textContent='全部记录';if(document.body.classList.contains('desktop'))back.hidden=true;
+ const back=document.createElement('button');back.textContent='全部记录';
  back.onclick=()=>reviewerNavigate('/?library=all').catch(e=>toast(e.message));$('refreshRecords').before(back);
  restoreLiveUI=()=>{back.remove();heading.textContent=title;for(const [el,hidden] of previous)el.hidden=hidden;document.body.classList.remove('live-review','connected-review');restoreLiveUI=null};
 }
 function reviewerIdle(){
- return !state.navigating&&!state.dirty&&!state.saving&&!playerNotePending()&&!document.querySelector('dialog[open]')&&!document.activeElement?.closest('.editor, .navigator input');
+ return !state.navigating&&!saveWorkPending()&&!document.querySelector('dialog[open]')&&!document.activeElement?.closest('.editor, .navigator input');
 }
 async function reviewerNavigate(path,refresh=false){
  if(reviewerBusy||state.navigating)throw Error('正在切换记录，请稍后重试');
@@ -66,6 +66,7 @@ async function reviewerNavigate(path,refresh=false){
   restoreLiveUI?.();liveReviewContext=live;connectedReviewContext=connected;liveReviewQuery=libraryParams=q;
   libraryMode=mode;librarySubset=subset;
   history.replaceState(null,'',target.href);
+  window.dispatchEvent(new Event('nea-route'));
   state.actionQueue=[];state.current=null;state.draft=null;state.queueWindow=null;
   if(data){
    state.pageGeneration=(state.pageGeneration||0)+1;recordRequests.clear();recordCache.clear();

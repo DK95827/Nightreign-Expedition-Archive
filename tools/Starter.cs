@@ -5,9 +5,9 @@ using System.Reflection;
 using System.Windows.Forms;
 [assembly:AssemblyTitle("黑夜君临 · 出击档案")]
 [assembly:AssemblyProduct("黑夜君临 · 出击档案")]
-[assembly:AssemblyVersion("1.1.0.1")]
-[assembly:AssemblyFileVersion("1.1.0.1")]
-[assembly:AssemblyInformationalVersion("1.1.0-beta.1")]
+[assembly:AssemblyVersion("1.1.0.2")]
+[assembly:AssemblyFileVersion("1.1.0.2")]
+[assembly:AssemblyInformationalVersion("1.1.0-beta.2")]
 internal static class Starter {
  [STAThread] static int Main(string[] args) {
   try {

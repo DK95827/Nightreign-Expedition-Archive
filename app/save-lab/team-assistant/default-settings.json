@@ -1,20 +1,24 @@
 {
-  "overlayMaxWidth": 720,
+  "overlayMaxWidth": 1000,
   "overlayFontSize": 20.0,
-  "overlayTextOpacity": 0.99,
+  "overlayTextOpacity": 1.0,
   "overlayBarOpacity": 1.0,
   "overlayBackgroundOpacity": 0.0,
   "overlayOutline": false,
-  "overlayOutlineWidth": 0.35,
+  "overlayOutlineWidth": 0.25,
   "coloredPing": true,
-  "showAllFields": true,
+  "showAllFields": false,
   "displayFields": [
     "styles",
+    "ce",
     "steam",
+    "encounters",
+    "historyCe",
     "notes",
     "playtime",
     "etwPing",
-    "quality"
+    "quality",
+    "friends"
   ],
   "panelTheme": "light",
   "autoSwitchSaveAccount": true,
@@ -26,5 +30,44 @@
     "playerCounts": [
       3
     ]
-  }
+  },
+  "x": 1126,
+  "y": 0,
+  "overlayRightMargin": 199,
+  "overlayAnchorRight": false,
+  "networkComparisonVersion": 1,
+  "compactFieldsVersion": 1,
+  "overlayLeftMargin": 1126,
+  "keyboardHotkeys": {
+    "toggle": {
+      "modifiers": [
+        "Ctrl",
+        "Alt"
+      ],
+      "key": "F10"
+    },
+    "display_mode": {
+      "modifiers": [
+        "Ctrl",
+        "Alt"
+      ],
+      "key": "F9"
+    },
+    "refresh": {
+      "modifiers": [
+        "Ctrl",
+        "Alt"
+      ],
+      "key": "F8"
+    }
+  },
+  "gamepadHotkeys": {
+    "toggle": [],
+    "display_mode": [
+      "RT",
+      "R3"
+    ],
+    "refresh": []
+  },
+  "overlaySecondLineWidth": 600
 }

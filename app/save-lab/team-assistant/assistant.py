@@ -134,7 +134,7 @@ class Hotkeys(threading.Thread):
 
     def __init__(self, events, display_key=0x78,bindings=None):
 
-        super().__init__(daemon=True); self.events = events; self.ident_win = None; self.display_key=display_key;self.stopped=threading.Event();self.bindings=bindings if bindings is not None else [('toggle',3,0x79),('refresh',3,0x77),('display_mode',3,display_key)];self.actions={}
+        super().__init__(daemon=True,name='hotkeys'); self.events = events; self.ident_win = None; self.display_key=display_key;self.stopped=threading.Event();self.bindings=bindings if bindings is not None else [('toggle',3,0x79),('refresh',3,0x77),('display_mode',3,display_key)];self.actions={}
 
     def run(self):
 
@@ -305,17 +305,30 @@ class Assistant:
 
             self.gamepad_keys=GamepadHotkeys(self.events,bindings=gamepad_settings(self.settings));self.gamepad_keys.start()
 
-            threading.Thread(target=self.game_inventory_loop, daemon=True).start()
+            threading.Thread(target=self.game_inventory_loop, daemon=True, name='game-inventory').start()
 
-            threading.Thread(target=self.bridge_loop, daemon=True).start()
+            threading.Thread(target=self.bridge_loop, daemon=True, name='peer-bridge').start()
 
-            threading.Thread(target=self.history_loop, daemon=True).start()
+            threading.Thread(target=self.history_loop, daemon=True, name='history-index').start()
 
-            threading.Thread(target=self.audit_loop, daemon=True).start()
+            threading.Thread(target=self.audit_loop, daemon=True, name='save-audit').start()
 
-            threading.Thread(target=self.backend_loop, daemon=True).start()
+            threading.Thread(target=self.backend_loop, daemon=True, name='backend-sync').start()
 
         self.poll_job = root.after(120, self.poll)
+        if workers: root.after(5000, self.write_thread_map)
+
+    def write_thread_map(self):
+
+        try:
+
+            rows=[{'native_id':thread.native_id,'name':thread.name} for thread in threading.enumerate()]
+
+            (STATE/'thread-map.json').write_text(json.dumps({'pid':os.getpid(),'updatedAt':time.time(),'threads':rows},ensure_ascii=False,indent=2),'utf8')
+
+        except (OSError,RuntimeError):
+
+            pass
 
 
 
@@ -1011,30 +1024,7 @@ class Assistant:
     def open_archive(self, path='/?library=all'):
         if self.desktop:
             self.desktop.show(path);return
-        # The browser acknowledges delivery before a second tab is considered.
-        def route():
-            try:
-                sent=self.backend.request('/api/reviewer-open', {'path':path}, timeout=3).get('sent')
-            except Exception:
-                sent=False
-            if not sent:
-                webbrowser.open(self.backend.url+path)
-                return
-            import ctypes.wintypes as wt
-            user=ctypes.windll.user32
-            callback=ctypes.WINFUNCTYPE(wt.BOOL,wt.HWND,wt.LPARAM)
-            @callback
-            def activate(hwnd,_):
-                window=wt.HWND(hwnd)
-                if not user.IsWindowVisible(window):return True
-                title=ctypes.create_unicode_buffer(512)
-                user.GetWindowTextW(window,title,512)
-                if not title.value.startswith('黑夜君临 · 战果记录'):return True
-                if user.IsIconic(window):user.ShowWindowAsync(window,9)
-                user.SetForegroundWindow(window)
-                return False
-            user.EnumWindows(activate,0)
-        threading.Thread(target=route,daemon=True).start()
+        self.status.set('正在等待主窗口就绪')
 
     def open_review(self):
 
@@ -1138,7 +1128,9 @@ class Assistant:
 
         process.terminate()
 
-        pid=getattr(process,'pid',None);executable=APP/'bin/PeerBridge-overlay-r4.exe'
+        pid=getattr(process,'pid',None);executable=APP/'bin/PeerBridge-overlay-r5.exe'
+
+        if not executable.exists():executable=APP/'bin/PeerBridge-overlay-r4.exe'
 
         if not executable.exists():executable=APP/'bin/PeerBridge-overlay-r3.exe'
 
@@ -1157,7 +1149,9 @@ class Assistant:
     def bridge_loop(self):
 
         pending_since = pending_key = None
-        executable = APP / 'bin/PeerBridge-overlay-r4.exe'
+        executable = APP / 'bin/PeerBridge-overlay-r5.exe'
+
+        if not executable.exists():executable=APP/'bin/PeerBridge-overlay-r4.exe'
 
         if not executable.exists():executable=APP/'bin/PeerBridge-overlay-r3.exe'
 
@@ -1430,15 +1424,33 @@ class Assistant:
 
 
 
+    def pending_accounts_for_review(self):
+        if self.mapping or not self.audit:return {}
+        rows=self.rounds.proposal(self.audit)
+        if not rows:return {}
+        for p in rows:
+            if p['seat']==1:continue
+            review=self.review_values(p)
+            saved=self.index.record(f"{self.audit['result']['record']['id']}:{p['seat']}") or {}
+            if saved.get('steamId') or review.get('steamId') or 'steamId' in review.get('explicitFields',[]):return {}
+        return {p['seat']:p for p in rows if p['seat']!=1}
+
     def update_mapping(self):
 
         saved=self.rounds.get(self.audit) if self.audit else None
         if saved and saved is self.mapping and self.manual_links=={r['seat']:r['steamId'] for r in saved['rows']}:return
         self.mapping = self.rounds.lock(self.audit) if self.audit else None
+        if self.audit and not self.mapping:
+            self.rounds.propose(self.audit,self.bridge_state)
 
         self.journal.write('round-mapping', {'record':(self.audit or {}).get('result',{}).get('record'),
 
                                           'mapping':self.mapping,'reason':self.rounds.reason})
+
+        if self.audit and not self.mapping:
+            result = self.audit.get('result') or {}
+            if result.get('scope') == 'pending_expedition_snapshot':
+                self.rounds.record_outcome(self.audit, method='unconfirmed')
 
         self.manual_links = {r['seat']: r['steamId'] for r in self.mapping['rows']} if self.mapping else {}
 
@@ -1802,39 +1814,14 @@ class Assistant:
 
         rows=[]
 
-        if connection:
+        # Before the save exists the current opening proof can still identify
+        # the two connected teammates. This is display-only and never persists.
+        early=self.rounds.provisional_colors() if connection else {}
 
-            view_peers=self.visible_connections()
+        linked=set()
+        preview=self.pending_accounts_for_review() if not connection else {}
 
-            for peer in view_peers[:2]:
-
-                history=self.index.lookup(peer['steamId'])
-
-                name=peer.get('steamName') or history.get('steamName') or peer['steamId']
-
-                # Before the expedition starts the game has not assigned colors.
-                # Showing a guessed color here is what swapped green/red accounts.
-
-                roster=None
-
-                first=(history.get('ceLabel') or '') if 'historyCe' in fields else ''
-
-                pieces=[name] if 'steam' in fields else []
-
-                if 'encounters' in fields:
-
-                    count=self.encounter_count(history)
-
-                    if count>=1:pieces.append('同场 %s 次'%count)
-
-                if first:pieces.append(first)
-                pieces.extend(self.public_extra(peer['steamId'],peer,False))
-                note=history.get('notes','') if 'notes' in fields else ''
-                if note:pieces.append(note)
-
-                rows.append(self.overlay_row(roster,'',pieces,bool(first),peer['steamId'],peer,note=note))
-
-        else:
+        if not connection:
 
             for person in people[:2]:
 
@@ -1844,8 +1831,10 @@ class Assistant:
 
                 saved=self.index.record(f'{current_id}:{person["seat"]}') if current_id else {}
 
-                if saved:
-
+                tentative=preview.get(person['seat'])
+                if tentative:
+                    link=tentative['steamId']
+                elif saved and saved.get('steamId') and not self.mapping:
                     link=saved.get('steamId','')
 
                 elif 'steamId' in review.get('explicitFields',[]):
@@ -1858,11 +1847,12 @@ class Assistant:
 
                 mapped=next((r for r in (self.mapping or {}).get('rows',[]) if r['seat']==person['seat']),{})
 
+                if link:linked.add(str(link))
                 history=self.index.lookup(link) if link else {}
 
                 peer=next((p for p in self.peers if p['steamId']==link),{})
 
-                steam=saved.get('steamName','') or peer.get('steamName') or mapped.get('steamName') or history.get('steamName') or ''
+                steam=peer.get('steamName') or (tentative or mapped).get('steamName') or history.get('steamName') or saved.get('steamName','') or ''
 
                 from ce_labels import kind as ce_kind
 
@@ -1884,6 +1874,8 @@ class Assistant:
 
                 title=merged_styles(styles) if 'styles' in fields else ''
 
+                if 'styles' in fields and not title:title=person.get('role') or '未识别流派'
+
                 if tag and 'ce' in fields:title+=(' · ' if title else '')+tag
 
                 pieces=[steam or link or person.get('name') or '—'] if 'steam' in fields else []
@@ -1902,7 +1894,41 @@ class Assistant:
                 note=history.get('notes','') if 'notes' in fields else ''
                 if note:pieces.append(note)
 
-                rows.append(self.overlay_row(person.get('rosterId'),title or ('未识别流派' if 'styles' in fields else ''),pieces,bool(tag),link or '',peer,tag if 'ce' in fields else '',note,live_network=pending))
+                rows.append(self.overlay_row(None if tentative else person.get('rosterId'),title,pieces,bool(tag),link or '',peer,tag if 'ce' in fields else '',note,live_network=pending))
+
+        if connection:
+            view_peers=[]
+            seen=set(linked)
+            for candidate in self.visible_connections():
+                sid=str(candidate.get('steamId') or '')
+                if not sid or sid in seen:
+                    continue
+                seen.add(sid)
+                view_peers.append(candidate)
+            for peer in view_peers[:2]:
+
+                history=self.index.lookup(peer['steamId'])
+
+                name=peer.get('steamName') or history.get('steamName') or peer['steamId']
+
+                roster=early.get(str(peer['steamId']))
+
+                first=(history.get('ceLabel') or '') if 'historyCe' in fields else ''
+
+                pieces=[name] if 'steam' in fields else []
+
+                if 'encounters' in fields:
+
+                    count=self.encounter_count(history)
+
+                    if count>=1:pieces.append('同场 %s 次'%count)
+
+                if first:pieces.append(first)
+                pieces.extend(self.public_extra(peer['steamId'],peer,False))
+                note=history.get('notes','') if 'notes' in fields else ''
+                if note:pieces.append(note)
+
+                rows.append(self.overlay_row(roster,'',pieces,bool(first),peer['steamId'],peer,note=note))
 
         rows.sort(key=lambda row:row[0] if row[0] in (1,2,3) else 4)
 
@@ -2096,6 +2122,9 @@ def main():
 
             return
 
+    if not args.smoke_test:
+        from desktop import require_runtime
+        if not require_runtime():return
     handed_off,startup_notice=authorize_before_window(args)
     if handed_off:return
     try: ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
@@ -2103,7 +2132,7 @@ def main():
     except (AttributeError, OSError): pass
 
     root = tk.Tk()
-    use_desktop=not args.smoke_test and (Path(__file__).parent/'bin/ArchiveHost.exe').is_file() and bool(os.getenv('NIGHTREIGN_ASSISTANT_WEB'))
+    use_desktop=not args.smoke_test
     if use_desktop:root.withdraw()
     app=Assistant(root,workers=not args.smoke_test,startup_prompted=bool(startup_notice or args.restart_after_pid))
     if startup_notice:app.status.set(startup_notice)
@@ -2113,7 +2142,9 @@ def main():
             app.desktop=Desktop(app,STATE)
         except Exception:
             (STATE/'desktop-error.log').write_text(traceback.format_exc(),'utf8')
-            root.deiconify()
+            messagebox.showerror('出击档案','主窗口启动失败，请检查程序是否完整。详见 desktop-error.log。')
+            app.close()
+            return
 
     if args.smoke_test:
 
@@ -2158,4 +2189,3 @@ if __name__ == '__main__':
         STATE.mkdir(parents=True, exist_ok=True); (STATE / 'error.log').write_text(traceback.format_exc(), encoding='utf8')
 
         raise
-

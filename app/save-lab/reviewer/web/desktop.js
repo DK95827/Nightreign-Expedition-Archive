@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   <section hidden><h2>黑夜君临 · 出击档案</h2><p>Nightreign Expedition Archive　v${esc(c.info.version)}</p>
    <a target="_blank" rel="noopener" href="https://github.com/DK95827/Nightreign-Expedition-Archive">GitHub 项目主页 ↗</a>
    <h3>致谢与第三方组件</h3><p>部分 Steam 连接识别、网络测量与浮窗绘制参考或改编自 <a target="_blank" href="https://github.com/tremwil/SteamP2PInfo">SteamP2PInfo</a>（MIT）。<br>© 2022 William Tremblay · © 2026 HiKi</p>
+   <p>游戏内消息解码使用了 <a target="_blank" rel="noopener" href="https://github.com/Smiunion/Omnitreign">Omnitreign</a> 的解码组件，感谢 Smillick 及项目贡献者。</p>
    <p>桌面窗口使用 Microsoft Edge WebView2。</p><button data-action="licenses">第三方说明与许可证</button>
    <h3>免责声明</h3><p>本软件为非官方社区工具，与游戏开发商、发行商及 Valve 无关联。仅供个人记录与学习交流。工具读取本地存档和 Steam 连接信息，不修改游戏存档，不自动操作游戏。</p><p>CE 标签来自规则推断或用户标记，可能误判或漏判，不代表官方认定。请勿据此骚扰或公开指控玩家。请遵守游戏与 Steam 的使用规则，妥善保管数据及 API Key。</p>
   </section>`;
@@ -85,12 +86,50 @@ document.addEventListener('DOMContentLoaded',()=>{
    send('keys',{keyboard,pads});
   };
  }
+ let pendingPair=null;
+ const pairBar=document.createElement('div');
+ pairBar.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end';
+ function drawPair(){
+  const c=pendingPair,ctx=liveReviewContext;
+  pairBar.remove();
+  if(!c||!ctx||ctx.connected||c.match!==ctx.owner+':'+ctx.matchId)return;
+  pairBar.replaceChildren();
+  const label=document.createElement('span');
+  label.style.cssText='color:var(--gold);font-size:13px;overflow-wrap:anywhere';
+  label.style.whiteSpace='pre-line';
+  label.textContent='待确认\n'+c.seats.map(p=>p.name+' → '+(c.accounts[p.steamId]||'')+' '+p.steamId).join('\n');
+  label.title=c.seats.map(p=>p.name+' → '+p.steamId).join(' / ');
+  pairBar.append(label);
+  for(const swap of [true,false]){
+   const b=document.createElement('button');
+   b.textContent=swap?'交换 SteamID':'确认 SteamID';
+   b.title=swap?'交换两位队友的账号并确认保存':'按当前对应保存两位队友的账号';
+   b.onclick=async()=>{
+    if(state.records.some(r=>r.identity==='队友'&&r.steamId)){toast('已有账号关联，请刷新后核对');return}
+    const original=c.seats.map(p=>p.steamId);
+    try{
+     await flush();
+     if(pendingPair?.match!==c.match||liveReviewContext!==ctx)return;
+     parkedList=null;
+     send('bind',{match:c.match,original,ids:swap?[...original].reverse():original})
+    }catch(e){toast(e.message)}
+   };
+   pairBar.append(b)
+  }
+  const actions=get('evidence').parentElement;
+  actions.style.flexWrap='wrap';
+  pairBar.style.flexBasis='100%';
+  actions.prepend(pairBar)
+ }
+ window.addEventListener('nea-route',drawPair);
  function update(v){
   document.body.classList.toggle('deskLight',v.theme==='light');
   const box=get('deskBind'),c=v.candidates;
+  const proposal=c?.tentative?c:null;
+  if(JSON.stringify(proposal)!==JSON.stringify(pendingPair)){pendingPair=proposal;drawPair()}
   if(box.dataset.key!==JSON.stringify(c)){
    box.dataset.key=JSON.stringify(c);box.replaceChildren();
-   if(c){
+   if(c&&!c.tentative){
     const ids=Object.keys(c.accounts);
     const name=p=>p.color+'色 · '+p.name;
     const account=id=>c.accounts[id]+' '+id;
@@ -145,7 +184,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(m.config)build(m.config);
   if(m.status&&config)update(m.status);
   if(m.path)navigate(m.path);
-  if(m.message){if(m.message==='已应用快捷键')keysModified=false;note(m.message)}
+  if(m.message){if(m.message==='已保存本场队友对应')toast(m.message);if(m.message==='已应用快捷键')keysModified=false;note(m.message)}
   if(m.quit){
    if(get('ruleEditorDialog').open&&!confirm('退出将放弃尚未保存的规则修改，继续退出？'))return;
    try{await flush();send('exit')}catch(e){note(e.message)}

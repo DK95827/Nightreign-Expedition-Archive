@@ -66,7 +66,7 @@ def app_info():
 
  except (OSError,ValueError):config={}
 
- return {'version':str(config.get('version','1.1.0-beta.1')),'github':str(config.get('github',''))}
+ return {'version':str(config.get('version','1.1.0-beta.2')),'github':str(config.get('github',''))}
 
 
 
@@ -474,7 +474,7 @@ def build_main(app):
 
  line=ttk.Frame(box);line.pack(fill='x',pady=(8,0));app.swap_button=ttk.Button(line,text='交换队友 Steam 顺序',command=app.swap_teammates);app.swap_button.pack(side='left')
 
- wrapped_text(box,text='开局前不显示颜色，避免猜错；开局后如果绿色和红色的 Steam 账号相反，点一次交换即可。',style='Muted.TLabel',pady=(8,0))
+ wrapped_text(box,text='开局前只在已取得可靠本场编号证据时提前显示颜色；证据不足时保持灰色。开局后如果绿色和红色的 Steam 账号相反，点一次交换即可。',style='Muted.TLabel',pady=(8,0))
 
  build_display_settings(app,page)
 
@@ -499,6 +499,10 @@ def build_main(app):
  wrapped_text(box,text='部分Steam连接识别、网络测量及浮窗文字绘制参考或改编自SteamP2PInfo（MIT）。\n© 2022 William Tremblay · © 2026 HiKi',pady=(0,8))
 
  ttk.Button(box,text='SteamP2PInfo 源代码',command=lambda:webbrowser.open('https://github.com/tremwil/SteamP2PInfo')).pack(anchor='w')
+
+ wrapped_text(box,text='游戏内消息解码使用 Omnitreign 组件，感谢 Smillick 及项目贡献者。',pady=(8,8))
+
+ ttk.Button(box,text='Omnitreign 源代码',command=lambda:webbrowser.open('https://github.com/Smiunion/Omnitreign')).pack(anchor='w')
 
  def notices():os.startfile(str(Path(__file__).resolve().parents[2]/'THIRD_PARTY_NOTICES.txt'))
 
@@ -587,4 +591,3 @@ def build_shortcuts(app,parent):
   except ValueError as error:app.shortcut_status.set(str(error));app.status.set(str(error))
 
  line=ttk.Frame(parent);line.pack(fill='x');ttk.Button(line,text='应用快捷键',command=apply,style='Accent.TButton').pack(side='left')
-

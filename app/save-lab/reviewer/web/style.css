@@ -253,3 +253,39 @@ body.portable-readonly .editor,body.portable-readonly #next,body.portable-readon
 #recordList .queue-match-heading{height:25px;flex:none}
 #recordList .record-item{height:80px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 #recordList .record-item>span,#recordList .record-item>small{width:100%;flex:none}
+
+/* Keep the queue position under the record list; the bottom navigation bar is gone. */
+#position{flex:none;min-width:0;margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:.78rem;line-height:1.45;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{bottom:24px}
+@media(max-width:900px){#position{display:none}}
+
+/* Overflowing weapon/relic cards still scroll with the wheel, without showing a scrollbar. */
+.card-body{-ms-overflow-style:none;scrollbar-width:none}
+.card-body::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Dim global controls while only the first queue page is available. */
+body.full-data-loading .top .tools,
+body.full-data-loading #search,
+body.full-data-loading #filterPanel,
+body.full-data-loading #recordActions,
+body.full-data-loading #openPlayerLibrary,
+body.full-data-loading #openSteamSync,
+body.full-data-loading #openSaveAnalysis{opacity:.55}
+body.full-data-loading #position{color:var(--gold)}
+.rule-group-title{color:var(--gold);font-weight:700;margin:2px 4px 3px;font-size:.9rem}
+.rule-roster{border:1px solid var(--line);border-radius:8px;padding:8px;margin:8px 0;background:rgba(255,255,255,.02)}
+.rule-roster summary{cursor:pointer;color:var(--gold);font-weight:600}
+.rule-roster label{display:flex;flex-direction:column;gap:4px;margin:6px 0}
+.rule-roster textarea{width:100%;box-sizing:border-box;resize:vertical}
+.rule-branches{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.rule-branch{border:1px solid var(--line);border-radius:8px;padding:10px;background:rgba(255,255,255,.015)}
+.rule-branch legend{color:var(--gold);font-weight:600;padding:0 4px}
+.rule-branch .rule-field-row{margin:6px 0}
+.role-job-change-panel{border:1px solid var(--line);border-radius:7px;padding:8px 10px;margin:9px 0;background:rgba(255,255,255,.014)}
+.role-job-change-heading{color:var(--gold);font-size:13px;font-weight:600;margin-bottom:3px}
+.role-job-change-panel .hint{margin:2px 0 6px}
+.role-job-change{border-top:1px solid var(--line);padding:7px 0 1px;margin-top:6px}
+.role-job-change[hidden]{display:none}
+.role-job-change-title{font-size:13px;font-weight:600;color:#c5d0dd;margin-bottom:2px}
+.role-job-change .rule-roles{gap:6px 10px}
+.role-job-change .rule-roles label{white-space:normal;align-items:flex-start;line-height:1.5}

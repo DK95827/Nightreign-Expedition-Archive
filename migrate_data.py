@@ -14,7 +14,7 @@ import core
 EXTRAS={
  'extra/browser-preferences.json',
  'extra/assistant/settings.json','extra/assistant/outbox.sqlite',
- 'extra/assistant/round-mappings.json',
+ 'extra/assistant/round-mappings.json','extra/assistant/round-mapping-outcomes.json',
  'extra/manual-steam/settings.json','extra/manual-steam/captures.json',
  'extra/manual-steam/calibration.json',
 }

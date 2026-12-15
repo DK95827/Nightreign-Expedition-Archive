@@ -17,7 +17,7 @@ class ComboLatch:
 
 class GamepadHotkeys(threading.Thread):
  def __init__(self,events,reader=None,bindings=None):
-  super().__init__(daemon=True);self.events=events;self.reader=reader;self.stopped=threading.Event()
+  super().__init__(daemon=True,name='gamepad');self.events=events;self.reader=reader;self.stopped=threading.Event()
   self.latches={a:ComboLatch(tokens) for a,tokens in (bindings or DEFAULT_GAMEPAD).items() if tokens};self.latch=self.latches.get('toggle')
  def poll_once(self):
   states=self.reader()

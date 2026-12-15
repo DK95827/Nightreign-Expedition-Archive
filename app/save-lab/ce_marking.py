@@ -1,10 +1,11 @@
 """Shared opt-in automatic labels; changing switches never deletes human edits."""
-import contextlib,hashlib,json,os,threading,time,uuid
+import contextlib,contextvars,hashlib,json,os,threading,time,uuid
 from pathlib import Path
 import msvcrt
 
 DEFAULTS={key:True for key in ('styles','illegal','dark','perfect','suspected')}
 LOCK=threading.RLock();_cache={}
+_SCOPE=contextvars.ContextVar('ce_marking_scope',default=None)
 
 def path():
  if os.environ.get('NIGHTREIGN_CE_MARKING'):return Path(os.environ['NIGHTREIGN_CE_MARKING'])
@@ -13,6 +14,8 @@ def path():
  return parent/'ce-marking.json'
 
 def flags():
+ scoped=_SCOPE.get()
+ if scoped is not None:return dict(scoped)
  p=path()
  try:s=p.stat();key=(str(p),s.st_mtime_ns,s.st_size)
  except FileNotFoundError:key=(str(p),None)
@@ -21,7 +24,14 @@ def flags():
    value=json.loads(p.read_text('utf8')).get('flags',{}) if key[1] is not None else {}
    if any(k not in DEFAULTS or type(v)is not bool for k,v in value.items()):raise ValueError('自动标注设置无效')
    _cache.clear();_cache[key]={**DEFAULTS,**value}
-  return dict(_cache[key])
+ return dict(_cache[key])
+
+@contextlib.contextmanager
+def read_scope():
+ # One file-state check per batch instead of one per evaluated record.
+ value=flags();token=_SCOPE.set(value)
+ try:yield value
+ finally:_SCOPE.reset(token)
 
 def payload():
  value=flags();revision=hashlib.sha256(json.dumps(value,sort_keys=True).encode()).hexdigest()

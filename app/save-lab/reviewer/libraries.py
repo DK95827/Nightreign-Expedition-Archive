@@ -147,6 +147,27 @@ def combined_records(module,full=False,ids=None,queue=False):
    seen.update(r['id'] for r in instance.DATA)
  return sorted(records,key=lambda r:(r['date'],r['id']),reverse=True)
 
+def combined_queue(module,ids,limit):
+ root=main(module);entries=[];seen=set()
+ for library in ids:
+  instance=context(root,library)
+  with instance.LOCK:
+   for row in instance.DATA:
+    if row['id'] in seen:continue
+    entries.append((library,instance,row))
+   seen.update(row['id'] for row in instance.DATA)
+ total=len(entries)
+ entries.sort(key=lambda item:(item[2]['date'],qualify(item[0],item[2]['id'])),reverse=True)
+ if limit:entries=entries[:limit]
+ grouped={}
+ for library,instance,row in entries:grouped.setdefault(library,(instance,[]))[1].append(row)
+ rows=[]
+ for library,(instance,records) in grouped.items():
+  with instance.LOCK:queued=instance.queue_rows(records)
+  for row in queued:
+   row['id']=qualify(library,row['id']);rows.append(row)
+ return sorted(rows,key=lambda row:(row['date'],row['id']),reverse=True),total
+
 def snapshot_backup(instance,label):
  from library_guard import snapshot
  return str(snapshot(instance.DB,label))
@@ -286,8 +307,9 @@ def combined_get(handler,module,p,q,ids):
   from loadout_versions import select as select_loadout
   row=instance.view(select_loadout(instance.BYID[raw],q.get('loadout',[''])[0]),instance.edit(raw),True);row['id']=qualify(instance.LIBRARY_KIND,raw);return handler.send(200,row)
  if p.path=='/api/bootstrap':
-  rows=combined_records(root,ids=ids,queue=True)
-  return handler.send(200,{'dataset':hashlib.sha256(''.join(i.SHA+i.LIBRARY_KIND for i in instances).encode()).hexdigest(),'records':rows,'roles':list(dict.fromkeys(r['role'] for r in rows)),'library':'all' if len(ids)==len(definitions(root)) else 'selection','libraryTitle':'＋'.join(i.LIBRARY_TITLE for i in instances),'libraries':options(root),'selectedLibraryIds':ids})
+  limit=module.queue_limit(q);rows,total=combined_queue(root,ids,limit) if limit else (combined_records(root,ids=ids,queue=True),None)
+  if total is None:total=len(rows)
+  return handler.send(200,{'dataset':hashlib.sha256(''.join(i.SHA+i.LIBRARY_KIND for i in instances).encode()).hexdigest(),'records':rows,'roles':list(dict.fromkeys(r['role'] for r in rows)),'library':'all' if len(ids)==len(definitions(root)) else 'selection','libraryTitle':'＋'.join(i.LIBRARY_TITLE for i in instances),'libraries':options(root),'selectedLibraryIds':ids,'recordCount':total})
  if p.path=='/api/health':return handler.send(200,{'application':root.APP,'dataset':root.SHA,'records':len(combined_records(root,ids=ids))})
  if p.path=='/api/ce-conflicts':
   dismissed={}

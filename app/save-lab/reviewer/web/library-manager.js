@@ -2,7 +2,7 @@
 const libraryManagerState={libraries:[],busy:false,record:null};
 async function loadLibraryCatalogue(checked=selectedLibraryIds()){
  const data=await api('/api/libraries');libraryManagerState.libraries=data.libraries;
- $('libraryChecklist').innerHTML=data.libraries.map(l=>`<div class="library-manager-row"><label class="library-choice"><input type="checkbox" value="${esc(l.id)}" ${checked.includes(l.id)?'checked':''}><span>${esc(l.name)}<small>${Number(l.people)}条人员记录 · ${Number(l.matches)}场</small></span></label><button class="danger" data-delete-library="${esc(l.id)}" ${data.libraries.length<2?'disabled title="至少保留一个库，可先新建空库"':''}>删除库</button></div>`).join('');
+ $('libraryChecklist').innerHTML=data.libraries.map(l=>`<div class="library-manager-row"><label class="library-choice"><input type="checkbox" value="${esc(l.id)}" ${checked.includes(l.id)?'checked':''}><span>${esc(l.name)}<small>${Number(l.people)}条人员记录 · ${Number(l.matches)}场</small></span></label><button data-rename-library="${esc(l.id)}">改名</button><button class="danger" data-delete-library="${esc(l.id)}" ${data.libraries.length<2?'disabled title="至少保留一个库，可先新建空库"':''}>删除库</button></div>`).join('');
  return data.libraries;
 }
 async function openLibraryManager(){await flush();$('libraryManagerDialog').showModal();$('libraryManagerStatus').textContent='正在读取…';try{await loadLibraryCatalogue();$('libraryManagerStatus').textContent=''}catch(e){$('libraryManagerStatus').textContent=e.message}}
@@ -80,6 +80,7 @@ async function runBatchRecordOperation(kind){
 }
 
 $('libraryChecklist').addEventListener('click',async e=>{
+ const rename=e.target.closest('[data-rename-library]');if(rename){if(libraryManagerState.busy)return;const row=libraryManagerState.libraries.find(r=>r.id===rename.dataset.renameLibrary),name=prompt('修改库名',row.name);if(name===null||name.trim()===row.name)return;libraryManagerState.busy=true;try{await flush();await api('/api/libraries/rename',{library:row.id,name});await loadLibraryCatalogue();const catalog=libraryManagerState.libraries;for(const option of $('librarySelect').options){const known=catalog.find(l=>l.id===option.value);if(known)option.textContent=known.name}for(const record of state.records){const known=catalog.find(l=>l.id===record.library);if(known)record.libraryName=known.name}recordCache.clear();renderRecord();$('libraryManagerStatus').textContent='库名已更新'}catch(error){$('libraryManagerStatus').textContent=error.message}finally{libraryManagerState.busy=false}return;}
  const button=e.target.closest('[data-delete-library]');if(!button||libraryManagerState.busy)return;
  const row=libraryManagerState.libraries.find(r=>r.id===button.dataset.deleteLibrary);if(!row)return;
  if(!confirm(`删除库“${row.name}”？\n包含 ${row.matches} 场、${row.people} 条人员记录。\n将从查看、统计、导入和同步选项中移除，删除前自动备份。`))return;

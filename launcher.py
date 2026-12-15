@@ -62,13 +62,13 @@ OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 
-def request(url, body=None):
+def request(url, body=None, timeout=180):
 
     data = json.dumps(body, ensure_ascii=False).encode('utf8') if body is not None else None
 
     try:
 
-        with OPENER.open(urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'}), timeout=180) as f: return json.load(f)
+        with OPENER.open(urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'}), timeout=timeout) as f: return json.load(f)
 
     except urllib.error.HTTPError as e:
 
@@ -158,9 +158,9 @@ class Toolbox:
 
         self.root.protocol('WM_DELETE_WINDOW', self.close)
 
-        self.root.after(100, self.poll)
+        self.root.after(0, self.poll)
 
-        if self.headless:self.root.after(100,self.auto_start)
+        if self.headless:self.root.after(0,self.auto_start)
 
 
 
@@ -281,7 +281,7 @@ class Toolbox:
 
         except queue.Empty: pass
 
-        self.root.after(150, self.poll)
+        self.root.after(50, self.poll)
 
 
 
@@ -370,15 +370,14 @@ class Toolbox:
 
                                        stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
 
-        for _ in range(120):
+        for _ in range(600):
 
             if self.server.poll() is not None: raise ValueError('网页服务启动失败，日志：' + str(LOCAL / 'server.log'))
 
             try:
-
-                request(self.url() + '/api/health'); break
-
-            except Exception: time.sleep(.25)
+                with socket.create_connection(('127.0.0.1',self.port),timeout=.05):pass
+                request(self.url() + '/api/health',timeout=2); break
+            except Exception: time.sleep(.05)
 
         else: raise ValueError('网页服务启动超时，工作副本已保留')
 
@@ -627,4 +626,3 @@ if __name__ == '__main__':
             alert=tk.Tk();alert.withdraw();messagebox.showinfo('已在运行','当前电脑已有这个工具箱，请使用已打开的窗口。');raise SystemExit(0)
 
         Toolbox().root.mainloop()
-

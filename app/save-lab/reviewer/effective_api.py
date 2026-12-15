@@ -5,6 +5,8 @@ import effective_rules as rules
 def payload(module):
  from drawable_catalog import effects
  from libraries import contexts
+ import rule_store
+ styleCatalog=rule_store.load().get('styleCatalog',{'magic':[],'weapon':[]})
  config=copy.deepcopy(rules.load());styles={c['style'] for c in config['cells'] if c['style']!='*'}
  for target in contexts(module):
   edits=target.edits()
@@ -14,7 +16,7 @@ def payload(module):
  from relic_legality import effect_name
  rows=[{'id':eid,'name':effect_name(eid),'normal':bool(e.get('normal')),'deep':bool(e.get('deep')),
         'activation':rules.activation()['effects'].get(str(eid),{}),'foundStyle':rules.found_styles().get(eid)} for eid,e in effects().items() if not e['debuff']]
- return {'triggerGroups':[{'id':key,'name':name} for key,name in rules.TRIGGER_GROUPS.items()],'triggerEffects':[{'id':eid,'name':effect_name(eid),'negative':bool(e['debuff'])} for eid,e in effects().items()],'config':config,'etag':rules.digest(config),'roles':rules.ROLES,'styles':sorted(styles),'effects':rows,'path':str(rules.path())}
+ return {'triggerGroups':[{'id':key,'name':name} for key,name in rules.TRIGGER_GROUPS.items()],'triggerEffects':[{'id':eid,'name':effect_name(eid),'negative':bool(e['debuff'])} for eid,e in effects().items()],'config':config,'etag':rules.digest(config),'roles':rules.ROLES,'styles':sorted(styles),'styleCatalog':styleCatalog,'effects':rows,'path':str(rules.path())}
 
 def post(module,route,item,query):
  if route=='/api/effective-rules/save':

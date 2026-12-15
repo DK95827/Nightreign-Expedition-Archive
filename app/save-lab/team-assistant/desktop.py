@@ -22,6 +22,33 @@ ROOT=Path(__file__).resolve().parent
 VARS=('width_limit','font_size','text_percent','bar_percent','background_percent','outline_var','outline_width','colored_ping_var','auto_save_account','auto','archive_auto')
 STATUS=('status','capture_status','audit_status','archive_status','steam_account_label','save_account_label','path_var','library_var')
 
+def runtime_installed():
+    import ctypes
+    loader=ctypes.WinDLL(str(ROOT/'bin/WebView2Loader.dll'))
+    probe=loader.GetAvailableCoreWebView2BrowserVersionString
+    probe.argtypes=[ctypes.c_wchar_p,ctypes.POINTER(ctypes.c_void_p)]
+    probe.restype=ctypes.c_long
+    ptr=ctypes.c_void_p()
+    try:
+        result=probe(None,ctypes.byref(ptr))
+        return result==0 and bool(ptr.value)
+    finally:
+        if ptr.value:ctypes.windll.ole32.CoTaskMemFree(ptr)
+
+
+def require_runtime():
+    import ctypes
+    dialog=ctypes.windll.user32.MessageBoxW
+    try:
+        if runtime_installed():return True
+    except (OSError,AttributeError):
+        dialog(None,'WebView2 加载组件缺失或损坏，请重新完整解压出击档案。','黑夜君临 · 出击档案',0x10010)
+        return False
+    if dialog(None,'需要安装 Microsoft Edge WebView2 Runtime 才能打开出击档案。\n\n是否打开微软官方下载页？请选择 Evergreen Bootstrapper（常青引导程序），安装后重新启动出击档案。','缺少 WebView2 Runtime',0x10034)==6:
+        os.startfile('https://developer.microsoft.com/microsoft-edge/webview2/#download')
+    return False
+
+
 class Desktop:
     def __init__(self, app, folder):
         self.app=app
@@ -37,7 +64,7 @@ class Desktop:
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,encoding='utf8',errors='replace',
                 env=dict(os.environ,NEA_HOST_PARENT=str(os.getpid())),creationflags=subprocess.CREATE_NO_WINDOW)
         for f in (self.read,self.write):
-            threading.Thread(target=f,daemon=True).start()
+            threading.Thread(target=f,daemon=True,name='desktop-'+f.__name__).start()
         app.root.after(20000,self.watchdog)
 
     def watchdog(self):
@@ -58,9 +85,10 @@ class Desktop:
         if not self.app.stop.is_set() and self.app.desktop is self:
             self.app.desktop=None
             self.app.desktop_active=False
-            self.app.update_overlay_visibility()
-            self.app.root.deiconify()
-            self.app.status.set('独立窗口未能启动，已切换为备用面板。可用“全部记录”打开浏览器。')
+            from tkinter import messagebox
+            if require_runtime():
+                messagebox.showerror('出击档案','主窗口未能正常运行，请重启出击档案。详见 desktop.log。')
+            self.app.close()
 
     def stop(self):
         self.overlay_focus(False)
@@ -97,6 +125,11 @@ class Desktop:
         a=self.app
         audit=a.audit or {}
         result=audit.get('result') or {}
+        preview=a.pending_accounts_for_review()
+        if preview:
+            return dict(match=a.rounds.identity(audit),tentative=True,
+                        seats=[dict(id=i,name=preview[i]['name'],steamId=preview[i]['steamId']) for i in (2,3)],
+                        accounts={p['steamId']:p['steamName'] for p in preview.values()})
         if a.mapping or not result.get('isCurrentSession') or result.get('scope')!='pending_expedition_snapshot':return None
         people=[p for p in result.get('players',[]) if p.get('identity')=='队友']
         if len(people)!=2:return None
@@ -195,7 +228,9 @@ class Desktop:
                 c=self.candidates()
                 if not c or m.get('match')!=c['match'] or sorted(m['ids'])!=sorted(c['accounts']):
                     raise ValueError('本场队伍已变化，请重新核对。')
-                a.rounds.manual(a.audit,{row['id']:sid for row,sid in zip(c['seats'],m['ids'])})
+                if c.get('tentative') and m.get('original')!=[p['steamId'] for p in c['seats']]:
+                    raise ValueError('账号预览已变化，请重新核对。')
+                a.rounds.manual(a.audit,{row['id']:sid for row,sid in zip(c['seats'],m['ids'])},c['accounts'])
                 a.update_mapping();a.render_key=None;a.render()
                 self.send(message='已保存本场队友对应')
             elif action=='browse':a.browse()
@@ -232,4 +267,3 @@ class Desktop:
                     a.persist();a.render_key=None;a.render()
             self.sync()
         except Exception as e:self.send(message=str(e))
-

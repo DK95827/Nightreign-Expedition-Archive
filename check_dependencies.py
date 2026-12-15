@@ -52,13 +52,17 @@ def check(package, runtime_package=None):
 
  if not checks['dotNet48']:warnings.append('浮窗需要 Windows .NET Framework 4.8；网页可独立使用')
 
- try:
-
-  result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command','if(Get-Command Get-WinEvent -ErrorAction SilentlyContinue){exit 0}else{exit 1}'],capture_output=True,timeout=15,creationflags=subprocess.CREATE_NO_WINDOW)
-
-  checks['windowsEventReader']=result.returncode==0
-
- except (OSError,subprocess.SubprocessError):checks['windowsEventReader']=False
+ system_root=Path(os.environ.get('SystemRoot',r'C:\Windows'))
+ powershell=system_root/'System32'/'WindowsPowerShell'/'v1.0'/'powershell.exe'
+ event_module=system_root/'System32'/'WindowsPowerShell'/'v1.0'/'Modules'/'Microsoft.PowerShell.Diagnostics'/'Microsoft.PowerShell.Diagnostics.psd1'
+ checks['windowsEventReader']=powershell.is_file() and event_module.is_file()
+ if not checks['windowsEventReader']:
+  # Rare layouts (or a disabled installation): keep the authoritative probe as
+  # a fallback instead of paying for a PowerShell process on every startup.
+  try:
+   result=subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command','if(Get-Command Get-WinEvent -ErrorAction SilentlyContinue){exit 0}else{exit 1}'],capture_output=True,timeout=15,creationflags=subprocess.CREATE_NO_WINDOW)
+   checks['windowsEventReader']=result.returncode==0
+  except (OSError,subprocess.SubprocessError):checks['windowsEventReader']=False
 
  if not checks['windowsEventReader']:warnings.append('SteamID兼容解析需要Windows PowerShell；实时读取模式可继续使用')
 
@@ -85,4 +89,3 @@ if __name__=='__main__':
  report=check(Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).parent)
 
  print(json.dumps(report,ensure_ascii=False));sys.exit(0 if report['ok'] else 1)
-

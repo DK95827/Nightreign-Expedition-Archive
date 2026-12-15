@@ -3,14 +3,9 @@ import re,unicodedata,json
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
-from rule_store import defaults
 RULESET_VERSION='2026-12-04-v16'
 GREATSWORDS=set(json.loads((Path(__file__).parent/'data/greatsword-types.json').read_text(encoding='utf8'))['names'])
 ALIASES={'复仇者':'蜗','隐士':'隐','执行者':'执','追踪者':'追','女爵':'爵','学者':'学','送葬者':'修','无赖':'赖','守护者':'鹰','铁之眼':'眼'}
-# Compatibility metadata for older inspection scripts; active rules come from rule_store.
-_base=defaults()['styles']
-SIMPLE=[(r['id'],r['label'],r['conditions'][0]['minimum'],list(r['conditions'][0]['words']),None if r['conditions'][0]['source']=='全部' else r['conditions'][0]['source'],set(r['roles']) or None) for r in _base.values() if r['id'].startswith('S')]
-FOUND_TYPES=list(_base['F01']['foundTypes']);FOUND_ALIASES=dict(_base['F01']['foundAliases'])
 
 def norm(text):
  text=unicodedata.normalize('NFKC',str(text))

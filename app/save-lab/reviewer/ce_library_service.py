@@ -4,6 +4,8 @@ from pathlib import Path
 import ce_library as core
 from relic_legality import inspect_record,VERSION,current_version
 
+# Library/root locks must be acquired before this lock. Do not resolve library
+# contexts while holding it: handlers can hold the root lock while calling ensure().
 LOCK=threading.RLock()
 _ready=set()
 
@@ -42,7 +44,7 @@ def ensure(module):
  modules=contexts(module)
  with LOCK:
   key=str(resolved(core.db_path()))
-  if key not in _ready or any(getattr(c,'_ce_sources_dirty',False) for c in modules):rebuild(module)
+  if key not in _ready or any(getattr(c,'_ce_sources_dirty',False) for c in modules):rebuild(module,modules)
   else:
    for context in modules:
     ids=getattr(context,'_ce_sources_dirty_ids',set())
@@ -57,8 +59,8 @@ def payload(module,search=''):
  ensure(module);return {'entries':core.list_entries(search),'settings':core.get_settings(),'presets':list_presets(),'revision':core.revision(),'path':str(core.db_path()),'policyVersion':2,'libraryMatchMode':'all_nonofficial','presetRoleScope':'same_role'}
 
 
-def rebuild(module):
- modules=contexts(module)
+def rebuild(module,modules=None):
+ modules=contexts(module) if modules is None else modules
  for context in modules:context._ce_sources_dirty=False;context._ce_sources_dirty_ids=set()
  _ready.add(str(resolved(core.db_path())))
  return {'added':0,'updated':0,'removedSources':0,'entries':0,'revision':core.revision(),'evaluationMode':'effective_rules'}

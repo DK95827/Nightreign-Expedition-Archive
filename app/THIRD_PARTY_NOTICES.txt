@@ -13,6 +13,12 @@ Copyright (c) 2026 HiKi
 本项目进行了适配和界面修改，不是原版的官方发行或由原作者背书。
 发布源码及二进制时，均须随附上述版权声明和完整MIT许可。关于页中的致谢不能替代许可证文件。
 
+Omnitreign 解码组件
+来源：https://github.com/Smiunion/Omnitreign
+作者：Smillick
+用途：游戏内消息解码。
+感谢 Smillick 及项目贡献者。
+
 ER Save Manager（MIT历史版本的最小存档编解码子集）
 来源：https://github.com/Hapfel1/er-save-manager
 固定提交：bde1359ee47b6381b54fcd6bf6b7229b86cd483d（改协议前的MIT版本）。
@@ -33,7 +39,7 @@ Valve的steam_api64.dll是独立的Steam SDK组件，不适用Steamworks.NET的M
 游戏参数、文本和商标不由本项目的MIT许可证授权。
 
 GitHub说明建议
-README设置“致谢与第三方组件”一节，链接SteamP2PInfo及本文件。
+README设置“致谢与第三方组件”一节，链接SteamP2PInfo、Omnitreign及本文件。
 仓库和Release包均保留相应完整许可证；不要仅写“借鉴P2P”或只放一个MIT标签。
 
 Microsoft.Web.WebView2 1.0.2903.40 (Microsoft Corporation)

@@ -79,6 +79,7 @@ namespace NightreignFloating
           new FrameworkPropertyMetadata("Segoe UI, 20.25pt", OnFormattedTextUpdated));
 
         private FormattedText _FormattedText;
+        private double _naturalWidth;
         private Geometry _TextGeometry;
         private Pen _Pen;
 
@@ -130,6 +131,17 @@ namespace NightreignFloating
             set { SetValue(TypefaceProperty, value); }
         }
 
+        internal double NaturalWidth
+        {
+            get { EnsureFormattedText(); return _naturalWidth; }
+        }
+
+        internal bool IsTextComplete()
+        {
+            EnsureFormattedText();
+            return _FormattedText.Width + 0.01 >= _naturalWidth;
+        }
+
         private TextDecorationCollection textDecorations;
 
         public OverlayTextBlock()
@@ -157,7 +169,11 @@ namespace NightreignFloating
 
             // the Math.Min call is important - without this constraint (which seems arbitrary, but is the maximum allowable text width), things blow up when availableSize is infinite in both directions
             // the Math.Max call is to ensure we don't hit zero, which will cause MaxTextHeight to throw
-            _FormattedText.MaxTextWidth = Math.Min(3579139, w);
+            // Layout rounding can hand a child up to half a device pixel less
+            // width than its natural text. Round the constraint up to a whole
+            // DIP so FormattedText does not drop the final glyph for that
+            // sub-pixel shortfall and substitute an ellipsis.
+            _FormattedText.MaxTextWidth = Math.Min(3579139, Math.Ceiling(w));
             _FormattedText.MaxTextHeight = Math.Max(0.0001d, h);
 
             // Return the desired size. The stroke is drawn around the glyphs, so
@@ -171,7 +187,7 @@ namespace NightreignFloating
             EnsureFormattedText();
 
             // update the formatted text with the final size
-            _FormattedText.MaxTextWidth = finalSize.Width;
+            _FormattedText.MaxTextWidth = Math.Min(3579139, Math.Ceiling(finalSize.Width));
             _FormattedText.MaxTextHeight = Math.Max(0.0001d, finalSize.Height);
 
             // need to re-generate the geometry now that the dimensions have changed
@@ -242,6 +258,14 @@ namespace NightreignFloating
             _FormattedText.SetFontWeight(font.Bold ? FontWeights.Bold : FontWeights.Regular);
             _FormattedText.SetFontStyle(font.Italic ? FontStyles.Italic : FontStyles.Normal);
             _FormattedText.SetTextDecorations(textDecorations);
+
+            double maxWidth = _FormattedText.MaxTextWidth;
+            double maxHeight = _FormattedText.MaxTextHeight;
+            _FormattedText.MaxTextWidth = 3579139;
+            _FormattedText.MaxTextHeight = 3579139;
+            _naturalWidth = _FormattedText.Width;
+            _FormattedText.MaxTextWidth = maxWidth;
+            _FormattedText.MaxTextHeight = maxHeight;
         }
 
         private void EnsureGeometry()

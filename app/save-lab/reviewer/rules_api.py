@@ -22,7 +22,7 @@ def apply_batches(prepared,kind,writer):
 
 def payload():
  config=copy.deepcopy(rule_store.load())
- return dict(config=config,etag=rule_store.digest(config),roles=rule_store.ROLES,path=str(rule_store.path()))
+ return dict(config=config,etag=rule_store.digest(config),roles=rule_store.ROLES,path=str(rule_store.path()),foundTypes=list(rule_store.FOUND_TYPES),jobChangeTerms={role:list(terms) for role,terms in rule_store.JOB_CHANGE_TERMS.items()})
 
 def record_for(module,item,query):
  from libraries import selected,locate,context
@@ -52,7 +52,7 @@ def post(module,route,item,query):
   with rule_store.preview(config):
    result=classify_record(record,config);audit=inspect_record(record)
   return dict(tags=result['tags'],evidence=result['evidence'],relicAudit=audit,illegalCe=audit['visibleIllegalCe'],darkModifiedCe=audit['darkModifiedCe'],role=record['role'],name=record['name'])
- if route.endswith('/defaults'):return dict(config=copy.deepcopy(rule_store.defaults()))
+  if route.endswith('/defaults'):return dict(config=copy.deepcopy(rule_store.defaults()),foundTypes=list(rule_store.FOUND_TYPES))
  if route.endswith('/recheck'):
   if item.get('etag')!=rule_store.digest(rule_store.load()):raise ValueError('规则已变化，请先重新打开规则编辑器')
   from relic_legality import inspect_record

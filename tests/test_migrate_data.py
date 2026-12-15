@@ -23,6 +23,8 @@ class DataMigration(unittest.TestCase):
   core.atomic_json(self.ws/'shared/players.json',{'players':{'example':{'notes':'keep note'}}})
   core.atomic_json(self.ws/'shared/effective-rules.json',{'settings':{'suspectedMissing':2}})
   core.atomic_json(self.ws/'extra/assistant/settings.json',{'overlayX':123,'steamWebApiKey':'local private setting'})
+  core.atomic_json(self.ws/'extra/assistant/round-mapping-outcomes.json',
+                   {'schemaVersion':1,'rounds':{'test':{'method':'slot'}}})
   core.atomic_json(self.ws/'extra/manual-steam/web-jobs/old/status.json',{'obsolete':True})
   p=self.ws/'app/dead_component.exe';p.write_bytes(b'obsolete program')
   core.atomic_json(self.ws/'app/save-lab/reviewer/data/source-metadata.json',{'steam':[['match',2,'example']]})
@@ -47,6 +49,8 @@ class DataMigration(unittest.TestCase):
   self.assertFalse((target/'app/dead_component.exe').exists())
   self.assertFalse((target/'设置/manual-steam/web-jobs').exists())
   self.assertEqual(json.loads((target/'设置/assistant/settings.json').read_text())['overlayX'],123)
+  self.assertEqual(json.loads((target/'设置/assistant/round-mapping-outcomes.json').read_text())
+                   ['rounds']['test']['method'],'slot')
   self.assertEqual(json.loads((target/'layout.json').read_text())['version'],1)
   self.assertEqual(json.loads((self.new/'package.json').read_text())['packageId'],'new-id')
   with closing(sqlite3.connect(target/'战果数据库/现有库/reviews.sqlite')) as c:self.assertEqual(c.execute('SELECT value FROM manual_tags').fetchone()[0],'manual label')

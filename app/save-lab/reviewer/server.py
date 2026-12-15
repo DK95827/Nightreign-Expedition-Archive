@@ -3,7 +3,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 from urllib.parse import urlsplit,parse_qs,unquote,urlencode
 import time
-import argparse,json,sqlite3,datetime,hashlib,io,csv,threading,webbrowser,urllib.request,sys,traceback,contextlib,importlib.util,copy
+import argparse,json,sqlite3,datetime,hashlib,io,csv,socket,threading,webbrowser,urllib.request,sys,traceback,contextlib,importlib.util,copy
 ROOT=Path(__file__).resolve().parent
 LIBRARY_KIND='current';LIBRARY_TITLE='现有库';OTHER_LIBRARY=None;PARENT_LIBRARY=None
 import os
@@ -311,6 +311,11 @@ def queue_rows(records):
  with rule_store.preview(rule_store.load()):
   return [view(r,saved.get(r['id']),metadata=metadata,queue_initial=initial[r['id']]) for r in records]
 
+def queue_limit(query):
+ try:value=int(query.get('limit',[''])[0])
+ except (TypeError,ValueError,IndexError):return None
+ return max(1,min(value,500)) if value>0 else None
+
 def view_metadata():
  from steam_profiles import names
  import player_library
@@ -399,6 +404,7 @@ def validate(item,records=None):
  confirmed=list(dict.fromkeys(confirmed+auto_confirmed_tags(tags,r['alias'])));reviewed=bool(tags) and len(confirmed)==len(tags)
  return tags,ce,notes,reviewed,confirmed,ce_status
 class Handler(BaseHTTPRequestHandler):
+ disable_nagle_algorithm=True
  def log_message(self,*a):pass
  def send(self,status,body,kind='application/json; charset=utf-8',download=None):
   if not isinstance(body,bytes):body=json.dumps(body,ensure_ascii=False).encode('utf8')
@@ -408,6 +414,11 @@ class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   try:
    p=urlsplit(self.path);q=parse_qs(p.query)
+   if p.path in ('/api/bootstrap','/api/record'):
+    try:
+     from player_record_links import notify_page_ready
+     notify_page_ready()
+    except Exception:pass
    if p.path=='/api/reviewer-events':
     import reviewer_events
     if self.headers.get('X-NEA')!='1':return self.send(403,{})
@@ -440,7 +451,11 @@ class Handler(BaseHTTPRequestHandler):
     from libraries import catalogue
     return self.send(200,catalogue(sys.modules[__name__]))
    if p.path=='/api/health' and PARENT_LIBRARY is None and not q:
-    return self.send(200,{'application':APP,'dataset':SHA,'records':len(DATA),'classificationRules':ruleset_version()})
+    self.send(200,{'application':APP,'dataset':SHA,'records':len(DATA),'classificationRules':ruleset_version()})
+    try:self.wfile.flush()
+    except OSError:pass
+    _ensure_startup_warmup(sys.modules[__name__])
+    return
    if p.path=='/api/encounters':
     from encounters import history
     return self.send(200,history(sys.modules[__name__],q.get('steamId',[''])[0]))
@@ -488,7 +503,8 @@ class Handler(BaseHTTPRequestHandler):
     from relic_legality import OFFICIAL,MANIFEST
     return self.send(200,{'parameterSha256':MANIFEST['sha256'],'relics':list(OFFICIAL.values())})
    if p.path=='/api/bootstrap':
-    return self.send(200,{'dataset':SHA,'records':queue_rows(DATA),'roles':list(dict.fromkeys(r['role'] for r in DATA)),'library':LIBRARY_KIND,'libraryTitle':LIBRARY_TITLE,'libraries':library_options(),'selectedLibraryIds':[LIBRARY_KIND]})
+    limit=queue_limit(q);records=DATA[:limit] if limit else DATA
+    return self.send(200,{'dataset':SHA,'records':queue_rows(records),'roles':list(dict.fromkeys(r['role'] for r in records)),'library':LIBRARY_KIND,'libraryTitle':LIBRARY_TITLE,'libraries':library_options(),'selectedLibraryIds':[LIBRARY_KIND],'recordCount':len(DATA)})
    if p.path=='/api/ce-conflicts':
     e=edits();return self.send(200,ce_conflicts(list_views(DATA,e),dismissed_groups()))
    if p.path in ('/api/statistics-report','/api/statistics-bundle','/api/statistics-workbook'):
@@ -703,6 +719,8 @@ class Handler(BaseHTTPRequestHandler):
     from loadout_sync import save_review,VersionConflict
     try:result=save_review(sys.modules[__name__],item)
     except VersionConflict as e:return self.send(409,{'error':str(e)})
+    source_changed=bool(result.pop('reviewSourceChanged',False))
+    source_keys=result.pop('reviewSourceChangedKeys',[])
     from ce_library_service import sync_after_review
     changed=sync_after_review(sys.modules[__name__],[item['id']],explicit_ce=bool(item.get('ceExplicit')))
     for peer in result.get('loadoutSync',{}).get('records',[]):
@@ -710,8 +728,9 @@ class Handler(BaseHTTPRequestHandler):
      target=context(sys.modules[__name__],peer.get('library','current'))
      changed=sync_after_review(target,[peer['id'].split('::')[-1]]) or changed
     if changed:result={**view(BYID[item['id']],edit(item['id']),True),**{k:v for k,v in result.items() if k=='loadoutSync'},'ceLibraryChanged':True}
-    from player_record_links import sync as sync_players
-    sync_players(sys.modules[__name__])
+    if source_changed:
+     from player_record_links import sync_review
+     sync_review(sys.modules[__name__],source_keys)
     backup();return self.send(200,result)
    if self.path=='/api/import':
     if item.get('application')!=APP or item.get('dataset')!=SHA:raise ValueError('备份不是这批数据，不能导入')
@@ -789,27 +808,70 @@ class Handler(BaseHTTPRequestHandler):
   except (ValueError,TypeError,KeyError,json.JSONDecodeError) as e:self.send(400,{'error':str(e)})
   except Exception:
    with (DB.parent/'errors.log').open('a',encoding='utf8') as f:traceback.print_exc(file=f)
-   self.send(500,{'error':'保存失败，原记录未被替换，请重试'})
+  self.send(500,{'error':'保存失败，原记录未被替换，请重试'})
+
+_WARMUP_LOCK=threading.Lock();_WARMUP_STARTED=False
+
+def _ensure_startup_warmup(module):
+ global _WARMUP_STARTED
+ with _WARMUP_LOCK:
+  if _WARMUP_STARTED:return
+  _WARMUP_STARTED=True
+ threading.Thread(target=_startup_warmup,args=(module,),daemon=True,name='StartupWarmup').start()
+
+def _startup_warmup(module):
+ # Move lazy CE/library imports and legacy-context loading off the health and
+ # first-paint path. The page still requests its own data normally.
+ try:
+  # Rule-module import and the independent library contexts can overlap.
+  errors=[]
+  def load_modules():
+   try:
+    import ce_library,ce_library_service,relic_legality
+   except Exception as exc:errors.append(exc)
+  def load_contexts():
+   try:
+    from libraries import contexts
+    contexts(module)
+   except Exception as exc:errors.append(exc)
+  tasks=[threading.Thread(target=fn,daemon=True) for fn in (load_modules,load_contexts)]
+  for task in tasks:task.start()
+  for task in tasks:task.join()
+  if errors:raise errors[0]
+  from ce_library_service import ensure
+  ensure(module)
+ except Exception:
+  with (DB.parent/'errors.log').open('a',encoding='utf8') as f:traceback.print_exc(file=f)
+
+def _existing_instance(url,port):
+ # A refused loopback connect can wait a full second on Windows. Probe the
+ # port cheaply first, then keep the normal 1s health request for a real server.
+ try:
+  with socket.create_connection(('127.0.0.1',port),timeout=.05):pass
+ except OSError:return None
+ try:
+  with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url+'/api/health',timeout=1) as f:return json.load(f)
+ except Exception:return None
+
 def main():
  global DB
  ap=argparse.ArgumentParser();ap.add_argument('--port',type=int,default=8769);ap.add_argument('--data-dir',type=Path,default=DEFAULT_DATA);ap.add_argument('--open',action='store_true');ap.add_argument('--players',action='store_true');args=ap.parse_args()
  if args.data_dir.resolve()==(ROOT/'data').resolve() and args.port in (8769,8770,8772,8773,8774,8775,8776,8777,8778,8779,8780,8781,8782,8783,8784):args.port=8785
  DB=args.data_dir/'reviews.sqlite';url=f'http://127.0.0.1:{args.port}'
- try:
-  with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(url+'/api/health',timeout=1) as f:existing=json.load(f)
-  if existing.get('application')==APP and existing.get('dataset')==SHA:
-   if args.open:webbrowser.open(url+'/#players' if args.players else url)
-   return
- except Exception:pass
+ existing=_existing_instance(url,args.port)
+ if existing and existing.get('application')==APP and existing.get('dataset')==SHA:
+  if args.open:webbrowser.open(url+'/#players' if args.players else url)
+  return
  initialize()
  from loadout_sync import recover_pending_reviews
  recover_pending_reviews(sys.modules[__name__])
- from player_record_links import sync as sync_players
- try:sync_players(sys.modules[__name__])
+ from player_record_links import sync_startup
+ try:sync_startup(sys.modules[__name__])
  except Exception:
   with (DB.parent/'errors.log').open('a',encoding='utf8') as f:traceback.print_exc(file=f)
  server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
  if args.open:threading.Timer(.5,lambda:webbrowser.open(url+'/#players' if args.players else url)).start()
  if sys.stdout:print(url,flush=True)
+ _ensure_startup_warmup(sys.modules[__name__])
  server.serve_forever()
 if __name__=='__main__':main()
