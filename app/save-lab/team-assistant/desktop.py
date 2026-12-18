@@ -1,5 +1,5 @@
 """One native window. Only local WebView messages can reach assistant controls."""
-import json, os, queue, subprocess, threading
+import json, os, queue, subprocess, sys, threading
 from pathlib import Path
 from shortcut_config import ACTIONS, MODIFIERS, KEYS, PAD_KEYS, keyboard_settings, gamepad_settings
 from steam_info import FIELDS
@@ -164,7 +164,7 @@ class Desktop:
             return
         if len(paths)<=1:
             self.selected_saves={uuid.uuid4().hex:p for p in paths}
-            self.send(saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage='')
+            self.send(saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage='',saveCoverStats={'total':len(paths),'selected':len(paths),'duplicateFiles':0,'coveredFiles':0})
             return
         if len(paths)>=10:
             self.send(saveFilesMessage=f'正在分析 {len(paths)} 份存档，自动跳过重复与被覆盖的存档…')
@@ -181,7 +181,7 @@ class Desktop:
             if skipped>0:
                 msg=f'共扫描 {stats["total"]} 份存档，已自动跳过 {skipped} 份重复或被覆盖的存档，仅需读取 {stats["selected"]} 份'
             self.selected_saves={uuid.uuid4().hex:p for p in picked}
-            self.send(saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage=msg)
+            self.send(saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage=msg,saveCoverStats=stats)
         threading.Thread(target=worker,daemon=True).start()
 
     def choose_saves(self,preferred):

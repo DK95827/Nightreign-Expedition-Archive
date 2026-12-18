@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "revision": 98,
+  "revision": 104,
   "styleCatalog": {
     "magic": [
       "兽爪",
@@ -93,6 +93,7 @@
           "onlyEmpty": false,
           "order": 20,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -120,6 +121,7 @@
           "onlyEmpty": false,
           "order": 30,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -147,6 +149,7 @@
           "onlyEmpty": false,
           "order": 40,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -171,21 +174,22 @@
       "branches": [
         {
           "enabled": true,
-          "order": 50,
           "onlyEmpty": false,
+          "order": 50,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
             {
               "kind": "terms",
+              "name": "强化结晶人",
+              "minimum": 2,
               "source": "全部",
+              "mode": "total",
               "words": [
                 "强化结晶人"
-              ],
-              "minimum": 2,
-              "mode": "total",
-              "name": "强化结晶人"
+              ]
             }
           ],
           "description": ""
@@ -198,21 +202,22 @@
       "branches": [
         {
           "enabled": true,
-          "order": 60,
           "onlyEmpty": false,
+          "order": 60,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
             {
               "kind": "terms",
+              "name": "强化重力",
+              "minimum": 2,
               "source": "全部",
+              "mode": "total",
               "words": [
                 "强化重力"
-              ],
-              "minimum": 2,
-              "mode": "total",
-              "name": "强化重力"
+              ]
             }
           ],
           "description": ""
@@ -306,9 +311,10 @@
       "branches": [
         {
           "enabled": true,
-          "order": 100,
           "onlyEmpty": false,
+          "order": 100,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -409,13 +415,17 @@
           "onlyEmpty": false,
           "order": 130,
           "roles": [
+            "复仇者",
             "隐士",
             "追踪者",
             "女爵",
             "送葬者",
             "守护者"
           ],
-          "excludeTags": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "兽爪蜗"
+          ],
           "join": "all",
           "conditions": [
             {
@@ -442,6 +452,7 @@
           "onlyEmpty": false,
           "order": 140,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -469,6 +480,7 @@
           "onlyEmpty": false,
           "order": 150,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -761,9 +773,9 @@
               "kind": "weapon",
               "name": "大弓箭雨",
               "minimum": 1,
-              "nameContains": "大弓",
+              "nameContains": "",
               "skill": "箭雨",
-              "weaponType": ""
+              "weaponType": "大弓"
             },
             {
               "kind": "terms",
@@ -826,6 +838,7 @@
           "roles": [
             "铁之眼"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [
             "短剑眼",
             "直剑眼",
@@ -869,6 +882,14 @@
               "words": [
                 "射击"
               ]
+            },
+            {
+              "kind": "weapon",
+              "name": "",
+              "minimum": 1,
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "弓"
             }
           ],
           "description": ""
@@ -880,9 +901,19 @@
           "roles": [
             "铁之眼"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
-          "conditions": [],
+          "conditions": [
+            {
+              "kind": "weapon",
+              "name": "弓",
+              "minimum": 1,
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "弓"
+            }
+          ],
           "description": ""
         }
       ]
@@ -2316,19 +2347,6 @@
             "追踪者"
           ],
           "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 810,
-          "roles": [
-            "追踪者"
-          ],
-          "jobChangeRequirements": {},
           "excludeTags": [
             "战技追"
           ],
@@ -2548,13 +2566,41 @@
           "onlyEmpty": true,
           "order": 960,
           "roles": [
-            "复仇者",
-            "隐士"
+            "复仇者"
           ],
           "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
-          "conditions": [],
+          "conditions": [
+            {
+              "kind": "weapon",
+              "name": "圣印记",
+              "minimum": 1,
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "圣印记"
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": true,
+          "order": 980,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "weapon",
+              "name": "手杖",
+              "minimum": 1,
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "手杖"
+            }
+          ],
           "description": ""
         }
       ]

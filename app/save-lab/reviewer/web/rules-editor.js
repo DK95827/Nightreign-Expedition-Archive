@@ -49,7 +49,7 @@ function ruleCondition(c,i){
  const fields=kind==='terms'
   ?`<div class="rule-field-row">${ruleSelect(['全部','遗物','武器','护符','装备'].map(v=>[v,v==='装备'?'武器＋护符':v]),c.source||'遗物','condition-source')}${ruleSelect([['total','多个关键词合计次数'],['any','任一关键词单独达到次数']],c.mode||'total','condition-mode')}</div><label>关键词（每行一个；同一词条仅计一次）<textarea class="condition-words" aria-label="关键词（每行一个；同一词条仅计一次）" rows="3">${esc((c.words||[]).join('\n'))}</textarea></label>`
   :kind==='weapon'
-   ?`<label>同一把武器名称包含<input class="condition-weapon-name" value="${esc(c.nameContains||'')}"></label><label>同一把武器的战技（精确匹配）<input class="condition-skill" value="${esc(c.skill||'')}"></label><label>武器类型${ruleSelect([['','不限定'],['大剑','大剑']],c.weaponType||'','condition-type')}</label>`
+   ?`<label>同一把武器名称包含<input class="condition-weapon-name" value="${esc(c.nameContains||'')}"></label><label>同一把武器的战技（精确匹配）<input class="condition-skill" value="${esc(c.skill||'')}"></label><label>武器类型${ruleSelect([['','不限定'],...(ruleEditor.foundTypes||['大剑']).map(t=>[t,t])],c.weaponType||'','condition-type')}</label>`
    :`<label>找到的武器类别<select class="condition-found">${foundTypeChoices(c.foundType||'')}</select></label><p class="hint">只使用遗物中最早出现的找到类词条。</p>`;
  return `<fieldset class="rule-condition" data-index="${i}"><legend>条件 ${i+1}</legend><div class="rule-field-row">${ruleSelect([['terms','正面词条'],['weapon','武器名称／战技／类型'],['found','找到类武器']],kind,'condition-kind')}${minimum}<button type="button" class="remove-condition">删除条件</button></div><label>条件说明名称<input class="condition-name" value="${esc(c.name||'')}" placeholder="用于解释中的条件名称"></label>${fields}</fieldset>`;
 }

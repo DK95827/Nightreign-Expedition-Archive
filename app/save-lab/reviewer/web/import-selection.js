@@ -1,5 +1,5 @@
 'use strict';
-const importSelectionState={busy:false,reading:false,imported:false,awaitingSteam:false,autoSyncRequested:false,autoImportAfterRead:false,previews:[],matches:new Map(),selected:new Set(),reports:[],parseErrors:[],syncResultText:'',refreshed:false,startError:'',failedChunks:0,session:'',duplicateFiles:0,syncInitialMatches:0,syncInitialPlayers:0};
+const importSelectionState={busy:false,reading:false,imported:false,awaitingSteam:false,autoSyncRequested:false,autoImportAfterRead:false,previews:[],matches:new Map(),selected:new Set(),reports:[],parseErrors:[],syncResultText:'',refreshed:false,startError:'',failedChunks:0,session:'',duplicateFiles:0,originalSaveCount:0,syncInitialMatches:0,syncInitialPlayers:0};
 const importNativePreviews=new Map();
 let importSteamTimer=0;
 let importSteamGeneration=0;
@@ -160,7 +160,7 @@ function importResetSession(){
  importSelectionState.autoImportAfterRead=false;
  if($('autoImportAfterRead'))$('autoImportAfterRead').checked=false;
  if($('importExcludeDeleted'))$('importExcludeDeleted').checked=true;
- importSelectionState.session=importNewSession();importSelectionState.duplicateFiles=0;
+ importSelectionState.session=importNewSession();importSelectionState.duplicateFiles=0;importSelectionState.originalSaveCount=0;
  if($('importMatchChecklist'))$('importMatchChecklist').innerHTML='';
  if($('importSelectionCount'))$('importSelectionCount').textContent='';
  if($('importSelectionStatus'))$('importSelectionStatus').textContent='';
@@ -404,7 +404,9 @@ async function importSelectedMatches(){
    const ids=(preview.matches||[]).map(match=>match.matchId).filter(matchId=>selected.has(matchId));
    if(!ids.length)continue;
    sourceIndex++;
-   importSetSummary(`正在导入对局（${sourceIndex}/${totalSources} 个来源存档）…`);
+   const origSaves=importSelectionState.originalSaveCount;
+   const mergedNote=origSaves>totalSources?`原 ${origSaves} 个存档合并为 ${totalSources} 个；`:'';
+   importSetSummary(`${mergedNote}正在导入对局（${sourceIndex}/${totalSources} 个来源存档）…`);
    for(let start=0;start<ids.length;start+=100){
     const chunk=ids.slice(start,start+100);
     const payload={token:preview.token,matchIds:chunk,includeDeleted:importIncludeDeleted()};
@@ -664,6 +666,7 @@ $('syncDialog').addEventListener('close',()=>{
  syncAutoStopPolling();syncAutoState.busy=false;syncAutoSetControls(false);
 });
 window.chrome?.webview?.addEventListener('message',({data})=>{
+ if(data?.saveCoverStats?.total)importSelectionState.originalSaveCount+=Number(data.saveCoverStats.total)||0;
  if(data?.saveFiles?.length)importSaveFiles(data.saveFiles).catch(error=>toast(error.message));
  if(data?.saveFilesMessage)toast(data.saveFilesMessage);
  const pending=importNativePreviews.get(data?.token);if(!pending)return;

@@ -3,7 +3,7 @@ import re,unicodedata
 import rule_store
 
 def classify(record,config=None):
- from style_classifier import record_terms,norm,ALIASES,GREATSWORDS
+ from style_classifier import record_terms,norm,ALIASES,WEAPON_TYPES
  config=config or rule_store.load();terms=record_terms(record);role=record['role'];alias=ALIASES[role];aliases=set(ALIASES.values());labels=[];evidence=[]
  first_found=next((t for t in terms if t['source']=='遗物' and '找到' in t['norm']),None)
  found_names=sorted(set(rule_store.FOUND_TYPES),key=len,reverse=True)
@@ -17,8 +17,9 @@ def classify(record,config=None):
     name=w.get('name','');skill=w.get('skill','')
     if c.get('nameContains') and c['nameContains'] not in name:continue
     if c.get('skill') and norm(skill)!=norm(c['skill']):continue
-    if c.get('weaponType')=='大剑' and re.sub(r'\+\d+$','',unicodedata.normalize('NFKC',name).strip()) not in GREATSWORDS:continue
-    suffix='；武器类型：大剑' if c.get('weaponType') else '；战技：'+skill
+    wtype=c.get('weaponType','')
+    if wtype and re.sub(r'\+\d+$','',unicodedata.normalize('NFKC',name).strip()) not in WEAPON_TYPES.get(wtype,()):continue
+    suffix=f'；武器类型：{wtype}' if wtype else '；战技：'+skill
     found.append({'source':'武器','position':f'武器{w["slot"]}/'+('类型' if c.get('weaponType') else '名称与战技'),'text':name+suffix,'norm':norm(name)})
    return found
   if c['kind']=='found':

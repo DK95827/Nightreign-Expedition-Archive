@@ -5,7 +5,9 @@ import sys
 from legacy_versions import is_legacy_result
 sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
 RULESET_VERSION='2026-12-04-v16'
-GREATSWORDS=set(json.loads((Path(__file__).parent/'data/greatsword-types.json').read_text(encoding='utf8'))['names'])
+_WEAPON_TYPES_PATH=Path(__file__).parent/'data/weapon-types.json'
+WEAPON_TYPES={k:set(v) for k,v in json.loads(_WEAPON_TYPES_PATH.read_text(encoding='utf8'))['types'].items()} if _WEAPON_TYPES_PATH.is_file() else {'大剑':set(json.loads((Path(__file__).parent/'data/greatsword-types.json').read_text(encoding='utf8'))['names'])}
+GREATSWORDS=WEAPON_TYPES.get('大剑',set())
 ALIASES={'复仇者':'蜗','隐士':'隐','执行者':'执','追踪者':'追','女爵':'爵','学者':'学','送葬者':'修','无赖':'赖','守护者':'鹰','铁之眼':'眼'}
 
 def norm(text):

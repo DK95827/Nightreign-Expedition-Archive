@@ -129,7 +129,7 @@ def validate(data):
      if not c.get('words') and not c.get('specials'):raise ValueError('至少填写一个关键词')
     elif c['kind']=='weapon':
      for name in ('nameContains','skill','weaponType'):text(c.get(name,''),120)
-     if c.get('weaponType','') not in ('','大剑'):raise ValueError('当前武器类型识别支持大剑；其他类型可用名称条件')
+     if c.get('weaponType','') and c.get('weaponType') not in FOUND_TYPES:raise ValueError('武器类型不在内部名录中：'+c.get('weaponType',''))
     else:
      text(c.get('foundType',''),39)
      if not c.get('foundType','').strip():raise ValueError('请填写找到类武器的具体类别')

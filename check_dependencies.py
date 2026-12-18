@@ -16,7 +16,7 @@ def check(package, runtime_package=None):
 
   except Exception as exc:checks[name]=False;errors.append(name+'：'+str(exc))
 
- app=package/'app';required=['save-lab/ce_marking.py','save-lab/team-assistant/native_paths.py','save-lab/reviewer/migration_bridge.py','save-lab/reviewer/web/ce-policy.js','save-lab/ce_labels.py','save-lab/nr_save_crypto.py','licenses/er-save-manager/LICENSE','licenses/er-save-manager/SOURCE.json','save-lab/team-assistant/bin/PeerBridge-overlay-r3.exe','save-lab/team-assistant/bin/OverlayHost-columns-r4.exe','save-lab/team-assistant/bin/PeerBridge.exe','save-lab/team-assistant/bin/Steamworks.NET.dll','save-lab/team-assistant/bin/steam_api64.dll','save-lab/manual-steam-collector/web_listener.py','save-lab/manual-steam-collector/decode_result_trace.ps1','relic-lab/data/relic-runtime.json.gz']
+ app=package/'app';required=['save-lab/ce_marking.py','save-lab/team-assistant/native_paths.py','save-lab/reviewer/migration_bridge.py','save-lab/reviewer/web/ce-policy.js','save-lab/ce_labels.py','save-lab/nr_save_crypto.py','licenses/er-save-manager/LICENSE','licenses/er-save-manager/SOURCE.json','save-lab/team-assistant/bin/PeerBridge-overlay-r5.exe','save-lab/team-assistant/bin/OverlayHost-columns-r6.exe','save-lab/team-assistant/bin/Steamworks.NET.dll','save-lab/team-assistant/bin/steam_api64.dll','save-lab/manual-steam-collector/web_listener.py','save-lab/manual-steam-collector/decode_result_trace.ps1','relic-lab/data/relic-runtime.json.gz']
 
  required.append('save-lab/team-assistant/bin/黑夜君临出击档案-游戏连接.exe')
 
