@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "revision": 104,
+  "revision": 106,
   "styleCatalog": {
     "magic": [
       "兽爪",
@@ -1814,14 +1814,44 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "生命力耐力转集中力",
+              "name": "开局炎击/决心/属性攻击附加",
               "minimum": 1,
               "source": "遗物",
               "mode": "total",
               "words": [
-                "【复仇者】提升生命力耐力但降低集中力"
+                "武器战技改为炎击",
+                "武器战技改为决心",
+                "出击时的武器附加魔力属性攻击力",
+                "出击时的武器附加火属性攻击力",
+                "出击时的武器附加雷属性攻击力",
+                "出击时的武器附加圣属性攻击力"
               ]
             },
+            {
+              "kind": "terms",
+              "name": "美甲攻击力",
+              "minimum": 2,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "提升属性",
+                "提升魔力"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 790,
+          "roles": [
+            "复仇者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
             {
               "kind": "terms",
               "name": "开局炎击/决心/属性攻击附加",
@@ -1835,6 +1865,16 @@
                 "出击时的武器附加火属性攻击力",
                 "出击时的武器附加雷属性攻击力",
                 "出击时的武器附加圣属性攻击力"
+              ]
+            },
+            {
+              "kind": "terms",
+              "name": "【复仇者】生命转职",
+              "minimum": 1,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "【复仇者】提升生命力"
               ]
             }
           ],

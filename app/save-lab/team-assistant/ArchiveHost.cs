@@ -19,6 +19,12 @@ class ArchiveHost : Form {
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr handle);
+ [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr handle,int command);
+ [DllImport("user32.dll")] static extern bool BringWindowToTop(IntPtr handle);
+ [DllImport("user32.dll")] static extern bool IsIconic(IntPtr handle);
+ [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr handle,IntPtr processId);
+ [DllImport("user32.dll")] static extern bool AttachThreadInput(uint attach,uint attachTo,bool enable);
+ [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
  [DllImport("shell32.dll")] static extern int SetCurrentProcessExplicitAppUserModelID(string id);
  static void Send(string json){Console.WriteLine(json);Console.Out.Flush();}
  bool Trusted(string url){
@@ -35,7 +41,17 @@ class ArchiveHost : Form {
  void Reveal(){
   if(!Visible)Show();
   if(WindowState==FormWindowState.Minimized)WindowState=restore;
-  Activate();SetForegroundWindow(Handle);
+  // Windows blocks cross-process focus while the game owns the foreground,
+  // leaving only a flashing taskbar button. Share the foreground thread's
+  // input state briefly so the restore and activation are accepted.
+  IntPtr foreground=GetForegroundWindow();
+  uint self=GetCurrentThreadId(),other=foreground==IntPtr.Zero?0:GetWindowThreadProcessId(foreground,IntPtr.Zero);
+  bool attached=other!=0&&other!=self&&AttachThreadInput(other,self,true);
+  try{
+   ShowWindow(Handle,IsIconic(Handle)?9:5); // SW_RESTORE : SW_SHOW
+   BringWindowToTop(Handle);SetForegroundWindow(Handle);Activate();
+  }finally{if(attached)AttachThreadInput(other,self,false);}
+  if(GetForegroundWindow()!=Handle){TopMost=true;TopMost=false;SetForegroundWindow(Handle);}
  }
  void Quit(){Send("{\"action\":\"quit\"}");}
  public ArchiveHost(string url,string eventName){
