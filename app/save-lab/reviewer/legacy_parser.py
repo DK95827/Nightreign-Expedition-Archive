@@ -1,6 +1,6 @@
-"""Read-only pre-DLC battle records. Never changes a source save."""
+"""Read-only battle records from legacy-layout saves. Never changes a source save."""
 import collections,datetime,hashlib,struct,zlib
-from save_importer import _decrypt_entry,parse_payload,convert_player,BOSS_TEXT
+from save_importer import _decrypt_entry,parse_payload,convert_player,BOSS_TEXT,LEGACY_NO_RELIC_STATUS,match_time
 from import_scope import eligible_summary
 
 def decrypt_entries(raw):
@@ -38,7 +38,7 @@ def parse_legacy_entries(meta,result,sha,limit=None,skip_matches=None,scope=None
  scores={s:layout_score(s) for s in (1728,1872)}
  if not max(scores.values()) or len(set(scores.values()))==1:raise ValueError('无法唯一识别旧/新摘要步长 '+str(scores))
  stride=max(scores,key=scores.get)
- counters=collections.Counter();issues=[];records=[];details=collections.defaultdict(list)
+ counters=collections.Counter();issues=[];records=[];details=collections.defaultdict(list);invalid_ids=set()
  selected=None
  if limit is not None:
   slots=[]
@@ -83,12 +83,13 @@ def parse_legacy_entries(meta,result,sha,limit=None,skip_matches=None,scope=None
   if len(s)!=stride:raise ValueError('摘要区域不完整')
   sv,seq,ft=struct.unpack_from('<IIQ',s,8)
   if not ft:continue
+  issue_date=match_time(ft)
   if sv not in (7,8,9):counters['unsupportedSummary']+=1;continue
   counters['summarySlots']+=1
-  try:info,excluded=eligible_summary(s,scope)
-  except ValueError as e:counters['skippedInvalid']+=1;issues.append({'slot':index,'reason':str(e)});continue
-  if excluded:counters[excluded]+=1;continue
   key=f'{ft}-{seq}'
+  try:info,excluded=eligible_summary(s,scope)
+  except ValueError as e:counters['skippedInvalid']+=1;issues.append({'slot':index,'matchId':key,'date':issue_date,'reason':str(e)});invalid_ids.add(key);continue
+  if excluded:counters[excluded]+=1;continue
   if key in skip_matches:counters['alreadyKnownSkipped']+=1;continue
   try:
    candidates=details.get(seq,[])
@@ -97,20 +98,22 @@ def parse_legacy_entries(meta,result,sha,limit=None,skip_matches=None,scope=None
    elif len(candidates)==1:candidate=candidates[0]
    else:raise ValueError('未找到唯一的同序号详细结果')
    detail_slot,pv,d=candidate
-   if pv>=9:counters['postDlc']+=1;continue
-   if sv>=9:raise ValueError('新版摘要配旧版结果，跨代配对不纳入旧版库')
-   if pv!=8:raise ValueError('旧结果版本'+str(pv)+'没有已验证的完整遗物结构')
+   if pv not in (7,8,9):raise ValueError('旧结果版本'+str(pv)+'暂不支持')
    players=[p for p in parse_payload(s,d) if p['seat'] in info['seats']]
-   if any(p['relic_status']!='已提取' or len(p['relics'])!=6 for p in players):raise ValueError('在场玩家遗物未完整解析')
+   if pv==7:
+    if any(p['relic_status']!=LEGACY_NO_RELIC_STATUS for p in players):raise ValueError('旧版结果遗物状态异常')
+   elif any(p['relic_status']!='已提取' or len(p['relics'])!=6 for p in players):raise ValueError('在场玩家遗物未完整解析')
    date=datetime.datetime(1601,1,1)+datetime.timedelta(microseconds=ft//10)
    if not 2000<=date.year<=2100:raise ValueError('记录时间异常')
-   if s[54]>=8 or s[55] not in (0,1):raise ValueError('旧版本夜王或永夜标记异常')
+   if s[54]>=10 or s[55] not in (0,1):raise ValueError('夜王或永夜标记异常')
    common={'key':key,'date':date.isoformat(' ',timespec='milliseconds'),'boss':('永夜' if s[55] else '')+BOSS_TEXT[str(131050+s[54])],
     'depth':info['depth'],'mode':info['mode'],'modeName':info['modeName'],'playerCount':info['playerCount'],'win':bool(s[52]),'durationMs':struct.unpack_from('<I',s,24)[0],'minutes':round(struct.unpack_from('<I',s,24)[0]/60000,3),'sha256':sha}
    people=[convert_player(common,p) for p in players]
-   for r in people:r['legacyFormat']={'summaryLayout':layout,'summaryVersion':sv,'resultVersion':pv,'summarySlot':index,'resultSlot':detail_slot,'summaryStride':stride}
+   if sv<9:
+    for r in people:r['legacyFormat']={'summaryLayout':layout,'summaryVersion':sv,'resultVersion':pv,'summarySlot':index,'resultSlot':detail_slot,'summaryStride':stride}
+   if pv==7:counters['legacyNoRelicMatches']+=1
    records.extend(people);counters['eligibleMatches']+=1
    if detail_slot!=index:counters['repairedSlotPairs']+=1
   except (ValueError,KeyError,struct.error,zlib.error,OverflowError) as e:
-   counters['skippedInvalid']+=1;issues.append({'slot':index,'matchId':key,'reason':str(e)})
- return records,{'sha256':sha,'summaryLayout':layout,'summaryStride':stride,'strideScores':scores,**counters,'issues':issues}
+   counters['skippedInvalid']+=1;issues.append({'slot':index,'matchId':key,'date':issue_date,'reason':str(e)});invalid_ids.add(key)
+ return records,{'sha256':sha,'summaryLayout':layout,'summaryStride':stride,'strideScores':scores,**counters,'issues':issues,'invalidIds':sorted(invalid_ids)}

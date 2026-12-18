@@ -58,6 +58,7 @@ def unified(config):
  result=copy.deepcopy(config);cells={}
  result.setdefault('settings',{}).setdefault('suspectedMissing',1)
  result['settings'].setdefault('suspectedMinFullRelics',0)
+ result['settings'].setdefault('excludeNormalMode',True)
  result.setdefault('conditionalGrants',[])
  for cell in result.get('cells',[]):
   if not isinstance(cell,dict):raise ValueError('规则格子格式无效')
@@ -107,6 +108,7 @@ def validate(config):
  settings=config.get('settings',{})
  if type(settings.get('suspectedMissing',1)) is not int or not 0<=settings.get('suspectedMissing',1)<=18:raise ValueError('疑似CE缺口须为0～18的整数')
  if type(settings.get('suspectedMinFullRelics',0)) is not int or not 0<=settings.get('suspectedMinFullRelics',0)<=6:raise ValueError('三有效遗物最低数量须为0～6的整数')
+ if type(settings.get('excludeNormalMode',True)) is not bool:raise ValueError('普通模式是否参与判断须为开关')
  if any(type(settings.get(k)) is not bool for k in ('officialConflicts','requireThree')):raise ValueError('有效词条检查设置无效')
  exceptions=config.get('foundExceptions',[])
  if not isinstance(exceptions,list) or len(exceptions)>300:raise ValueError('找到类有效词条例外最多300条')
@@ -144,6 +146,9 @@ def save(config,expected):
    if expected!=digest(old):raise ValueError('其他页面已修改规则，请重新打开；未覆盖其修改')
    backup=p.parent/'backups';backup.mkdir(exist_ok=True)
    (backup/('effective-rules-'+uuid.uuid4().hex+'.json')).write_text(json.dumps(old,ensure_ascii=False,indent=2),'utf8')
+   for stale in sorted(backup.glob('effective-rules-*.json'),key=lambda f:f.stat().st_mtime_ns,reverse=True)[5:]:
+    try:stale.unlink()
+    except OSError:pass
    result=copy.deepcopy(config);result['revision']=old.get('revision',0)+1
    temp=p.with_suffix('.'+uuid.uuid4().hex+'.tmp');temp.write_text(json.dumps(result,ensure_ascii=False,indent=2),'utf8');temp.replace(p);_cache.clear()
    return result
@@ -192,9 +197,13 @@ def evaluate(record,audit=None,tags=None,config=None):
   tags=classify_record(record)['tags']
  styles=plain_tags(tags,role);(rules,rule_version)=prepare(config);items={q.get('slot'):q for q in (audit or {}).get('items',[])}
  profiles=activation()['effects'];seen={};occurrences=[];complete=True;stones=0;nonofficial=0;slots=set()
+ mode=record.get('mode',2 if record.get('depth',0)>0 else 1);deep_mode=mode==2
+ def active_relic(stone):
+  slot=stone.get('slot')
+  return deep_mode or (type(slot) is int and 1<=slot<=3)
  present=set()
  for stone in record.get('relics',[]):
-  if stone.get('empty') or stone.get('unavailable'):continue
+  if stone.get('empty') or stone.get('unavailable') or not active_relic(stone):continue
   present.update(positive_ids(stone,preserve_order=True,require_three=False) or [])
   present.update(eid for eid in stone.get('negativeEffectIds',[]) if type(eid) is int)
  grants={}
@@ -208,10 +217,15 @@ def evaluate(record,audit=None,tags=None,config=None):
    for target in grant_targets(row):grants.setdefault(target,[]).append(row.get('name') or '词条搭配')
  for q in sorted(record.get('relics',[]),key=lambda q:q.get('slot',99)):
   slot=q.get('slot')
+  if not deep_mode and type(slot) is int and slot>3:continue
   if type(slot) is not int or slot not in range(1,7) or slot in slots:complete=False;continue
   slots.add(slot)
   if q.get('unavailable'):complete=False;continue
-  if q.get('empty'):continue
+  if q.get('empty'):
+   if slot<=3:
+    nonofficial+=3
+    for order in range(1,4):occurrences.append({'slot':slot,'order':order,'effectId':None,'name':'空缺正面词条','official':False,'effective':False,'matchedStyles':[],'reasons':['普通遗物槽为空'],'conflictWith':None,'evidence':[]})
+   continue
   official=is_official(q,items.get(slot));ids=positive_ids(q,preserve_order=True,require_three=False)
   if ids is None:
    complete=False
@@ -235,7 +249,8 @@ def evaluate(record,audit=None,tags=None,config=None):
    participates=not official or config['settings']['officialConflicts']
    if compatible and not conflict and participates:
     for group in groups:seen[group]={'slot':slot,'order':order,'effectId':eid}
-   matched=[s for s in styles if found_scope_allowed(eid,role,s,config) and cell_allowed(rules.get((eid,'all'),[]),role,s)]
+   if styles:matched=[s for s in styles if found_scope_allowed(eid,role,s,config) and cell_allowed(rules.get((eid,'all'),[]),role,s)]
+   else:matched=['通用／角色'] if cell_allowed(rules.get((eid,'all'),[]),role,'*') else []
    reasons=[]
    if not compatible:reasons.append('角色不适用：'+str(profile['role']))
    if conflict:reasons.append('重复／互斥失效：先出现于遗物'+str(conflict['slot'])+'第'+str(conflict['order'])+'条')
@@ -249,10 +264,11 @@ def evaluate(record,audit=None,tags=None,config=None):
   if not official:
    for order in range(len(ids)+1,4):occurrences.append({'slot':slot,'order':order,'effectId':None,'name':'空缺正面词条','official':False,'effective':False,'matchedStyles':[],'reasons':['正面词条空缺'],'conflictWith':None,'evidence':[]})
  candidates=[o for o in occurrences if not o['official']];valid=sum(o['effective'] for o in candidates)
- perfect=bool(config['enabled'] and complete and stones and (styles or grants) and valid==nonofficial)
  full_stones=sum(len(group)==3 and all(o['effective'] for o in group) for slot in {o['slot'] for o in candidates} for group in [[o for o in candidates if o['slot']==slot]])
  missing=nonofficial-valid;threshold=config['settings'].get('suspectedMissing',1);minimum_full=config['settings'].get('suspectedMinFullRelics',0)
- suspected=bool(config['enabled'] and complete and stones and (styles or grants) and 0<missing<=threshold and full_stones>=minimum_full)
+ mode_ok=not(config['settings'].get('excludeNormalMode',True) and mode!=2)
+ perfect=bool(mode_ok and stones>=2 and complete and (styles or grants or valid) and valid==nonofficial)
+ suspected=bool(mode_ok and complete and stones and (styles or grants or valid) and 0<missing<=threshold and full_stones>=minimum_full)
  return {'perfect':perfect,'suspected':suspected,'suspectedMissing':threshold,'fullEffectiveRelics':full_stones,'suspectedMinFullRelics':minimum_full,'complete':complete,'styles':styles,'total':nonofficial,'effective':valid,'ineffective':missing,
          'nonOfficialCount':stones,'occurrences':occurrences,'ruleVersion':rule_version,
-         'reason':f'非官方遗物有效正面词条 {valid}/{nonofficial}；三有效遗物 {full_stones} 颗（疑似CE至少 {minimum_full} 颗）'+('；原始数据不完整或生效规则尚未核实' if not complete else '')+('；没有流派标签' if not styles and not grants else '')}
+          'reason':f'非官方遗物有效正面词条 {valid}/{nonofficial}；三有效遗物 {full_stones} 颗（疑似CE至少 {minimum_full} 颗）'+('；完美遗物至少需要 2 颗非官方遗物' if stones<2 else '')+('；普通模式不参与完美／疑似CE判断' if not mode_ok else '')+('；原始数据不完整或生效规则尚未核实' if not complete else '')+('；无流派标签（按角色通用词条计）' if not styles and not grants else '')}

@@ -14,7 +14,7 @@ CE = {'未判断': ('unknown', False), '非CE': ('clean', False), 'CE': ('ce', F
 
 class ReviewDialog:
     def __init__(self, app):
-        self.app = app; self.window = tk.Toplevel(app.root); self.window.title('局内审核 · 与网页共享')
+        self.app = app; self.window = tk.Toplevel(app.root); self.window.title('局内审核 · 与主窗口共享')
         self.window.geometry('650x700'); self.window.minsize(600, 600)
         self.observation = copy.deepcopy(app.build_observation())
         self.owner = self.observation['snapshot']['ownerSteamId']; self.mid = self.observation['snapshot']['result']['record']['id']
@@ -113,8 +113,8 @@ class ReviewDialog:
             widget.delete('1.0', 'end'); widget.insert('1.0', value)
         self.identity.set(meta['name'] + ' · ' + meta['role'] + '\nSteamID：' + (sid or '尚未对应；确认后会补入') + ('\n自动非法/暗改CE不能降为非CE。' if automatic else ''))
         self.baseline = self.current_values()
-        self.status.set(('网页已有修改冲突，请核对后保存。' + self.state['round']['error']) if self.state['round']['state'] == 'conflict' else
-                        '已归档，修改会直接写入网页。' if self.state['round']['state'] == 'archived' else '局内审核暂存中，尚不计入统计。')
+        self.status.set(('主窗口已有修改冲突，请核对后保存。' + self.state['round']['error']) if self.state['round']['state'] == 'conflict' else
+                        '已自动录入，修改会直接写入主窗口。' if self.state['round']['state'] == 'archived' else '局内审核暂存中，尚不计入统计。')
         if queued and queued['state'] == 'blocked': self.status.set('上次暂存未合并：' + queued['error'] + '。核对后重新保存。')
     def draw_tags(self):
         for widget in self.tag_frame.winfo_children(): widget.destroy()
@@ -163,7 +163,7 @@ class ReviewDialog:
         self.state = state
         if self.person:
             self.person = next((p for p in state['players'] if p['person']['seat'] == self.person['person']['seat']), self.person)
-        self.status.set('已写入共享数据库' + ('，完整战果已归档。' if state['round']['state'] == 'archived' else '，等待战后归档。'))
+        self.status.set('已写入共享数据库' + ('，完整战果已自动录入。' if state['round']['state'] == 'archived' else '，等待战后自动录入。'))
     def close(self):
         if self.person and not self.save(quiet=True): return
         if self in self.app.review_windows: self.app.review_windows.remove(self)

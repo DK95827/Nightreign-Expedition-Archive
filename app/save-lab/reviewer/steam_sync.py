@@ -9,8 +9,12 @@ def state_dir():
  return Path(os.environ.get('NIGHTREIGN_MANUAL_STEAM_STATE',str(Path(session)/'extra/manual-steam' if session else Path(os.environ['LOCALAPPDATA'])/'NightreignManualSteam')))
 
 def read(path,default):
- try:return json.loads(path.read_text('utf8'))
- except (OSError,ValueError):return default
+ for attempt in range(3):
+  try:return json.loads(path.read_text('utf8'))
+  except FileNotFoundError:return default
+  except (OSError,ValueError):
+   if attempt==2:return default
+   time.sleep(.005)
 
 def alive(pid):
  if not pid:return False

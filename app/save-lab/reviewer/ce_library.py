@@ -266,13 +266,14 @@ def collect(record,source_id,source_label='',audit=None,perfect=False,manual=Fal
   if changed:_bump(c)
   return {key:counts[key] for key in ('added','updated','skipped')}
 
-def evaluate(record,audit=None,current=None,tags=None):
+def evaluate(record,audit=None,current=None,tags=None,marking=None):
  audit=inspect_record(record) if audit is None else audit
  current=snapshot() if current is None else current;settings=dict(current['settings'])
  from effective_rules import evaluate as effective_evaluate
  effective=effective_evaluate(record,audit,tags=tags)
  from ce_marking import flags,audit_flags
- marking=flags();raw_illegal=bool(audit.get('illegalCe'));raw_visible=bool(audit.get('visibleIllegalCe',raw_illegal))
+ if marking is None:marking=flags()
+ raw_illegal=bool(audit.get('illegalCe'));raw_visible=bool(audit.get('visibleIllegalCe',raw_illegal))
  marks=audit_flags(audit,marking)
  raw_perfect=bool(effective['perfect'] and not raw_visible)
  raw_suspected=bool(effective.get('suspected') and not raw_illegal and not raw_perfect)

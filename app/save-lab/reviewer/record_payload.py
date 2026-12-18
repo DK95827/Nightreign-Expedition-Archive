@@ -1,6 +1,7 @@
 """Pure battle-record decoding, without loading historical analysis snapshots."""
 import struct,collections
 from relic_legality import TEXT,PARAMS as PARAM
+from legacy_versions import LEGACY_NO_RELIC_STATUS
 
 def valid_group(data, offset):
  for j in range(6):
@@ -45,14 +46,21 @@ def parse_payload(s,d):
  starts=[]
  result_version=struct.unpack_from('<I',d)[0]
  if pair_valid and result_version>=8:
-  for p in range(len(d)-167):
-   if d[p+3]==128 and valid_group(d,p) and(not starts or p>=starts[-1]+168):starts.append(p)
-  if len(starts)==2 and d[-168:]==b'\xff'*168:starts.append(len(d)-168)
+  if result_version==8:
+   p=8
+   while p<=len(d)-168:
+    if valid_group(d,p):starts.append(p);p+=168
+    else:p+=1
+  else:
+   for p in range(len(d)-167):
+    if d[p+3]==128 and valid_group(d,p) and(not starts or p>=starts[-1]+168):starts.append(p)
+   if len(starts)==2 and d[-168:]==b'\xff'*168:starts.append(len(d)-168)
  # Solo/duo results may retain three tail groups with empty absent slots.
  if pair_valid and result_version>=8 and len(d)>=504:
   tail=[len(d)-504+j*168 for j in range(3)]
   if all(valid_group(d,p) for p in tail):starts=tail
  status='已提取' if len(starts)==3 and starts[-1]+168==len(d) else f'结果版本{result_version}未定位完整三组遗物'
+ if pair_valid and result_version==7:status=LEGACY_NO_RELIC_STATUS
  if not pair_valid:status='摘要与详细结果的对局序号不一致，遗物已隔离，待核验'
  if status!='已提取':starts=[]
  players=[]

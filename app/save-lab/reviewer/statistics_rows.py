@@ -22,11 +22,12 @@ def build(module,records,edits):
              library=module.LIBRARY_KIND,libraryName=module.LIBRARY_TITLE)
   confirmed=module.normalize_tags(json.loads(saved.get('confirmed_tags','[]')),r['alias'])
   row['reviewed']=bool(row['tags']) and all(tag in confirmed for tag in row['tags'])
-  editable=ce_tags.resolve(initials.get(r['id'],{}),saved)
+  initial=initials.get(r['id'],{})
+  editable=ce_tags.resolve(initial,saved)
   checked=r.get('relicAudit') or {}
   if checked.get('version')!=version:checked=audit(r)
   from ce_marking import audit_flags
-  marks=audit_flags(checked);illegal=marks['visibleIllegalCe'];dark=marks['darkModifiedCe']
+  marks=audit_flags(checked,initial.get('marking') if isinstance(initial,dict) else None);illegal=marks['visibleIllegalCe'];dark=marks['darkModifiedCe']
   perfect=editable['perfect'];suspected=editable['suspected'] and not illegal and not dark
   from ce_labels import kind as ce_kind,LABELS
   primary=ce_kind(illegal=illegal,perfect=perfect,dark=dark,suspected=suspected);kinds=[LABELS[primary]] if primary else []

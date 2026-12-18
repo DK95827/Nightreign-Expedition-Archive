@@ -14,7 +14,7 @@ function resetPlayerEditor(row){
 async function loadPlayerList(){const data=await api('/api/player-library');playerListState.players=data.players;playerListState.path=data.path;renderPlayerList();}
 async function openPlayerLibrary(){await flush();if($('dataManagementDialog')?.open)$('dataManagementDialog').close();$('playerLibraryDialog').showModal();resetPlayerEditor();try{await loadPlayerList()}catch(e){$('playerLibraryMessage').textContent=e.message}}
 $('openPlayerLibrary').onclick=()=>openPlayerLibrary().catch(e=>toast(e.message));$('closePlayerLibrary').onclick=()=>$('playerLibraryDialog').close();
-$('playerSearch').oninput=renderPlayerList;$('playerStatusFilter').onchange=renderPlayerList;$('newPlayerEntry').onclick=()=>resetPlayerEditor();
+$('playerSearch').oninput=renderPlayerList;$('playerStatusFilter').onchange=renderPlayerList;
 $('resolvePlayer').onclick=async()=>{const button=$('resolvePlayer');button.disabled=true;$('playerLibraryMessage').textContent='正在解析Steam账号…';try{const p=await api('/api/player-library/resolve',{value:$('playerSteamId').value});$('playerSteamId').value=p.steamId;if(p.name&&!$('playerName').value)$('playerName').value=p.name;renderPlayerList()}catch(e){$('playerLibraryMessage').textContent=e.message}finally{button.disabled=false}};
 $('playerLibraryForm').onsubmit=async e=>{
  e.preventDefault();if(playerListState.busy)return;playerListState.busy=true;$('savePlayerEntry').disabled=true;
@@ -29,24 +29,42 @@ $('playerLibraryList').onclick=async e=>{
  try{if(button.dataset.playerAction==='delete')await api('/api/player-library/delete',{steamId:id});else await api('/api/player-library/save',{...p,enabled:!p.enabled,preferencesOnly:true});await loadPlayerList();resetPlayerEditor()}catch(err){$('playerLibraryMessage').textContent=err.message}finally{playerListState.busy=false;button.disabled=false}
 };
 $('exportPlayerLibrary').onclick=async()=>{try{await loadPlayerList();const blob=new Blob([JSON.stringify({schemaVersion:2,players:playerListState.players.filter(p=>playerKinds(p).length||p.notes?.trim())},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Nightreign-玩家标记.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){$('playerLibraryMessage').textContent=e.message}};
-function playerKinds(p){return [...new Set([...(Array.isArray(p.ceKinds)?p.ceKinds:[]),p.ceKind||p.status,...(p.sourceRecords||[]).map(r=>r.ceKind||r.status)].map(k=>k==='order'?'illegal':k).filter(k=>['illegal','perfect','dark','ce'].includes(k)))]}
+function playerKinds(p){return [...new Set([...(Array.isArray(p.ceKinds)?p.ceKinds:[]),p.ceKind||p.status,...(p.sourceRecords||[]).map(r=>r.ceKind||r.status)].map(k=>k==='order'?'illegal':k).filter(k=>['illegal','perfect_dark','dark','perfect','ce'].includes(k)))]}
 const playerImportState={rows:[],files:[]};
 function selectedPlayerImport(){return {ceKinds:[...$('playerImportKinds').querySelectorAll('input:checked')].map(e=>e.value),notes:[...$('playerImportNotes').querySelectorAll('input:checked')].map(e=>e.value)}}
 function updatePlayerImportPreview(){const selected=selectedPlayerImport(),kinds=new Set(selected.ceKinds),notes=new Set(selected.notes),matches=playerImportState.rows.filter(p=>playerKinds(p).some(k=>kinds.has(k))||(p.notes||'').split(/\s+/).some(t=>notes.has(t)));$('playerImportPreview').textContent=`将合并 ${new Set(matches.map(p=>p.steamId)).size} 个账号的所选内容；未勾选的标签和标注不会导入，本库已有内容保留。`;$('confirmPlayerImport').disabled=!matches.length}
-$('importPlayerLibrary').onclick=()=>$('playerLibraryFile').click();
-$('playerLibraryFile').onchange=async e=>{try{const files=[...e.target.files];if(!files.length)return;if(files.length>100)throw Error('一次最多选择100个文件');let rows=[];
- for(const file of files){let data;try{data=JSON.parse(await file.text())}catch{throw Error(file.name+'：不是有效JSON文件')};let list=Array.isArray(data.players)?data.players:data.players&&typeof data.players==='object'?Object.values(data.players):null;if(!list)throw Error(file.name+'：没有玩家标记列表');
- list=list.map(p=>({...p,notes:data.accountPreferences?.[p.steamId]?.notes??p.notes??''}));
- for(const [steamId,prefs] of Object.entries(data.accountPreferences||{}))if(!list.some(p=>p.steamId===steamId)&&prefs.notes?.trim())list.push({steamId,name:prefs.name||'',notes:prefs.notes,ceKind:'',status:''});rows.push(...list);
- }
- if(rows.length>50000)throw Error('一次最多处理50000条记录');playerImportState.rows=rows;playerImportState.files=files.map(f=>f.name);
- const kinds=new Set(rows.flatMap(playerKinds)),notes=[...new Set(rows.flatMap(p=>(p.notes||'').split(/\s+/).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
- const option=(value,label)=>`<label class="player-import-option"><input type="checkbox" value="${esc(value)}" checked><span>${esc(label)}</span></label>`;
- $('playerImportKinds').innerHTML=[['illegal','非法CE'],['perfect_dark','完美CE'],['perfect','完美遗物'],['dark','暗改CE'],['ce','疑似CE']].filter(([k])=>kinds.has(k)).map(([k,v])=>option(k,v)).join('')||'<span class="hint">无CE标签</span>';
- $('playerImportNotes').innerHTML=notes.map(n=>option(n,n)).join('')||'<span class="hint">无自定义标注</span>';
- $('playerImportSummary').textContent=`已读取 ${files.length} 个文件、${rows.length} 条账号记录。相同SteamID自动合并，CE显示优先级最高的一项，不同标注用空格连接。`;
- updatePlayerImportPreview();$('playerImportDialog').showModal();
- }catch(err){$('playerLibraryMessage').textContent=err.message}finally{e.target.value=''}};
+function loadPlayerImportItems(items){
+ try{
+  if(!Array.isArray(items)||!items.length)return;
+  if(items.length>100)throw Error('一次最多选择100个文件');
+  let rows=[];
+  for(const item of items){
+   let data;try{data=JSON.parse(String(item.text||''))}catch{throw Error((item.name||'文件')+'：不是有效JSON文件')};
+   let list=Array.isArray(data.players)?data.players:data.players&&typeof data.players==='object'?Object.values(data.players):null;
+   if(!list)throw Error((item.name||'文件')+'：没有玩家标记列表');
+   list=list.map(p=>({...p,notes:data.accountPreferences?.[p.steamId]?.notes??p.notes??''}));
+   for(const [steamId,prefs] of Object.entries(data.accountPreferences||{}))if(!list.some(p=>p.steamId===steamId)&&prefs.notes?.trim())list.push({steamId,name:prefs.name||'',notes:prefs.notes,ceKind:'',status:''});
+   rows.push(...list);
+  }
+  if(rows.length>50000)throw Error('一次最多处理50000条记录');
+  playerImportState.rows=rows;playerImportState.files=items.map(f=>f.name||'');
+  const kinds=new Set(rows.flatMap(playerKinds)),notes=[...new Set(rows.flatMap(p=>(p.notes||'').split(/\s+/).filter(Boolean)))].sort((a,b)=>a.localeCompare(b,'zh-CN'));
+  const option=(value,label)=>`<label class="player-import-option"><input type="checkbox" value="${esc(value)}" checked><span>${esc(label)}</span></label>`;
+  $('playerImportKinds').innerHTML=[['illegal','非法CE'],['perfect_dark','完美CE'],['perfect','完美遗物'],['dark','暗改CE'],['ce','疑似CE']].filter(([k])=>kinds.has(k)).map(([k,v])=>option(k,v)).join('')||'<span class="hint">无CE标签</span>';
+  $('playerImportNotes').innerHTML=notes.map(n=>option(n,n)).join('')||'<span class="hint">无自定义标注</span>';
+  $('playerImportSummary').textContent=`已读取 ${items.length} 个文件、${rows.length} 条账号记录。相同SteamID自动合并，CE显示优先级最高的一项，不同标注用空格连接。`;
+  updatePlayerImportPreview();$('playerImportDialog').showModal();
+ }catch(err){$('playerLibraryMessage').textContent=err.message}
+}
+$('importPlayerLibrary').onclick=()=>{
+ if(window.chrome?.webview)window.chrome.webview.postMessage({action:'choosePlayerLibraryFiles'});
+ else $('playerLibraryFile').click();
+};
+window.chrome?.webview?.addEventListener('message',({data})=>{
+ if(data?.playerLibraryFilesError)$('playerLibraryMessage').textContent=data.playerLibraryFilesError;
+ else if(Array.isArray(data?.playerLibraryFiles)&&data.playerLibraryFiles.length)loadPlayerImportItems(data.playerLibraryFiles);
+});
+$('playerLibraryFile').onchange=async e=>{try{const files=[...e.target.files];if(!files.length)return;if(files.length>100)throw Error('一次最多选择100个文件');const items=[];for(const file of files)items.push({name:file.name,text:await file.text()});loadPlayerImportItems(items)}catch(err){$('playerLibraryMessage').textContent=err.message}finally{e.target.value=''}};
 $('playerImportKinds').onchange=$('playerImportNotes').onchange=updatePlayerImportPreview;
 $('playerImportAll').onclick=()=>{document.querySelectorAll('#playerImportDialog input[type=checkbox]').forEach(e=>e.checked=true);updatePlayerImportPreview()};
 $('playerImportNone').onclick=()=>{document.querySelectorAll('#playerImportDialog input[type=checkbox]').forEach(e=>e.checked=false);updatePlayerImportPreview()};

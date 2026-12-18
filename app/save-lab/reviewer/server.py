@@ -5,7 +5,7 @@ from urllib.parse import urlsplit,parse_qs,unquote,urlencode
 import time
 import argparse,json,sqlite3,datetime,hashlib,io,csv,socket,threading,webbrowser,urllib.request,sys,traceback,contextlib,importlib.util,copy
 ROOT=Path(__file__).resolve().parent
-LIBRARY_KIND='current';LIBRARY_TITLE='现有库';OTHER_LIBRARY=None;PARENT_LIBRARY=None
+LIBRARY_KIND='current';LIBRARY_TITLE='主库';OTHER_LIBRARY=None;PARENT_LIBRARY=None
 import os
 DEFAULT_DATA=Path(os.environ.get('NIGHTREIGN_MAIN_DATA',ROOT/'data'))
 LEGACY_ROOT=Path(os.environ.get('NIGHTREIGN_LEGACY_ROOT',ROOT.parent/'legacy-library'))
@@ -15,6 +15,7 @@ from ce_consistency import ce_conflicts,group_members
 from statistics_report import build_report,export_bundle,export_workbook,personnel_rows,csv_content,filter_records_by_date,statistics_selection
 from battle_outcome import is_interrupted,outcome
 from style_classifier import RULESET_VERSION,ruleset_version
+from legacy_versions import is_legacy_result
 BASE_DATA=json.loads((DEFAULT_DATA/'records.json').read_text('utf8'));DATA=list(BASE_DATA);BYID={r['id']:r for r in DATA}
 from source_metadata import load as load_source_metadata
 repaired_matches,legacy_roster,steam_map=load_source_metadata(ROOT)
@@ -54,6 +55,7 @@ def initialize():
   c.execute('CREATE TABLE IF NOT EXISTS excluded_records (id TEXT PRIMARY KEY,reason TEXT NOT NULL,created TEXT NOT NULL)')
   c.execute('CREATE TABLE IF NOT EXISTS app_settings (key TEXT PRIMARY KEY,value TEXT NOT NULL,updated TEXT NOT NULL)')
   c.execute('CREATE TABLE IF NOT EXISTS library_registry (id TEXT PRIMARY KEY,name TEXT NOT NULL,format TEXT NOT NULL,created TEXT NOT NULL)')
+  c.execute('CREATE TABLE IF NOT EXISTS library_matches (match_id TEXT NOT NULL,library_id TEXT NOT NULL,created TEXT NOT NULL,PRIMARY KEY(match_id,library_id))')
   c.execute('CREATE TABLE IF NOT EXISTS deleted_libraries (id TEXT PRIMARY KEY,name TEXT NOT NULL,deleted TEXT NOT NULL,backup TEXT NOT NULL)')
   c.execute('CREATE TABLE IF NOT EXISTS library_operations (id TEXT PRIMARY KEY,kind TEXT NOT NULL,source_library TEXT NOT NULL,target_library TEXT NOT NULL,match_id TEXT NOT NULL,state TEXT NOT NULL,payload TEXT NOT NULL)')
   c.execute('CREATE TABLE IF NOT EXISTS system_initials (id TEXT PRIMARY KEY,tags TEXT NOT NULL,evidence TEXT NOT NULL,rule_version TEXT NOT NULL,updated TEXT NOT NULL)')
@@ -94,6 +96,10 @@ def initialize():
   for row in c.execute('SELECT key,updated FROM ce_conflict_dismissals WHERE member_ids=""').fetchall():
    members=group_members([{**r,'library':LIBRARY_KIND} for r in DATA if r['id'] not in imported or imported[r['id']]<=row['updated']],row['key'])
    c.execute('UPDATE ce_conflict_dismissals SET member_ids=? WHERE key=?',(json.dumps(sorted(members)),row['key']))
+ with connect() as c:
+  if not c.execute("SELECT 1 FROM app_settings WHERE key='library_memberships_v1'").fetchone():
+   c.executemany('INSERT OR IGNORE INTO library_matches VALUES (?,?,?)',[(mid,'current',now()) for mid in {r['matchId'] for r in DATA}])
+   c.execute("INSERT INTO app_settings VALUES ('library_memberships_v1','1',?)",(now(),))
 
 def dismissed_groups():
  with connect() as c:return {r['key']:json.loads(r['member_ids']) for r in c.execute('SELECT key,member_ids FROM ce_conflict_dismissals')}
@@ -158,33 +164,33 @@ def load_additions(record_ids=None):
  attach_loadouts(sys.modules[__name__],base)
  DATA=sorted((r for r in base.values() if r['matchId'] not in excluded and r['id'] not in excluded_ids),key=lambda r:(r['date'],-r['seat']),reverse=True);BYID={r['id']:r for r in DATA}
 
-def import_save(raw,filename,limit=None,selected_matches=None,parsed=None,retain_source=False,skip_record_ids=None,scope=None):
- from save_importer import parse_backup,validate_restored_records
- parser_kind=globals().get('PARSER_KIND','legacy' if LIBRARY_KIND=='legacy' else 'current')
- if parser_kind=='legacy':
-  from legacy_parser import parse_legacy_backup as parse_backup
- elif parser_kind=='auto':
-  from auto_save_parser import parse_backup
+def import_save(raw,filename,limit=None,selected_matches=None,parsed=None,retain_source=False,skip_record_ids=None,scope=None,library=None,source_sha=None,source_fingerprints=None,source_path=None):
+ from save_importer import validate_restored_records
+ from auto_save_parser import parse_backup
  from style_classifier import identify_new_record,RULESET_VERSION
- from recent_sync import get_config
  from import_scope import normalize as normalize_scope,accepts
- scope=normalize_scope(scope if scope is not None else get_config(sys.modules[__name__])['scope'])
- sha=hashlib.sha256(raw).hexdigest();import_token=sha if limit is None else sha+':recent:'+str(limit)
+ from delivery_config import get_import_config
+ from libraries import definitions,library_matches,invalidate_views
+ scope=normalize_scope(scope if scope is not None else get_import_config(sys.modules[__name__])['scope'])
+ target=library or LIBRARY_KIND
+ if target not in {d['id'] for d in definitions(sys.modules[__name__])}:raise ValueError('目标库不存在')
+ if source_sha is None:
+  if raw is None:raise ValueError('缺少存档内容与校验值')
+  source_sha=hashlib.sha256(raw).hexdigest()
+ sha=source_sha;import_token=sha if limit is None else sha+':recent:'+str(limit)
  if selected_matches is not None:
   if not isinstance(selected_matches,list) or not selected_matches or any(not isinstance(x,str) for x in selected_matches):raise ValueError('请选择要导入的对局')
   selected_matches=set(selected_matches);import_token=sha+':selection:'+hashlib.sha256(json.dumps(sorted(selected_matches)).encode()).hexdigest()
- import_token+=':loadouts-v1:scope:'+hashlib.sha256(json.dumps(scope,sort_keys=True).encode()).hexdigest()[:16]
- with LOCK,connect() as c:
-  prior=c.execute('SELECT report FROM save_imports WHERE sha=?',(import_token,)).fetchone()
-  if prior:
-   report=json.loads(prior['report']);report.update(detailSlotsDecoded=0,selectedSummarySlots=0) if limit is not None else None;return {**report,'addedMatches':0,'addedPeople':0,'addedIds':[],'updatedIds':[],'loadoutUpdates':0,'loadoutImprovements':0,'recognizedPeople':0,'unclassifiedPeople':0,'duplicateMatches':report.get('eligibleMatches',0)+report.get('alreadyKnownSkipped',0),'alreadyImported':True}
+ import_token+=':target:'+target+':loadouts-v1:scope:'+hashlib.sha256(json.dumps(scope,sort_keys=True).encode()).hexdigest()[:16]
  with connect() as c:skipped={q['match_id'] for q in c.execute('SELECT match_id FROM excluded_matches')}
  with connect() as c:excluded_ids={q['id'] for q in c.execute('SELECT id FROM excluded_records')}
  known=set(BYID)|excluded_ids
- from loadout_versions import fingerprints,unchanged,register,remember
- payload_fingerprints=fingerprints(raw)
- skipped.update(unchanged(sys.modules[__name__],payload_fingerprints))
- records,report=copy.deepcopy(parsed) if parsed is not None else parse_backup(raw,limit=limit,skip_matches=skipped,scope=scope)
+ from loadout_versions import fingerprints,register,remember
+ if source_fingerprints is None:payload_fingerprints=fingerprints(raw) if raw is not None else {}
+ else:payload_fingerprints=source_fingerprints
+ if parsed is not None:records,report=copy.deepcopy(parsed)
+ elif raw is not None:records,report=parse_backup(raw,limit=limit,skip_matches=skipped,scope=scope)
+ else:raise ValueError('缺少存档内容与预解析数据')
  records=[r for r in records if accepts(r,scope)]
  if selected_matches is not None:
   available={r['matchId'] for r in records}
@@ -198,23 +204,32 @@ def import_save(raw,filename,limit=None,selected_matches=None,parsed=None,retain
   fresh=[r for r in records if r['id'] not in existing and r['id'] not in excluded_ids and r['matchId'] not in excluded]
   report['excludedMatches']=len({r['matchId'] for r in records if r['matchId'] in excluded})
   for r in fresh:identify_new_record(r)
-  report.update(filename=filename,addedMatches=len({r['matchId'] for r in fresh}),addedPeople=len(fresh),addedIds=[r['id'] for r in fresh],duplicateMatches=len({r['matchId'] for r in records if all(r['matchId']+':'+str(seat) in existing for seat in range(1,r.get('playerCount',3)+1))})+report.get('alreadyKnownSkipped',0),alreadyImported=False,
-   classificationVersion=ruleset_version(),recognizedPeople=sum(bool(r['baseTags']) for r in fresh),unclassifiedPeople=sum(not r['baseTags'] for r in fresh))
+  classified=[r for r in fresh if not is_legacy_result(r)]
+  eligible=[r for r in records if r['id'] not in excluded_ids and r['matchId'] not in excluded]
+  eligible_matches={r['matchId'] for r in eligible}
+  target_before=library_matches(sys.modules[__name__],target)
+  new_target_matches=eligible_matches-target_before
+  added_ids=[r['id'] for r in eligible if r['matchId'] in new_target_matches]
+  report.update(filename=filename,sourcePath=source_path or filename,targetLibrary=target,addedMatches=len(new_target_matches),addedPeople=len(added_ids),addedIds=added_ids,duplicateMatches=len(eligible_matches & target_before),alreadyImported=False,
+   classificationVersion=ruleset_version(),classificationEligiblePeople=len(classified),recognizedPeople=sum(bool(r['baseTags']) for r in classified),unclassifiedPeople=sum(not r['baseTags'] for r in classified))
   backup()
   with connect() as c:
    for r in fresh:c.execute('INSERT INTO additional_records VALUES (?,?,?,?)',(r['id'],json.dumps(r,ensure_ascii=False),sha,now()))
-   c.execute('INSERT INTO save_imports VALUES (?,?,?,?)',(import_token,filename,json.dumps(report,ensure_ascii=False),now()))
+   c.executemany('INSERT OR IGNORE INTO library_matches VALUES (?,?,?)',[(mid,target,now()) for mid in sorted(eligible_matches)])
+   c.execute('INSERT INTO save_imports VALUES (?,?,?,?) ON CONFLICT(sha) DO UPDATE SET filename=excluded.filename,report=excluded.report,created=excluded.created',(import_token,filename,json.dumps(report,ensure_ascii=False),now()))
   version_records=[r for r in records if r['id'] in BYID and r['id'] not in excluded_ids and r['matchId'] not in excluded]
   loadout_changed,loadout_improved=register(sys.modules[__name__],version_records,sha)
   report.update(loadoutUpdates=len(loadout_changed),loadoutImprovements=len(loadout_improved),updatedIds=sorted(loadout_changed))
+  report['alreadyImported']=not (new_target_matches or fresh or loadout_changed)
   remember(sys.modules[__name__],payload_fingerprints,{r['matchId'] for r in records})
   if fresh or loadout_changed:load_additions({r['id'] for r in fresh}|loadout_changed)
   with connect() as c:c.execute('UPDATE save_imports SET report=? WHERE sha=?',(json.dumps(report,ensure_ascii=False),import_token))
- if fresh:
-  from relic_audit_store import apply_audits
-  audit=apply_audits(sys.modules[__name__],{r['id'] for r in fresh});report['illegalPeople']=audit['counts'].get('illegalPeople',0)
-  list_views([BYID[r['id']] for r in fresh],edits({r['id'] for r in fresh}))
-  with connect() as c:c.execute('UPDATE save_imports SET report=? WHERE sha=?',(json.dumps(report,ensure_ascii=False),import_token))
+  if fresh:
+   from relic_audit_store import apply_audits
+   audit=apply_audits(sys.modules[__name__],{r['id'] for r in fresh});report['illegalPeople']=audit['counts'].get('illegalPeople',0)
+   list_views([BYID[r['id']] for r in fresh],edits({r['id'] for r in fresh}))
+   with connect() as c:c.execute('UPDATE save_imports SET report=? WHERE sha=?',(json.dumps(report,ensure_ascii=False),import_token))
+ invalidate_views(sys.modules[__name__])
  return report
 def edits(record_ids=None):
  with connect() as c:
@@ -231,6 +246,8 @@ def edit(rid):
   return dict(row) if row else None
 def view(r,e=None,full=False,with_ce=True,ensure_ce=True,ce_snapshot=None,metadata=None,queue_initial=None):
  o=dict(r) if full else {k:r[k] for k in ['id','identity','name','role','date','boss','depth','win','interrupted','result','alias','approvalId','relicSearch','equipmentSearch','weaponSearch','wasRepaired','steamId','color']}
+ o['libraries']=list(r.get('libraries',[]))
+ o['legacyResult']=is_legacy_result(r)
  o['matchId']=r['matchId'];o['mode']=r.get('mode',2);o['modeName']=r.get('modeName','深夜');o['playerCount']=r.get('playerCount',3)
  o['steamLinkManual']=bool(r.get('steamLinkManual') and r.get('steamId'))
  o['steamProfileUrl']='https://steamcommunity.com/profiles/'+r['steamId']+'/' if r.get('steamId') else ''
@@ -249,29 +266,33 @@ def view(r,e=None,full=False,with_ce=True,ensure_ce=True,ce_snapshot=None,metada
  o['ce']=o['ceStatus']=='ce'
  o['manualPerfectCe']=bool(e and e.get('perfect_ce',0) and o['ce']);o['perfectCe']=o['manualPerfectCe']
  o['manualSuspectedCe']=bool(o['ce'] and not o['manualPerfectCe'])
+ import ce_tags
+ entry=queue_initial if queue_initial is not None else ce_tags.lookup(sys.modules[__name__],r['id'])
+ marking=(entry or {}).get('marking') if isinstance(entry,dict) else None
+ if not isinstance(marking,dict):
+  from ce_marking import flags as marking_flags
+  marking=marking_flags()
  if queue_initial is not None:
   from ce_library_service import audit
   from ce_marking import audit_flags
   checked=audit(r)
-  verdict=dict(audit_flags(checked,metadata['marking']),libraryMatches=[],reasons=[],evaluationMode='effective_rules')
+  verdict=dict(audit_flags(checked,marking),libraryMatches=[],reasons=[],evaluationMode='effective_rules')
  elif not with_ce:
   saved_audit=r.get('relicAudit') or {}
   from ce_library import evaluate as direct_ce_evaluate
-  verdict=direct_ce_evaluate(r,saved_audit,current=ce_snapshot,tags=o['tags'])
+  verdict=direct_ce_evaluate(r,saved_audit,current=ce_snapshot,tags=o['tags'],marking=marking)
  elif ensure_ce:
   from ce_library_service import evaluate as shared_ce_evaluate
-  verdict=shared_ce_evaluate(sys.modules[__name__],r,tags=o['tags'])
+  verdict=shared_ce_evaluate(sys.modules[__name__],r,tags=o['tags'],marking=marking)
  else:
   from ce_library import evaluate as direct_ce_evaluate
   from ce_library_service import audit
-  verdict=direct_ce_evaluate(r,audit(r),current=ce_snapshot,tags=o['tags'])
+  verdict=direct_ce_evaluate(r,audit(r),current=ce_snapshot,tags=o['tags'],marking=marking)
  o['effectiveAudit']=verdict.get('effectiveAudit') if full else None;o['evaluationMode']=verdict.get('evaluationMode');o['manualCeStatus']=o['ceStatus'];o['ceLibraryMatches']=verdict['libraryMatches'];o['ceVerdictReasons']=verdict['reasons']
- import ce_tags
  if queue_initial is not None:
-  from ce_marking import filter_editable
-  tags_ce=filter_editable(ce_tags.resolve(queue_initial,e,apply_policy=False),queue_initial,e,metadata['marking'])
+  tags_ce=ce_tags.resolve(queue_initial,e)
  else:
-  initial=ce_tags.initial(sys.modules[__name__],r,verdict)
+  initial=ce_tags.initial(sys.modules[__name__],r,verdict,marking)
   tags_ce=ce_tags.resolve(initial,e)
  o['rulePerfectCe']=bool(verdict.get('automaticPerfectCe'));o['ruleSuspectedCe']=bool(verdict.get('suspectedCe'))
  o['automaticPerfectCe']=False;o['perfectCe']=tags_ce['perfect'];o['suspectedCe']=tags_ce['suspected']
@@ -300,14 +321,14 @@ def view(r,e=None,full=False,with_ce=True,ensure_ce=True,ce_snapshot=None,metada
 def queue_rows(records):
  # Use saved CE choices for summaries. Recompute detail-only evidence on demand.
  if not records:return []
- import rule_store,ce_tags,ce_marking
+ import rule_store,ce_tags
  module=sys.modules[__name__]; initial=ce_tags.read(module)
  saved=edits() if len(records)>500 else edits({r['id'] for r in records})
  missing=[r for r in records if r['id'] not in initial]
  if missing:
   list_views(missing,saved)
   initial=ce_tags.read(module)
- metadata=view_metadata();metadata['marking']=ce_marking.flags()
+ metadata=view_metadata()
  with rule_store.preview(rule_store.load()):
   return [view(r,saved.get(r['id']),metadata=metadata,queue_initial=initial[r['id']]) for r in records]
 
@@ -432,6 +453,9 @@ class Handler(BaseHTTPRequestHandler):
    if p.path in ('/api/steam-sync','/api/steam-sync/records'):
     from steam_sync import payload,records
     return self.send(200,(records if p.path.endswith('/records') else payload)(sys.modules[__name__]))
+   if p.path=='/api/import-steam-sync/status':
+    from import_steam_sync import status
+    return self.send(200,status(sys.modules[__name__]))
    if p.path.startswith('/api/live-assistant/'):
     from live_assistant import get
     return self.send(200,get(sys.modules[__name__],p.path,q))
@@ -450,6 +474,9 @@ class Handler(BaseHTTPRequestHandler):
    if p.path=='/api/libraries':
     from libraries import catalogue
     return self.send(200,catalogue(sys.modules[__name__]))
+   if p.path=='/api/library-matches':
+    from libraries import library_match_rows
+    return self.send(200,library_match_rows(sys.modules[__name__],q.get('id',['current'])[0]))
    if p.path=='/api/health' and PARENT_LIBRARY is None and not q:
     self.send(200,{'application':APP,'dataset':SHA,'records':len(DATA),'classificationRules':ruleset_version()})
     try:self.wfile.flush()
@@ -488,16 +515,21 @@ class Handler(BaseHTTPRequestHandler):
    if p.path=='/api/sync-config':
     from recent_sync import get_config
     return self.send(200,get_config(sys.modules[__name__]))
+   if p.path=='/api/import-config':
+    from delivery_config import get_import_config
+    return self.send(200,get_import_config(sys.modules[__name__]))
+   if p.path=='/api/archive-config':
+    from delivery_config import get_archive_config
+    return self.send(200,get_archive_config(sys.modules[__name__]))
    library=q.get('library',['current'])[0]
    if PARENT_LIBRARY is None and p.path.startswith('/api/'):
-    from libraries import selected,context,combined_get
+    from libraries import selected,view as library_view,combined_get
     ids=selected(sys.modules[__name__],q)
     if len(ids)>1:return combined_get(self,sys.modules[__name__],p,q,ids)
-    target=context(sys.modules[__name__],ids[0])
-    if target is not sys.modules[__name__]:
-     kept={k:v[0] for k,v in q.items() if k not in ('library','libraries')}
-     self.path=p.path+('?' + urlencode(kept) if kept else '')
-     return target.Handler.do_GET(self)
+    target=library_view(sys.modules[__name__],ids[0])
+    kept={k:v[0] for k,v in q.items() if k not in ('library','libraries')}
+    self.path=p.path+('?' + urlencode(kept) if kept else '')
+    return target.Handler.do_GET(self)
    if p.path=='/api/health':return self.send(200,{'application':APP,'dataset':SHA,'records':len(DATA),'classificationRules':ruleset_version()})
    if p.path=='/api/official-relics':
     from relic_legality import OFFICIAL,MANIFEST
@@ -637,24 +669,34 @@ class Handler(BaseHTTPRequestHandler):
     return self.send(200,post(sys.modules[__name__],self.path,json.loads(body)))
    if self.path=='/api/import-preview':
     from import_selection import preview
-    return self.send(200,preview(sys.modules[__name__],body,Path(unquote(self.headers.get('X-Save-Name','NR0000.sl2'))).name[:200],self.headers.get('X-Target-Library','current')))
+    source_path=unquote(self.headers.get('X-Save-Path',''))[:2048].replace('\x00','').strip()
+    return self.send(200,preview(sys.modules[__name__],body,Path(unquote(self.headers.get('X-Save-Name','NR0000.sl2'))).name[:200],self.headers.get('X-Target-Library','current'),self.headers.get('X-Import-Session',''),source_path))
    if self.path=='/api/import-selection':
     from import_selection import commit
-    return self.send(200,commit(sys.modules[__name__],json.loads(body)))
+    return self.send(200,commit(sys.modules[__name__],json.loads(body),self.server.server_port))
+   if self.path=='/api/import-selection/sync':
+    from import_selection import queue_sync
+    return self.send(200,queue_sync(sys.modules[__name__],json.loads(body),self.server.server_port))
+   if self.path=='/api/import-preview/release':
+    from import_selection import release
+    return self.send(200,release(sys.modules[__name__],json.loads(body)))
+   if self.path=='/api/import-steam-sync/retry':
+    from import_steam_sync import retry_worker
+    return self.send(200,retry_worker('http://127.0.0.1:'+str(self.server.server_port)))
+   if self.path=='/api/import-steam-sync/prepare':
+    from import_steam_sync import prepare_worker
+    return self.send(200,prepare_worker('http://127.0.0.1:'+str(self.server.server_port)))
+   if self.path=='/api/import-steam-sync/all':
+    from import_steam_sync import enqueue_all_pending
+    return self.send(200,enqueue_all_pending(sys.modules[__name__],'http://127.0.0.1:'+str(self.server.server_port)))
    if self.path.startswith('/api/libraries/'):
-    from libraries import create,delete_match,move_match,batch_operation,delete_library,rename
+    from libraries import create,delete_library,rename,match_operation
     item=json.loads(body)
-    if self.path=='/api/libraries/delete':return self.send(200,delete_library(sys.modules[__name__],item.get('library'),item.get('name')))
-    if self.path=='/api/libraries/batch':
-     result=batch_operation(sys.modules[__name__],item)
-     from player_record_links import sync
-     sync(sys.modules[__name__]);return self.send(200,result)
+    if self.path=='/api/libraries/delete':return self.send(200,delete_library(sys.modules[__name__],item.get('library'),item.get('name'),item.get('uniqueAction'),item.get('targetLibrary')))
     if self.path=='/api/libraries/rename':return self.send(200,rename(sys.modules[__name__],item.get('library'),item.get('name')))
-    if self.path=='/api/libraries/create':return self.send(200,create(sys.modules[__name__],item.get('name'),item.get('format','auto')))
-    if self.path in ('/api/libraries/delete-match','/api/libraries/move-match'):
-     result=delete_match(sys.modules[__name__],item.get('sourceLibrary'),item.get('matchId'),item.get('recordId'),item.get('scope','record')) if self.path.endswith('delete-match') else move_match(sys.modules[__name__],item.get('sourceLibrary'),item.get('targetLibrary'),item.get('matchId'),item.get('recordId'),item.get('scope','record'))
-     from player_record_links import sync
-     sync(sys.modules[__name__]);return self.send(200,result)
+    if self.path=='/api/libraries/create':return self.send(200,create(sys.modules[__name__],item.get('name')))
+    if self.path=='/api/libraries/match-operation':
+      return self.send(200,match_operation(sys.modules[__name__],item.get('library'),item.get('operation'),item.get('matchIds'),item.get('targetLibrary'),item.get('uniqueAction')))
     return self.send(404,{'error':'接口不存在'})
    if self.path.startswith('/api/player-library/'):
     from player_library import save,delete,resolve,import_players
@@ -679,6 +721,14 @@ class Handler(BaseHTTPRequestHandler):
     from recent_sync import save_config,sync_recent
     item=json.loads(body)
     return self.send(200,save_config(sys.modules[__name__],item.get('savePath'),item.get('targetLibrary'),item.get('limit'),item.get('scope')) if self.path=='/api/sync-config' else sync_recent(sys.modules[__name__]))
+   if self.path=='/api/import-config':
+    from delivery_config import save_import_config
+    item=json.loads(body)
+    return self.send(200,save_import_config(sys.modules[__name__],item.get('targetLibrary'),item.get('scope')))
+   if self.path=='/api/archive-config':
+    from delivery_config import save_archive_config
+    item=json.loads(body)
+    return self.send(200,save_archive_config(sys.modules[__name__],item.get('scope')))
    if self.path.startswith('/api/ce-library/'):
     from ce_library_service import ensure,backup as library_backup,rebuild
     import ce_library
@@ -805,7 +855,7 @@ class Handler(BaseHTTPRequestHandler):
     from player_record_links import sync
     sync(sys.modules[__name__]);return self.send(200,{'imported':len(validated),'additionalPeople':len(additions)})
    return self.send(404,{'error':'接口不存在'})
-  except (ValueError,TypeError,KeyError,json.JSONDecodeError) as e:self.send(400,{'error':str(e)})
+  except (ValueError,TypeError,KeyError,json.JSONDecodeError) as e:return self.send(400,{'error':str(e)})
   except Exception:
    with (DB.parent/'errors.log').open('a',encoding='utf8') as f:traceback.print_exc(file=f)
   self.send(500,{'error':'保存失败，原记录未被替换，请重试'})

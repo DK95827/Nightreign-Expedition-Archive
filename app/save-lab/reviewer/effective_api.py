@@ -25,6 +25,12 @@ def post(module,route,item,query):
   # CE labels do not change, so do not rebuild the player book or wait for
   # a potentially long statistics request here. Its cache key includes the rule version.
   return {'saved':True,'config':config,'etag':rules.digest(config)}
+ if route=='/api/effective-rules/setting':
+  if not isinstance(item,dict) or item.get('key')!='excludeNormalMode' or type(item.get('value')) is not bool:
+   raise ValueError('普通模式判断设置格式无效')
+  config=copy.deepcopy(rules.load());config.setdefault('settings',{})['excludeNormalMode']=item['value']
+  saved=rules.save(config,item.get('etag'))
+  return {'saved':True,'config':saved,'etag':rules.digest(saved)}
  if route=='/api/effective-rules/preview':
   from rules_api import record_for
   target,r=record_for(module,item,query);config=item.get('config',rules.load());rules.validate(config)

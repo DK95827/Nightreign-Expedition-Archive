@@ -98,7 +98,7 @@ def post(module, route, item):
         c.atomic_json(session/'session.json',info)
         return result
     if route in ('/api/portable/import-return', '/api/portable/refresh-package'):
-        if os.environ.get('NIGHTREIGN_PORTABLE_SESSION'): raise ValueError('请在家里的正式网页导入带回数据')
+        if os.environ.get('NIGHTREIGN_PORTABLE_SESSION'): raise ValueError('请在家里的正式版导入带回数据')
         package = Path(item['packagePath']).resolve()
         if item.get('resolution') not in (None, 'home', 'away'): raise ValueError('冲突处理选项无效')
         from libraries import contexts, invalidate

@@ -320,7 +320,7 @@ def sync_startup(module):
 def supplement_many(module,items):
  """Fill verified empty links, backing up and reconciling once per batch."""
  from libraries import main,context
- if not isinstance(items,list) or not 1<=len(items)<=32:raise ValueError('每批需提供1～32个账号')
+ if not isinstance(items,list) or not 1<=len(items)<=2048:raise ValueError('每批需提供1～2048个账号')
  root=main(module);groups={};errors=[];written=[];seen=set()
  for item in items:
   rid=item.get('id') if isinstance(item,dict) else None
@@ -329,6 +329,7 @@ def supplement_many(module,items):
    seen.add(rid);library,raw=rid.split('::',1) if '::' in rid else ('current',rid);instance=context(root,library)
    sid=book.steam_id(item.get('steamId',''))
    if raw not in instance.BYID:raise ValueError('人员记录不存在')
+   if instance.BYID[raw].get('identity')=='本人':raise ValueError('自动 SteamID 补全只处理队友')
    groups.setdefault(library,(instance,[]))[1].append((rid,raw,sid))
   except (ValueError,TypeError) as exc:errors.append({'id':rid,'error':str(exc)})
  changed=False

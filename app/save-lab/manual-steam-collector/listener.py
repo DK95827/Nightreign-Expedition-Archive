@@ -86,6 +86,9 @@ def response_key(result):
 
 def run(request):
     job=Path(request).resolve().parent;config=read(request,{})
+    if config.get('kind')=='import-steam-sync':
+        from import_steam_sync_worker import run as run_import_sync
+        return run_import_sync(config)
     state_dir=Path(config['stateDir']);capture_path=state_dir/'captures.json';proof_path=state_dir/'calibration.json'
     status={'state':'starting','pid':__import__('os').getpid(),'newLinks':0,'responses':0}
     signal=CaptureSignal(job)

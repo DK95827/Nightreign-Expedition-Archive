@@ -18,6 +18,8 @@ def candidates():
 
 def get_config(module):
  from libraries import main,definitions
+ from delivery_config import ensure_defaults
+ ensure_defaults(module)
  module=main(module)
  with module.connect() as c:
   row=c.execute("SELECT value FROM app_settings WHERE key='default_sync_save'").fetchone()
@@ -37,7 +39,7 @@ def validate_path(value):
  if not isinstance(value,str) or not value.strip() or len(value)>2048:raise ValueError('请选择或填写默认存档的完整路径')
  p=Path(value.strip()).expanduser()
  if not p.is_absolute():raise ValueError('请填写存档的绝对路径')
- if not(p.name.lower().endswith('.sl2') or p.name.lower().endswith('.sl2.bak')):raise ValueError('仅支持.sl2或.sl2.bak存档')
+ if not(p.name.lower().endswith('.sl2') or p.name.lower().endswith('.sl2.bak')):raise ValueError('请选择 .sl2 或 .sl2.bak 存档文件')
  if not p.is_file():raise ValueError('存档文件不存在或暂时不可读取')
  if not 512<=p.stat().st_size<=32000000:raise ValueError('存档文件大小不受支持')
  return p

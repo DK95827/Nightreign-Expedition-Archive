@@ -21,6 +21,9 @@ JOB_CHANGE_TERMS={
 }
 CATEGORIES=('magic','weapon','other')
 @functools.lru_cache(maxsize=1)
+def _internal_defaults():
+ data=json.loads(SEED.read_text('utf8'));return data['internal']
+@functools.lru_cache(maxsize=1)
 def defaults():
  data=json.loads(SEED.read_text('utf8'));upgrade_internal(data);return data
 def path():
@@ -28,21 +31,16 @@ def path():
  parent=Path(os.environ['NIGHTREIGN_SHARED_CE_DB']).parent if os.environ.get('NIGHTREIGN_SHARED_CE_DB') else Path(os.environ['LOCALAPPDATA'])/'NightreignShared'
  return parent/'decision-rules.json'
 def upgrade_internal(data):
- for key,title in [('missing_paired_negative','正面词条对应槽缺少必需负面'),('unexpected_paired_negative','无需负面的正面词条对应槽出现负面')]:
-  data.setdefault('internal',{}).setdefault(key,{'id':key,'title':title,'enabled':True,'category':'illegal','show':True,'explanation':'{message}'})
- visible={'positive_count','mutually_exclusive','positive_order','visible_missing_negative','visible_positive_count','visible_negative_count','ordinary_negative','positive_in_negative','negative_in_positive'}
- # One-time adoption of the agreed visible/internal policy; later user edits remain editable.
- if data.get('visibilityPolicyVersion',0)<2:
-  for key,row in data.get('internal',{}).items():
-   if key in ('positive_in_negative','negative_in_positive'):row['category']='illegal'
-   if key in ('missing_negative','excess_negative'):row['category']='dark'
-   if key=='missing_negative':row['visibleCategory']='illegal'
-  data['visibilityPolicyVersion']=2
- dynamic={'duplicate_effect','positive_count','missing_negative'}
- for key,row in data.get('internal',{}).items():
-  if row.get('category')!='auto':continue
-  row['category']='illegal' if key in visible else 'dark'
-  if key in dynamic:row.update(category='dark',visibleCategory='illegal')
+ old=data.get('internal') if isinstance(data.get('internal'),dict) else {}
+ final={}
+ for key,default in _internal_defaults().items():
+  row=copy.deepcopy(default);prior=old.get(key)
+  if isinstance(prior,dict):
+   for field in ('title','enabled','explanation'):
+    if field in prior:row[field]=prior[field]
+  final[key]=row
+ data['internal']=final
+ data.pop('visibilityPolicyVersion',None)
  return data
 def load():
  if _preview.get() is not None:return _preview.get()
@@ -161,6 +159,9 @@ def save(data,expected):
    result=copy.deepcopy(data);result['revision']=int(old.get('revision',0))+1
    backup=p.parent/'backups';backup.mkdir(exist_ok=True)
    (backup/('decision-rules-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.json')).write_text(json.dumps(old,ensure_ascii=False,indent=2),'utf8')
+   for stale in sorted(backup.glob('decision-rules-*.json'),key=lambda f:f.stat().st_mtime_ns,reverse=True)[5:]:
+    try:stale.unlink()
+    except OSError:pass
    import uuid
    tmp=p.with_suffix('.'+uuid.uuid4().hex+'.tmp')
    try:tmp.write_text(json.dumps(result,ensure_ascii=False,indent=2),'utf8');os.replace(tmp,p)

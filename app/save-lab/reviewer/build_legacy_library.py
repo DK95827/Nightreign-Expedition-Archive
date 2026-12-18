@@ -8,7 +8,7 @@ from style_classifier import identify_new_record,RULESET_VERSION
 def build(source,destination):
  destination.mkdir(parents=True,exist_ok=True)
  data=destination/'data';data.mkdir(exist_ok=True)
- if (data/'reviews.sqlite').exists():raise ValueError('目标库已启用；请使用网页增量导入，不覆盖现有库')
+ if (data/'reviews.sqlite').exists():raise ValueError('目标库已启用；请使用主窗口增量导入，不覆盖现有库')
  inventory=[];unique={};errors=[];reports=[];matches={};sources=collections.defaultdict(list);variants=collections.defaultdict(dict)
  for path in sorted(source.rglob('*')):
   if not path.is_file() or path.suffix.lower() not in ('.sl2','.bak'):continue

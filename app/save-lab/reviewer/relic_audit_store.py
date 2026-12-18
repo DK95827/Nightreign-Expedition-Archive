@@ -32,6 +32,7 @@ def apply_audits(module,ids=None):
   # opening the audit transaction, instead of nesting SQLite writers.
   import ce_tags
   with ce_tags.batch(module):previous_views={r['id']:module.view(r,edits.get(r['id']),with_ce=False) for r in selected}
+  markings=ce_tags.read(module)
   with module.connect() as c:
    for r in selected:
     previous=previous_views[r['id']];audit=inspect_record(r)
@@ -46,7 +47,7 @@ def apply_audits(module,ids=None):
     if not illegal and manual=='ce':unexplained.append(detail);counts['originalCeNotExplainedByTheseRules']+=1
     # Only unjudged rows are automatically marked CE. A saved
     # manual non-CE decision remains visible as a conflict requiring review.
-    if illegal and manual=='unknown':
+    if illegal and manual=='unknown' and (markings.get(r['id'],{}).get('marking') or {}).get('illegal',True):
      old=edits.get(r['id'])
      if old:c.execute('UPDATE reviews SET ce=1,ce_status=?,version=version+1,updated=? WHERE id=?',('ce',stamp,r['id']))
      else:c.execute('INSERT INTO reviews (id,tags,ce,notes,reviewed,version,updated,confirmed_tags,ce_status) VALUES (?,?,?,?,?,?,?,?,?)',

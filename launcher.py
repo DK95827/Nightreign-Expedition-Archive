@@ -112,7 +112,7 @@ class Toolbox:
 
         self.buttons = []
 
-        for i, (label, fn) in enumerate([('载入／继续便携数据', self.load), ('打开战果记录网页', self.web), ('启动队友浮窗', self.float), ('手动战果账号同步', self.manual_steam), ('打开数据文件夹', lambda: os.startfile(str(LOCAL)))]):
+        for i, (label, fn) in enumerate([('载入／继续便携数据', self.load), ('打开战果记录网页', self.web), ('启动队友浮窗', self.float), ('半自动 SteamID 录入', self.manual_steam), ('打开数据文件夹', lambda: os.startfile(str(LOCAL)))]):
 
             b = ttk.Button(buttons, text=label, command=fn); b.grid(row=i // 2, column=i % 2, sticky='ew', padx=(0, 10), pady=5); self.buttons.append(b)
 
@@ -461,7 +461,7 @@ class Toolbox:
 
             webbrowser.open(self.url()+'/#steam-sync')
 
-        except Exception as exc:messagebox.showerror('无法打开账号同步',str(exc))
+        except Exception as exc:messagebox.showerror('无法打开半自动 SteamID 录入',str(exc))
 
 
 
@@ -586,6 +586,15 @@ class Toolbox:
         if self.busy:
 
             messagebox.showinfo('正在处理', '请等待当前载入或保存完成后再退出。'); return
+
+        try:
+            manual_state = (self.env or {}).get('NIGHTREIGN_MANUAL_STEAM_STATE')
+            if manual_state:
+                sync_dir = Path(manual_state) / 'import-steam-sync'
+                if sync_dir.is_dir():
+                    (sync_dir / 'stop').write_text('stop', encoding='utf8')
+        except OSError:
+            pass
 
         for process in (self.manual, self.overlay, self.server):
 

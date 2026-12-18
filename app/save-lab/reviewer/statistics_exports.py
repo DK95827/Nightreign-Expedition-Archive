@@ -19,10 +19,11 @@ def complete(module,item,query):
  if item.get('format')!='zip':return workbook,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','nightreign-complete-statistics.xlsx'
  from statistics_cache import get
  from statistics_report import personnel_rows,csv_content
+ from libraries import selected
  q=dict(query)
  for k in ('dateFrom','dateTo','depths'):
   if item.get(k):q[k]=[str(item[k])]
- records,report=get(module,q,details=True)
+ records,report=get(module,q,ids=selected(module,q),details=True)
  who=item.get('identities',['本人','队友','合计'])
  if not isinstance(who,list) or any(x not in ('本人','队友','合计') for x in who):raise ValueError('统计身份范围无效')
  if '合计' not in who:records=[r for r in records if r['identity'] in who]

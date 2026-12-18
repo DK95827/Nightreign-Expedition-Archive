@@ -66,12 +66,13 @@ def map_result(result,manifest,account,known=None):
     candidates=manifest.get(str(int(key)),[])
     partial_ids=[]
     if len(candidates)>1:
-        complete=[m for m in candidates if len(m['players'])==3]
+        max_players=max(len(m['players']) for m in candidates)
+        complete=[m for m in candidates if len(m['players'])==max_players]
         if len(complete)==1:
             full=complete[0];roster={p['color']:p for p in full['players']}
             def compatible_partial(other):
                 people=other['players']
-                return (0<len(people)<3 and len({p['color'] for p in people})==len(people)
+                return (0<len(people)<max_players and len({p['color'] for p in people})==len(people)
                     and any(p['seat']==1 for p in people)
                     and all(other.get(k)==full.get(k) for k in ('mode','depth','bossId','everdark'))
                     and all(p['color'] in roster and all(p.get(k)==roster[p['color']].get(k)
@@ -83,20 +84,21 @@ def map_result(result,manifest,account,known=None):
     match=candidates[0];report={'lookupKey':str(key),'matchId':match['matchId'],'fingerprint':match['fingerprint'],'rows':[]}
     if partial_ids:report['compatiblePartialMatchIds']=partial_ids
     def reject(reason):return {**report,'status':'rejected','reason':reason}
-    if match['mode']!=2 or match['depth'] not in range(1,6) or len(match['players'])!=3:
-        return {**report,'status':'ignored','reason':'不是深夜三人战果'}
     players=result.get('player_info_list')
-    if not isinstance(players,list) or len(players)!=len(match['players']):return reject('玩家数量与存档不符')
+    if not isinstance(players,list) or len(players)<len(match['players']):return reject('玩家数量与存档不符')
     # Saved roster number/color is NOT the same as UI slot: our own UI slot 1
     # can have roster number 2 or 3. Join explicit player_no to this roster ID.
     roster={p['color']:p for p in match['players']}
     if len(roster)!=len(match['players']):return reject('存档队员编号不唯一')
-    seen=set();known=known or {};known_count=0
+    seen=set();seen_all=set();known=known or {};known_count=0
     for player in players:
         if not isinstance(player,dict):return reject('玩家字段格式不符')
         number=player.get('player_no')
-        if isinstance(number,bool) or not isinstance(number,int) or number not in roster or number in seen:
+        if isinstance(number,bool) or not isinstance(number,int) or number in seen_all:
             return reject('服务器队员编号与存档不符或重复')
+        seen_all.add(number)
+        if number not in roster:
+            continue
         seen.add(number);saved=roster[number];sid=steam_id(player.get('user_id'))
         if sid is None:
             report.setdefault('unknownUserIdFormats',[]).append({'playerNo':number,'userId':str(player.get('user_id'))})
@@ -106,6 +108,7 @@ def map_result(result,manifest,account,known=None):
         if expected:known_count+=1
         report['rows'].append({'seat':saved['seat'],'rosterId':number,'name':saved['name'],'role':saved['role'],
             'steamId':sid,'url':f'https://steamcommunity.com/profiles/{sid}/'})
+    if len(seen)!=len(roster):return reject('服务器队员编号与存档不符或重复')
     own=[p for p in report['rows'] if p['seat']==1]
     if len(own)!=1 or own[0]['steamId']!=str(account):return reject('本人账号校验失败，可能编号含义不同')
     if len({p['steamId'] for p in report['rows']})!=len(report['rows']):return reject('多人账号重复')

@@ -66,7 +66,7 @@ def app_info():
 
  except (OSError,ValueError):config={}
 
- return {'version':str(config.get('version','1.1.0-beta.2')),'github':str(config.get('github',''))}
+ return {'version':str(config.get('version','1.2.0')),'github':str(config.get('github',''))}
 
 
 
@@ -426,17 +426,17 @@ def build_main(app):
 
  checkbutton(saves,'自动切换存档账号',app.auto_save_account,app.change_auto_save).pack(anchor='w')
 
- ttk.Label(saves,text='默认同步存档',style='Muted.TLabel').pack(anchor='w')
+ ttk.Label(saves,text='固定存档',style='Muted.TLabel').pack(anchor='w')
 
  line=ttk.Frame(saves);line.pack(fill='x',pady=6);app.path_var=tk.StringVar(value=app.target_path)
 
- ttk.Entry(line,textvariable=app.path_var,state='readonly').pack(side='left',fill='x',expand=True);ttk.Button(line,text='选择存档',command=app.browse).pack(side='left',padx=(8,0));ttk.Button(line,text='导入与同步设置',command=lambda:app.open_archive('/#import')).pack(side='left',padx=(8,0));app.path_var.trace_add('write',app.path_changed)
+ ttk.Entry(line,textvariable=app.path_var,state='readonly').pack(side='left',fill='x',expand=True);ttk.Button(line,text='选择固定存档',command=app.browse).pack(side='left',padx=(8,0));app.path_var.trace_add('write',app.path_changed)
 
  app.auto=tk.BooleanVar(value=app.auto_enabled);checkbutton(saves,'存档变化时自动检测遗物',app.auto,app.change_auto).pack(anchor='w')
 
- app.archive_auto=tk.BooleanVar(value=app.archive_enabled);checkbutton(saves,'对局结束后自动归档',app.archive_auto,app.change_archive).pack(anchor='w')
+ app.archive_auto=tk.BooleanVar(value=app.archive_enabled);checkbutton(saves,'对局结束后自动录入战果记录',app.archive_auto,app.change_archive).pack(anchor='w')
 
- line=ttk.Frame(saves);line.pack(fill='x',pady=6);ttk.Label(line,text='默认归档库').pack(side='left');app.library_var=tk.StringVar(value='读取网页默认库……');app.library_select=ttk.Combobox(line,textvariable=app.library_var,state='readonly',width=28);app.library_select.pack(side='left',padx=10);app.library_select.bind('<<ComboboxSelected>>',app.change_library)
+ line=ttk.Frame(saves);line.pack(fill='x',pady=6);ttk.Label(line,text='自动录入至').pack(side='left');app.library_var=tk.StringVar(value='读取主窗口默认库……');app.library_select=ttk.Combobox(line,textvariable=app.library_var,state='readonly',width=28);app.library_select.pack(side='left',padx=10);app.library_select.bind('<<ComboboxSelected>>',app.change_library)
 
  ttk.Button(saves,text='从其他版本导入数据',command=app.begin_data_migration).pack(anchor='w',pady=(6,0))
  app.archive_status=tk.StringVar(value='共享后台：正在连接');wrapped_text(saves,textvariable=app.archive_status,style='Muted.TLabel',pady=(4,0))

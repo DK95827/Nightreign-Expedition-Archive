@@ -101,19 +101,14 @@ def build_report(records):
  return {'generatedAt':datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(timespec='seconds'),
   'matches':len(groups),'interruptedMatches':sum(any(is_interrupted(r) for r in rs) for rs in groups.values()),'completedMatches':sum(not any(is_interrupted(r) for r in rs) for rs in groups.values()),'people':len(records),'pendingStyles':sum(not r['tags'] for r in records),
   'unconfirmed':sum(not r['reviewed'] for r in records),'unknownCe':sum(r['ceStatus']=='unknown' for r in team),'strictCleanMatches':len(strict),
-  'notes':['少于5分钟（不含5分钟）的对局标为中断，排除所有胜场、败场及胜率分母；记录和人员明细保留，CE统计仍包含中断记录。总览及流派表另列中断人次、CE统计总人次。',
-   '仅统计当前所选库中已导入、深夜对局人员记录；同场每人一条，允许只保留部分人员。多库合并遇到相同对局ID时只计一次，优先现有库、旧版库，其次新建库；人员明细保留来源库。',
-   '总览、流派表按人员出场计数；夜王表按对局计数。多流派各计一次，不能把各流派次数相加作总场次。',
-   '角色、流派与总览的去除CE胜率仅剔除CE玩家，无标记玩家保留；同局其他玩家照常统计。无标记不代表已核实非CE。',
-   'CE率＝CE人次÷对应总人次，无标记保留在总人数中。本人通常按非CE计；已标CE的本人记录按CE计。',
-   '分深度CE表只统计队友：按深度1—5分别计算，角色表按深度与角色交叉分组；无样本时比例为空，不当作0%。',
-   '总览、流派和夜王胜率均按深度1—5分层；深度为“全部”时跨深度汇总，不能与1—5层相加。流派表“全部角色”为合并角色简称的汇总，不能与具体角色行相加。',
-   '夜王表按对局编号去重；任一已保留人员为CE，则整场从无CE对局中排除；无标记不会单独排除整场。缺失队员不补数据。',
-   '表格默认降序：胜率表按非CE胜率（夜王按无CE对局胜率），CE表按CE率，重复队友按同场次数；同值优先样本量大者，无样本排最后。',
-   '未填写流派归为未分类；已有标签直接参与统计。',
-   '颜色按存档原队员编号：1蓝、2绿、3红；人员明细同时保留身份、昵称和角色。',
-   '重复队友按不同对局计数，仅列同场≥2次：优先使用已核实SteamID；其余按完全相同昵称归为同名候选，不与已知账号合并，同名不保证同一账号。深度筛选后重新计算次数和≥2门槛。',
-   '所有时间沿用存档原值，时区未核实；同名不保证同一Steam账号。'],
+  'notes':[
+   '中断判定：少于 14 分钟（不含 14 分钟）的对局记为中断，不计入胜场、败场及胜率分母，但保留在明细与 CE 统计中。',
+   '统计范围：跟随主页面所选库（多库合并且同记录只计一次），仅统计已导入的深夜模式记录；时间沿用存档原值。',
+   '计数方式：总览与流派表按人员出场人次计（多流派各计一次，不可直接相加作总场次；未填流派归为“未分类”）；夜王表按对局编号去重计数。',
+   'CE 与去 CE 胜率：CE 率＝CE 人次 ÷ 总人次，无标记保留在分母中（无标记不代表已核实非 CE）。角色／流派／总览的去 CE 胜率仅剔除 CE 玩家本人；夜王表若同局任一已保留人员为 CE，则整场排除出无 CE 对局。',
+   '深度与汇总：按深度 1～5 分层；“全部”为跨深度汇总，“全部角色”为跨角色汇总，均不可与明细行相加。分深度 CE 表仅统计队友，无样本时比例留空。',
+   '排序与颜色：默认降序（胜率表按非 CE 胜率／无 CE 对局胜率，CE 表按 CE 率，重复队友按同场次数；同值样本大者优先）。颜色按存档原位次：1 蓝、2 绿、3 红。',
+   '重复队友：按不同对局计，仅列同场 ≥ 2 次；优先按 SteamID 合并，无 ID 时按完全相同昵称归为候选（同名不保证同一账号）。'],
   'sheets':sort_tables(sheets),'tables':sort_tables(consolidated_tables(records,strict))}
 
 def sort_tables(tables):

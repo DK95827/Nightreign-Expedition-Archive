@@ -114,8 +114,9 @@ class HistoryIndex:
                 entry = result[str(sid)]
                 entry['matches'].add(record['matchId']); entry['names'].add(record['name'])
                 saved = edits.get(rid, {}); audit = audits.get(rid, record.get('relicAudit') or {})
-                tags=resolve_tags(initials.get(rid,{}),saved)
-                marks=ce_marking.audit_flags(audit)
+                initial=initials.get(rid,{})
+                tags=resolve_tags(initial,saved)
+                marks=ce_marking.audit_flags(audit,initial.get('marking') if isinstance(initial,dict) else None)
                 kind=ce_kind(illegal=marks['visibleIllegalCe'],dark=marks['darkModifiedCe'],perfect=tags['perfect'],suspected=tags['suspected'])
                 try: saved_tags=json.loads(saved.get('tags') or '[]')
                 except (ValueError,TypeError): saved_tags=[]

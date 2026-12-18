@@ -24,37 +24,36 @@ class App:
     def __init__(self,root):
         self.root=root;self.events=queue.Queue();self.snapshot=None;self.records=[];self.job=None;self.busy=False;self.sync_busy=False;self.render_key=None;self.closed=False;self.poll_job=None
         STATE.mkdir(parents=True,exist_ok=True);self.settings=read(STATE/'settings.json',{})
-        self.captures=read(STATE/'captures.json',{});self.failed_sync=set();self.visible=True
-        root.title('手动战果账号同步 · 持续监听');root.geometry('840x620')
+        self.captures=read(STATE/'captures.json',{});self.failed_sync=set()
+        root.title('半自动补全SteamID · 持续监听');root.geometry('840x620')
         root.report_callback_exception=self.callback_error
         frame=ttk.Frame(root,padding=16);frame.pack(fill='both',expand=True)
-        ttk.Label(frame,text='手动浏览战果 · SteamID 同步',font=('Microsoft YaHei UI',14,'bold')).pack(anchor='w')
+        ttk.Label(frame,text='半自动补全SteamID',font=('Microsoft YaHei UI',14,'bold')).pack(anchor='w')
         ttk.Label(frame,text='自行选择游戏当前加载的存档。仅监听响应，不操作游戏、不替换存档，不使用 OCR 或虚拟手柄。',wraplength=800).pack(anchor='w',pady=8)
         line=ttk.Frame(frame);line.pack(fill='x')
         self.choose=ttk.Button(line,text='选择当前存档文件',command=self.pick);self.choose.pack(side='left')
         self.path_text=tk.StringVar(value='尚未选择；每次启动均需手动选择文件')
         ttk.Label(line,textvariable=self.path_text,wraplength=580).pack(side='left',padx=10)
         line=ttk.Frame(frame);line.pack(fill='x',pady=8)
-        ttk.Label(line,text='本机网页：').pack(side='left')
+        ttk.Label(line,text='主窗口：').pack(side='left')
         self.url=tk.StringVar(value=os.environ.get('NIGHTREIGN_ASSISTANT_WEB','http://127.0.0.1:8785'))
         ttk.Entry(line,textvariable=self.url,width=33).pack(side='left')
-        ttk.Button(line,text='刷新网页状态',command=self.refresh).pack(side='left',padx=8)
+        ttk.Button(line,text='刷新主窗口状态',command=self.refresh).pack(side='left',padx=8)
         buttons=ttk.Frame(frame);buttons.pack(fill='x',pady=4)
         self.start_button=ttk.Button(buttons,text='开始监听（管理员）',command=self.start);self.start_button.pack(side='left')
         ttk.Button(buttons,text='停止监听',command=self.stop).pack(side='left',padx=8)
-        ttk.Button(buttons,text='重试同步',command=lambda:self.sync(True)).pack(side='left')
-        ttk.Button(buttons,text='显示／隐藏浮窗',command=self.toggle).pack(side='left',padx=8)
+        ttk.Button(buttons,text='重试录入',command=lambda:self.sync(True)).pack(side='left')
         self.listener_text=tk.StringVar(value='监听尚未开始')
         ttk.Label(frame,textvariable=self.listener_text).pack(anchor='w',pady=(5,0))
-        self.message=tk.StringVar(value='请先手动选择存档文件，再在游戏战果列表逐条选中。无需进入详情或打开 Steam 主页。')
+        self.message=tk.StringVar(value='请先手动选择游戏当前加载的存档，再在游戏战果列表逐条选中待录入对局。无需进入对局详情或打开 Steam 主页。')
         ttk.Label(frame,textvariable=self.message,wraplength=800).pack(anchor='w',pady=8)
         columns=('date','boss','players','state')
         self.table=ttk.Treeview(frame,columns=columns,show='headings',height=12)
-        for key,title,width in zip(columns,('时间','夜王／深度','缺少账号的队友','状态'),(175,150,275,150)):
+        for key,title,width in zip(columns,('时间','夜王／模式','缺少账号的队友','状态'),(175,150,275,150)):
             self.table.heading(key,text=title);self.table.column(key,width=width,minwidth=80)
         holder=ttk.Frame(frame);holder.pack(fill='both',expand=True);self.table.pack(in_=holder,side='left',fill='both',expand=True)
         scroll=ttk.Scrollbar(holder,orient='vertical',command=self.table.yview);scroll.pack(side='right',fill='y');self.table.configure(yscrollcommand=scroll.set)
-        ttk.Label(frame,text='待办范围：所选存档中网页已收录的深夜三人对局。浮窗显示前5场，点“详情”查看全部。\n换存档时先停止监听，再手动选择新文件。已有不同Steam链接保留，流派与CE标记不变。',wraplength=800).pack(anchor='w',pady=8)
+        ttk.Label(frame,text='录入范围：所选存档中主窗口已收录的普通、深夜模式对局（1～3人）；单人局没有队友，不会查询 SteamID。浮窗显示前5场，完整列表见本窗口表格。\n换存档时先停止监听，再手动选择新文件。已有不同Steam链接保留，流派与CE标记不变。\n若尚未收到战果响应，请在战果记录中选中一条本次启动游戏后尚未选中过的对局记录（无需进入详情）；同一次游戏运行期间会话可复用。被玩家屏蔽时可能无法获取其 SteamID。',wraplength=800).pack(anchor='w',pady=8)
         self.surface=WpfOverlay(lambda:self.events.put(('show',None)),lambda x,y:self.events.put(('move',(x,y))),self.settings.get('x',80),self.settings.get('y',180),on_error=lambda value:self.events.put(('error',value)),state_dir=STATE)
         self.render();root.protocol('WM_DELETE_WINDOW',self.close);self.poll_job=root.after(500,self.poll)
 
@@ -83,13 +82,13 @@ class App:
 
     def pick(self):
         if self.listening():self.message.set('请先停止监听，再选择另一份当前存档。');return
-        selected=filedialog.askopenfilename(title='选择游戏当前加载的存档',filetypes=[('所有文件','*.*')])
+        selected=filedialog.askopenfilename(title='选择游戏当前加载的存档',filetypes=[('存档／备份','*.sl2 *.sl2.bak')])
         if not selected:return
         self.load_selected(selected)
 
     def load_selected(self,selected):
         base=self.url.get()
-        self.message.set('正在读取所选存档及网页账号状态…')
+        self.message.set('正在读取所选存档及主窗口账号状态…')
         def load():return load_save(selected),api(base,'/api/bootstrap?library=all')['records']
         self.task(load,'loaded')
 
@@ -154,28 +153,28 @@ class App:
         if key==self.render_key:return
         self.table.delete(*self.table.get_children())
         for row in rows:
-            received=sum(bool(p['steamId']) for p in row['missing']);state='同步失败，保留待办' if received else '尚缺 '+str(len(row['missing']))+' 个账号'
-            self.table.insert('','end',values=(row['date'][:19],row['boss']+'／'+str(row['depth']),'、'.join(dict.fromkeys(p['name'] for p in row['missing'])),state))
+            received=sum(bool(p['steamId']) for p in row['missing']);state='录入失败，保留待办' if received else '尚缺 '+str(len(row['missing']))+' 个账号'
+            mode=('深夜'+str(row['depth'])) if row.get('mode')==2 else '普通'
+            self.table.insert('','end',values=(row['date'][:19],row['boss']+'／'+mode,'、'.join(dict.fromkeys(p['name'] for p in row['missing'])),state))
         running=status.get('state')=='listening'
-        title=('监听中 · ' if running else '')+'尚未同步 '+str(len(rows))+' 场'
+        title=('监听中 · ' if running else '')+'尚未录入 '+str(len(rows))+' 场'
         lines=[]
         for row in rows[:5]:
-            label=row['date'][5:16]+' · '+row['boss']+' · 深度'+str(row['depth'])
+            mode=('深夜'+str(row['depth'])) if row.get('mode')==2 else '普通'
+            label=row['date'][5:16]+' · '+row['boss']+' · '+mode
             names='、'.join(dict.fromkeys(p['name'] for p in row['missing']))
             received=sum(bool(p['steamId']) for p in row['missing'])
-            lines.append((0,label,('同步失败：' if received else '缺少：')+names,False))
+            lines.append((0,label,('录入失败：' if received else '缺少：')+names,False))
         if len(rows)>5:lines.append((0,'另有 '+str(len(rows)-5)+' 场','点详情查看完整列表',False))
         if not self.snapshot:lines=[(0,'请手动选择当前存档','在详情面板选择文件后开始监听',False)]
-        elif not rows:lines=[(0,'账号均已获取，正在后台同步' if all_rows else '当前网页目标均已同步','失败时会保留提示；换档前请停止监听',False)]
+        elif not rows:lines=[(0,'账号均已获取，正在后台录入' if all_rows else '当前主窗口目标均已录入','失败时会保留提示；换档前请停止监听',False)]
         if status.get('state')=='error':lines.insert(0,(0,'监听未启动或已停止',status.get('error',''),False))
-        elif status.get('previewError'):lines.insert(0,(0,'实时预览暂未成功','日志仍在采集，停止监听时会统一同步',False))
-        elif status.get('waitingForResponse'):lines.insert(0,(0,'尚未收到战果响应','已浏览过的页面可能使用缓存；可返回标题继续后重新打开战果',False))
-        elif running and not status.get('calibrated'):lines.insert(0,(0,'等待队员编号校验','请选一局已知两位队友账号、本人非蓝色的战果',False))
+        elif status.get('previewError'):lines.insert(0,(0,'实时预览暂未成功','日志仍在采集，停止监听时会统一录入',False))
+        elif status.get('waitingForResponse'):lines.insert(0,(0,'尚未收到战果响应','请在战果记录中选中一条本次启动游戏后尚未选中过的多人模式记录（无需进入详情）',False))
+        elif running and not status.get('calibrated'):lines.insert(0,(0,'等待队员编号校验','请选一局已知两位队友账号、本人非蓝色的三人战果',False))
         elif status.get('warnings'):lines.insert(0,(0,'本次有未能对应的响应','；'.join(status['warnings']),False))
         self.surface.render(title,lines,650,{'overlayFontSize':15,'overlayTextOpacity':1,'overlayBarOpacity':.6,'overlayBackgroundOpacity':.5,'overlayAnchorRight':self.settings.get('overlayAnchorRight',True),'overlayLeftMargin':self.settings.get('overlayLeftMargin',self.settings.get('x',0)),'overlayRightMargin':self.settings.get('overlayRightMargin',32)},show_details=False)
         self.render_key=key
-
-    def toggle(self):self.visible=not self.visible;self.surface.show(self.visible)
 
     def poll(self):
         if self.poll_job:
@@ -196,7 +195,7 @@ class App:
                 if kind in ('loaded','records','error'):self.busy=False
                 if kind=='loaded':
                     self.snapshot,self.records=value;self.path_text.set(self.snapshot['path']);self.failed_sync.clear();self.message.set('已载入所选存档。开始监听后，在游戏战果列表逐条选中；收到响应后约数秒更新。')
-                elif kind=='records':self.records=value;self.message.set('网页账号状态已刷新。')
+                elif kind=='records':self.records=value;self.message.set('主窗口账号状态已刷新。')
                 elif kind=='error':self.message.set(value)
                 elif kind=='show':self.root.deiconify();self.root.lift()
                 elif kind=='move':self.settings.update(x=value[0],y=value[1],overlayAnchorRight=self.surface.anchor_right,overlayLeftMargin=self.surface.left_margin,overlayRightMargin=self.surface.right_margin);self.persist()
@@ -204,7 +203,7 @@ class App:
                     self.sync_busy=False;written,errors=value;self.failed_sync.update(errors)
                     for row in self.records:
                         if row['id'] in written:row['steamId']=written[row['id']]
-                    self.message.set('账号已同步。'+('未写入：'+next(iter(errors.values())) if errors else ''))
+                    self.message.set('账号已录入。'+('未录入：'+next(iter(errors.values())) if errors else ''))
         except queue.Empty:pass
         self.captures=read(STATE/'captures.json',self.captures);self.render()
         self.sync()

@@ -58,14 +58,13 @@ def _drafts(root, owner, mid):
 
 
 def _locations(root, mid):
-    found = {}
-    for module in contexts(root):
-        for seat in (1, 2, 3):
-            rid = mid + ':' + str(seat)
-            if rid in module.BYID:
-                if seat in found: raise LiveConflict('多个库中有相同人员记录，请先处理重复：' + rid)
-                found[seat] = module
-    return found
+    return {seat: root for seat in (1, 2, 3) if mid + ':' + str(seat) in root.BYID}
+
+
+def _ensure_library_location(root, saved):
+    from libraries import definitions, add_library_matches
+    if saved['library'] in {d['id'] for d in definitions(root)}:
+        add_library_matches(root, saved['library'], {saved['match_id']})
 
 
 def _default(person):
@@ -110,13 +109,14 @@ def round_state(root, owner, mid):
         module = located.get(person['seat']); final = None
         if module:
             rid = mid + ':' + str(person['seat']); final = module.view(module.BYID[rid], module.edit(rid), True)
+            final['library'] = saved['library']
         if not final and person.get('equipment'):
             from ce_library_service import evaluate as evaluate_ce
             judgment=evaluate_ce(root,person['equipment'],tags=draft['tags'])
             person={**person,'illegalCe':judgment.get('visibleIllegalCe',False),'darkModifiedCe':judgment.get('darkModifiedCe',False),'suspectedCe':judgment.get('suspectedCe',False),'automaticPerfectCe':judgment['automaticPerfectCe'],'perfectCe':judgment['perfectCe'],'ceEvaluation':judgment,'ceReasons':judgment['reasons']}
         players.append({'person': person, 'draft': draft, 'version': row['version'] if row else 0,
                         'recordVersion': final['version'] if final else None,
-                        'finalRecord': final, 'library': module.LIBRARY_KIND if module else saved['library']})
+                        'finalRecord': final, 'library': saved['library']})
     return {'round': {k: saved[k] for k in ('owner', 'match_id', 'library', 'state', 'error', 'updated')}, 'players': players}
 
 
@@ -146,9 +146,10 @@ def _apply_one(root, saved_round, row, module):
     if any(record.get(k) != person.get({'rosterId': 'rosterId'}.get(k, k)) for k in ('name', 'role', 'rosterId')):
         return ['队员身份与最终战果不一致：' + rid]
     sid = draft.get('steamId', '')
+    if person.get('identity') == '本人' and 'steamId' not in draft.get('explicitFields', []): sid = ''
     if sid:
         existing = record.get('steamId', '')
-        if existing and existing != sid: conflicts.append('Steam链接与网页已有链接不同：' + rid)
+        if existing and existing != sid: conflicts.append('Steam链接与主窗口已有链接不同：' + rid)
         elif not existing:
             module.backup()
             with module.connect() as c:
@@ -168,7 +169,7 @@ def _apply_one(root, saved_round, row, module):
         baseline = applied.get(group, {}).get('version', draft.get('bases', {}).get(group, 0))
         protected = before.get('tagsManuallyEdited') if group == 'tags' else before.get('ceManuallyEdited') if group == 'ce' else bool(before['notes'])
         if before['version'] > baseline and protected and current != desired:
-            conflicts.append({'tags': '流派', 'ce': 'CE', 'notes': '备注'}[group] + '已在网页修改：' + rid); continue
+            conflicts.append({'tags': '流派', 'ce': 'CE', 'notes': '备注'}[group] + '已在主窗口修改：' + rid); continue
         if group == 'ce' and not draft.get('perfectOnly') and before.get('ceLocked') and draft['ceStatus'] != 'ce':
             conflicts.append('自动非法/暗改CE不能改为非CE或未判断：' + rid); continue
         values.update(desired); selected.append(group)
@@ -224,9 +225,9 @@ def _completed_records(raw, wanted, scope=None):
 
 
 def _archive(root, owner, source_path, current_pending=None):
-    from recent_sync import get_config
+    from delivery_config import get_archive_config
     from import_scope import accepts
-    scope=get_config(root)['scope']
+    scope=get_archive_config(root)['scope']
     with root.connect() as c:
         rounds = [dict(r) for r in c.execute('SELECT * FROM assistant_rounds WHERE owner=? AND state IN ("pending","awaiting_final","conflict","out_of_scope") ORDER BY updated DESC LIMIT 100', (owner,)) if r['match_id'] != current_pending]
     if not rounds: return []
@@ -237,6 +238,7 @@ def _archive(root, owner, source_path, current_pending=None):
         expected=len(json.loads(row['payload'])['result'].get('players',[]))
         if len(locations) == expected:
             conflicts = _apply_round(root, owner, row['match_id'])
+            _ensure_library_location(root, row)
             with root.connect() as c:
                 c.execute('UPDATE assistant_rounds SET state=?,error=?,updated=? WHERE owner=? AND match_id=?',
                           ('conflict' if conflicts else 'archived', '\n'.join(conflicts), root.now(), owner, row['match_id']))
@@ -246,23 +248,23 @@ def _archive(root, owner, source_path, current_pending=None):
     from recent_sync import validate_path, read_snapshot
     path = validate_path(source_path); raw = read_snapshot(path)
     actual_owner, parsed, parsed_report = _completed_records(raw, {r['match_id'] for r in missing},scope=scope)
-    if actual_owner != owner: raise ValueError('归档存档账号与局内记录不符')
+    if actual_owner != owner: raise ValueError('自动录入存档账号与局内记录不符')
     for saved in missing:
         mid = saved['match_id']; target = context(root, saved['library'])
         observed = json.loads(saved['payload'])['result']
         record_meta = observed.get('record') or {}
         if not accepts(record_meta,scope,count=len(observed.get('players', []))):
-            with root.connect() as c: c.execute('UPDATE assistant_rounds SET state="out_of_scope",error=?,updated=? WHERE owner=? AND match_id=?', ('不符合当前导入模式／人数设置；局内修改仍保留', root.now(), owner, mid))
+            with root.connect() as c: c.execute('UPDATE assistant_rounds SET state="out_of_scope",error=?,updated=? WHERE owner=? AND match_id=?', ('不符合当前自动录入模式／人数设置；局内修改仍保留', root.now(), owner, mid))
             reports.append({'matchId': mid, 'state': 'out_of_scope'}); continue
         # Never resurrect a match/person deliberately excluded from any active library.
-        excluded = False
-        global_ids = set()
-        for module in contexts(root):
-            global_ids.update(module.BYID)
-            with module.connect() as c:
-                if c.execute('SELECT 1 FROM excluded_matches WHERE match_id=?', (mid,)).fetchone() or c.execute('SELECT 1 FROM excluded_records WHERE id IN (?,?,?)', tuple(mid + ':' + str(i) for i in (1, 2, 3))).fetchone(): excluded = True
+        global_ids = set(root.BYID)
+        with root.connect() as c:
+            excluded = bool(
+                c.execute('SELECT 1 FROM excluded_matches WHERE match_id=?', (mid,)).fetchone()
+                or c.execute('SELECT 1 FROM excluded_records WHERE id IN (?,?,?)', tuple(mid + ':' + str(i) for i in (1, 2, 3))).fetchone()
+            )
         if excluded:
-            with root.connect() as c: c.execute('UPDATE assistant_rounds SET state="excluded",error=?,updated=? WHERE owner=? AND match_id=?', ('网页中已排除，未重新导入', root.now(), owner, mid))
+            with root.connect() as c: c.execute('UPDATE assistant_rounds SET state="excluded",error=?,updated=? WHERE owner=? AND match_id=?', ('主窗口中已排除，未重新导入', root.now(), owner, mid))
             reports.append({'matchId': mid, 'state': 'excluded'}); continue
         people = [r for r in parsed if r['matchId'] == mid]
         if len(people) != len(observed.get('players', [])):
@@ -270,7 +272,13 @@ def _archive(root, owner, source_path, current_pending=None):
             reports.append({'matchId': mid, 'state': 'awaiting_final'}); continue
         with target.LOCK:
             imported = target.import_save(raw, path.name, selected_matches=[mid], parsed=(people, parsed_report), scope=scope, retain_source=False, skip_record_ids=global_ids)
+        try:
+            from import_steam_sync import record_raw_lookups
+            record_raw_lookups(root, raw, [mid])
+        except Exception:
+            pass
         conflicts = _apply_round(root, owner, mid)
+        _ensure_library_location(root, saved)
         with root.connect() as c: c.execute('UPDATE assistant_rounds SET state=?,source_sha=?,error=?,updated=? WHERE owner=? AND match_id=?', ('conflict' if conflicts else 'archived', hashlib.sha256(raw).hexdigest(), '\n'.join(conflicts), root.now(), owner, mid))
         reports.append({'matchId': mid, 'state': 'conflict' if conflicts else 'archived', 'addedPeople': imported['addedPeople']})
     return reports
@@ -330,7 +338,7 @@ def observe(root, item):
     library = old['library'] if old else item.get('targetLibrary') or get_config(root)['targetLibrary']
     context(root, library)
     path = item.get('savePath', '')
-    if not isinstance(path, str) or not path: raise ValueError('缺少归档存档路径')
+    if not isinstance(path, str) or not path: raise ValueError('缺少自动录入存档路径')
     pending = snapshot['result']['scope'] == 'pending_expedition_snapshot'
     mapping = item.get('mapping'); linked = {}
     if mapping:
@@ -357,7 +365,8 @@ def observe(root, item):
             draft = json.loads(row['payload']) if row else _default(person)
             if not set(draft.get('explicitFields', [])) & {'tags', 'confirmedTags'}:
                 draft['tags'] = list(person.get('systemStyles', []))
-            if person['seat'] in linked: draft['steamId'] = linked[person['seat']]
+            if person['seat'] in linked and person.get('identity') == '队友': draft['steamId'] = linked[person['seat']]
+            elif person.get('identity') == '本人' and 'steamId' not in draft.get('explicitFields', []): draft['steamId'] = ''
             c.execute('INSERT INTO assistant_reviews (owner,match_id,seat,payload,updated) VALUES (?,?,?,?,?) ON CONFLICT(owner,match_id,seat) DO UPDATE SET payload=excluded.payload', (owner, mid, person['seat'], json.dumps(draft, ensure_ascii=False), stamp))
     for row in _drafts(root, owner, mid).values(): _account_notes(root, row, json.loads(row['payload']))
     from ce_library_service import sync_live
@@ -399,9 +408,9 @@ def save_review(root, item):
     if module:
         version = (module.edit(rid) or {}).get('version', 0)
         expected = item.get('recordVersion')
-        if expected is not None and expected != version: raise LiveConflict('这条战果已在网页修改，请重新打开后确认')
+        if expected is not None and expected != version: raise LiveConflict('这条战果已在主窗口修改，请重新打开后确认')
         if expected is None and version > max([v.get('version', 0) for v in json.loads(current['applied']).values()] or [0]):
-            raise LiveConflict('战果已归档并在网页修改，请重新打开后确认')
+            raise LiveConflict('战果已自动录入并在主窗口修改，请重新打开后确认')
     if item.get('perfectOnly') is True:updated['perfectOnly']=True
     updated['explicitFields'] = sorted(set(draft['explicitFields']) | set(patch))
     bases = dict(draft.get('bases', {}))
@@ -421,6 +430,7 @@ def save_review(root, item):
     sync_live(root)
     if module:
         conflicts = _apply_round(root, owner, mid)
+        _ensure_library_location(root, saved)
         with root.connect() as c: c.execute('UPDATE assistant_rounds SET state=?,error=?,updated=? WHERE owner=? AND match_id=?', ('conflict' if conflicts else 'archived', '\n'.join(conflicts), root.now(), owner, mid))
     return round_state(root, owner, mid)
 
@@ -434,8 +444,10 @@ def get(module, route, query):
             return web_get(root,route,query)
         if route == '/api/live-assistant/health':
             from recent_sync import get_config
+            from delivery_config import get_archive_config
+            config={**get_config(root),**get_archive_config(root)}
             return {'application': root.APP, 'apiVersion': API_VERSION, 'dataRoot': str(root.DB.parent.resolve()),
-                    'config': get_config(root), 'libraries': definitions(root)}
+                    'config': config, 'libraries': definitions(root)}
         if route == '/api/live-assistant/round': return round_state(root, steam_id(query.get('owner', [''])[0]), query.get('matchId', [''])[0])
         raise ValueError('接口不存在')
 

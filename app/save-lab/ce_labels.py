@@ -26,5 +26,6 @@ def resolve_tags(initial,saved=None,*,apply_policy=True):
  value={'perfect':perfect,'suspected':suspected}
  if apply_policy:
   from ce_marking import filter_editable
-  value=filter_editable(value,initial,saved)
+  marking=initial.get('marking') if isinstance(initial,dict) and isinstance(initial.get('marking'),dict) else None
+  value=filter_editable(value,initial,saved,marking)
  return value

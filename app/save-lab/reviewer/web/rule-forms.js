@@ -1,9 +1,9 @@
-/* Human-readable forms for effective rules and internal checks. */
+/* Human-readable forms for effective rules. */
 function humanTemplate(value){return String(value||'').replace(/\{([^{}]+)\}/g,(_,k)=>'【'+({conditions:'完整条件',role:'角色',boss:'夜王',alias:'角色简称',label:'流派名称',found:'武器类别',message:'具体原因'}[k]||k.replace(/^(minimum|count|keywords)(\d+)$/,(_,n,i)=>'条件'+i+({minimum:'要求次数',count:'命中次数',keywords:'关键词'})[n]))+'】');}
 function engineTemplate(value){return String(value||'').replace(/【([^【】]+)】/g,(whole,k)=>{const fixed={'完整条件':'conditions','角色':'role','夜王':'boss','角色简称':'alias','流派名称':'label','武器类别':'found','具体原因':'message'};const m=k.match(/^条件(\d+)(要求次数|命中次数|关键词)$/);return fixed[k]?'{'+fixed[k]+'}':m?'{'+({'要求次数':'minimum','命中次数':'count','关键词':'keywords'})[m[2]]+m[1]+'}':whole});}
 
 function renderEffectiveSettings(){
- const u=effectiveUI;$('effectiveBody').innerHTML=`<section class="simple-rule-section"><h3>有效数判定</h3><label class="compact-rule-check"><input id="officialConflictSetting" type="checkbox" ${u.config.settings.officialConflicts?'checked':''}>官方遗物也参与重复和互斥检查</label><p class="hint">只计算非官方遗物；每颗按3个正面词条位置计数，空缺也计入无效数。录入时，全部有效标为完美遗物；缺口不超过上方设定时标为疑似CE。</p></section><section class="simple-rule-section"><h3>单条词条的重复与互斥</h3><p class="hint">在“按词条”选择词条，展开“重复／互斥规则与依据”，可以设置允许叠加、只算第一条，或加入同一个互斥组。</p></section>`;
+ const u=effectiveUI;$('effectiveBody').innerHTML=`<section class="simple-rule-section"><h3>有效数判定</h3><label class="compact-rule-check"><input id="officialConflictSetting" type="checkbox" ${u.config.settings.officialConflicts?'checked':''}>官方遗物也参与重复和互斥检查</label><p class="hint">只计算非官方遗物；每颗按3个正面词条位置计数。普通模式只计算前3个普通遗物槽，第4～6个深夜遗物槽不生效；普通遗物槽空缺按3个空缺词条计入分母，空的深夜遗物槽不计入。至少2颗非官方遗物且全部有效标为完美遗物；缺口不超过上方设定时标为疑似CE。</p></section><section class="simple-rule-section"><h3>单条词条的重复与互斥</h3><p class="hint">在“按词条”选择词条，展开“重复／互斥规则与依据”，可以设置允许叠加、只算第一条，或加入同一个互斥组。</p></section>`;
  $('officialConflictSetting').onchange=e=>{u.config.settings.officialConflicts=e.target.checked;effectiveMark();};
 }
 const foundTriggerName='通过潜在能力，能比较容易找到某类武器';
@@ -25,11 +25,4 @@ function collectConditionalGrants(){
  const rows=[...$('conditionalGrantRows').children].map(el=>{const scoped=el.querySelector('.grant-role-scope').value==='selected',roles=scoped?[...el.querySelectorAll('.grant-role:checked')].map(e=>e.value):[];if(scoped&&!roles.length)throw Error('请至少选择一个适用角色');const triggers=[...new Set([...el.querySelectorAll('.grant-trigger')].map(e=>idOf(e.value,true)))];return {enabled:el.querySelector('.grant-enabled').checked,name:el.querySelector('.grant-name').value.trim(),targetEffectIds:[...new Set([...el.querySelectorAll('.grant-target')].map(e=>idOf(e.value)))],roles,mode:el.querySelector('.grant-mode').value,requireEffectIds:triggers.filter(v=>typeof v==='number'),requireEffectGroups:triggers.filter(v=>v==='@found').map(v=>v.slice(1))};});
  if(rows.some(r=>!r.targetEffectIds.length||!(r.requireEffectIds.length+r.requireEffectGroups.length)))throw Error('每条搭配规则至少选择一个有效词条和一个触发词条');
  effectiveUI.config.conditionalGrants=rows;
-}
-
-function internalCategoryForm(row){
- const options=[['illegal','非法CE'],['dark','暗改CE']];
- if(!row.visibleCategory)return `<label>检测到此问题时${ruleSelect(options,row.category,'internal-category')}</label>`;
- const visible={duplicate_effect:'重复的效果都能对应到实际词条时',positive_count:'词条均可识别，显示出的正面数量不符时',missing_negative:'当前正面组合要求的负面条数确实不足时'}[row.id]||'词条文字中能直接看出异常时';
- return `<fieldset class="simple-rule-section"><legend>分别设置两种情况</legend><label>${esc(visible)}${ruleSelect(options,row.visibleCategory,'internal-visible-category')}</label><label>只存在内部数据不匹配，文字中不能直接看出时${ruleSelect(options,row.category,'internal-category')}</label></fieldset>`;
 }

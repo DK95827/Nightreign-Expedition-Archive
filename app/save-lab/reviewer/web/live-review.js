@@ -19,10 +19,10 @@ function configureLiveReview(){
  const previous=new Map(), heading=document.querySelector('.editor-title h2'), title=heading.textContent;
  function hide(el){if(el){previous.set(el,el.hidden);el.hidden=true}}
  document.body.classList.add('live-review');
- for(const id of ['librarySelect','manageLibraries','syncRecent','configureSync','importSave','importHistory','import','exportKind','export','openDataManagement','recordActions'])hide($(id));
+ for(const id of ['librarySelect','manageLibraries','importSave','exportKind','export','openDataManagement'])hide($(id));
  if(connectedReviewContext){
   document.body.classList.add('connected-review');
-  for(const id of ['progress','reviewBadge','viewStatistics','openSaveAnalysis','checkCeConflicts','openCeLibrary','openPlayerLibrary','tagList','tagForm','resetTags','ceSection','next','notes','evidence'])hide($(id));
+  for(const id of ['progress','reviewBadge','viewStatistics','openPlayerLibrary','tagList','tagForm','resetTags','ceSection','next','notes','evidence'])hide($(id));
   for(const selector of ['.notes-label[for=notes]','.base-tags','.view-switch'])hide(document.querySelector(selector));
   heading.textContent='玩家信息';
  }
@@ -33,7 +33,7 @@ function configureLiveReview(){
 function reviewerIdle(){
  return !state.navigating&&!saveWorkPending()&&!document.querySelector('dialog[open]')&&!document.activeElement?.closest('.editor, .navigator input');
 }
-async function reviewerNavigate(path,refresh=false){
+async function reviewerNavigate(path,refresh=false,forceRefresh=false){
  if(reviewerBusy||state.navigating)throw Error('正在切换记录，请稍后重试');
  reviewerBusy=true;
  try{
@@ -51,7 +51,7 @@ async function reviewerNavigate(path,refresh=false){
    const response=await fetch(endpoint);data=await response.json();
    if(!response.ok)throw Error(data.error||'加载记录失败');
   }
-  if(refresh&&!reviewerIdle()&&document.activeElement?.closest('.editor'))return;
+  if(refresh&&!forceRefresh&&!reviewerIdle()&&document.activeElement?.closest('.editor'))return;
   if(state.navigating)throw Error('正在切换记录，请稍后重试');
   await flush();
   if(!refresh)for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();

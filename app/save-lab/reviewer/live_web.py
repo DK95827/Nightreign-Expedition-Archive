@@ -66,7 +66,7 @@ def view(root,owner,mid,seat,shared=None):
 
  manual='ce' if manual=='ce' else 'unknown'
 
- sid=(final.get('steamId','') if final else d.get('steamId')) or (owner if p['identity']=='本人' else '')
+ sid=final.get('steamId','') if final else d.get('steamId')
 
  from steam_profiles import names
 
@@ -88,7 +88,7 @@ def view(root,owner,mid,seat,shared=None):
 
   liveOwner=owner,liveMatch=mid,liveRecordVersion=row['recordVersion'],livePending=pending,version=row['version'],
 
-  liveRoundState=state['round']['state'],library=row['library'],libraryName='进行中对局' if pending else '本场已归档',
+   liveRoundState=state['round']['state'],library=row['library'],libraryName='进行中对局' if pending else '本场已自动录入',
 
   steamId=final.get('steamId',sid) if final else sid,steamName=nicknames.get(sid,'') or account.get('steamName',''),steamLinkManual=False,
 
@@ -219,7 +219,7 @@ def get(root,route,query):
 
  return {'revision':revision(root,owner,mid),'dataset':'live:'+owner+':'+mid,'records':records,'roles':list(dict.fromkeys(r['role'] for r in records)),
 
-  'library':'current','libraryTitle':'进行中对局' if any(r['livePending'] for r in records) else '本场已归档','libraries':live.definitions(root),'selectedLibraryIds':['current']}
+   'library':'current','libraryTitle':'进行中对局' if any(r['livePending'] for r in records) else '本场已自动录入','libraries':live.definitions(root),'selectedLibraryIds':['current']}
 
 
 
@@ -322,4 +322,3 @@ def save(root,item):
  result=view(root,owner,mid,seat);result['ceLibraryChanged']=True
 
  return result
-

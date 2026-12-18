@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "revision": 84,
+  "revision": 98,
   "styleCatalog": {
     "magic": [
       "兽爪",
@@ -56,79 +56,6 @@
     ]
   },
   "styles": {
-    "B1": {
-      "id": "B1",
-      "label": "通用",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 890,
-          "roles": [
-            "复仇者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [
-            "兽爪蜗",
-            "黄金律法蜗",
-            "雷枪蜗",
-            "巨人火蜗",
-            "狩猎神祇蜗",
-            "癫火蜗",
-            "龙飨蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "",
-              "minimum": 3,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "强化祷告",
-                "提升属性"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 890,
-          "roles": [
-            "隐士"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [
-            "辉剑隐",
-            "挖石隐",
-            "迅剑隐",
-            "隐形隐",
-            "爆散隐",
-            "重力隐",
-            "荆棘隐"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "",
-              "minimum": 3,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "强化魔法",
-                "提升属性",
-                "提升魔力"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
     "M01": {
       "id": "M01",
       "label": "辉剑",
@@ -444,6 +371,7 @@
           "roles": [
             "复仇者"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -577,12 +505,13 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "命中回精",
+              "name": "短剑攻击",
               "minimum": 1,
               "source": "遗物",
               "mode": "total",
               "words": [
-                "攻击命中时能恢复精力"
+                "攻击命中时能恢复精力",
+                "提升短剑的攻击力"
               ]
             },
             {
@@ -1200,8 +1129,7 @@
               "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
             ],
             "学者": [
-              "【学者】提升耐力、灵巧，但降低智力、感应",
-              "【学者】提升集中力，但降低生命力"
+              "【学者】提升耐力、灵巧，但降低智力、感应"
             ],
             "送葬者": [
               "【送葬者】提升灵巧，但降低生命力、信仰",
@@ -1849,6 +1777,7 @@
           "roles": [
             "复仇者"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -1891,6 +1820,7 @@
           "onlyEmpty": false,
           "order": 800,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -1920,6 +1850,7 @@
           "roles": [
             "无赖"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -1944,6 +1875,7 @@
           "roles": [
             "无赖"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -1954,6 +1886,19 @@
               "foundType": "拳头"
             }
           ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": true,
+          "order": 970,
+          "roles": [
+            "无赖"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [],
           "description": ""
         }
       ]
@@ -1967,6 +1912,7 @@
           "onlyEmpty": false,
           "order": 830,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -1994,6 +1940,7 @@
           "onlyEmpty": false,
           "order": 840,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -2017,12 +1964,13 @@
       "label": "太奶",
       "branches": [
         {
-          "enabled": true,
+          "enabled": false,
           "onlyEmpty": false,
-          "order": 890,
+          "order": 885,
           "roles": [
             "执行者"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -2054,58 +2002,6 @@
               "mode": "total",
               "words": [
                 "时提升攻击力"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O15": {
-      "id": "O15",
-      "label": "肉",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 900,
-          "roles": [],
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "遗物生存词条",
-              "minimum": 3,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "持续恢复血量",
-                "提升血量上限",
-                "物理减伤率+2"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": false,
-          "onlyEmpty": false,
-          "order": 900,
-          "roles": [
-            "守护者"
-          ],
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "遗物防御词条",
-              "minimum": 2,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "防御"
               ]
             }
           ],
@@ -2207,6 +2103,7 @@
           "roles": [
             "女爵"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [
             "兽爪蜗"
           ],
@@ -2236,7 +2133,10 @@
             "守护者",
             "铁之眼"
           ],
-          "excludeTags": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "拳套修"
+          ],
           "join": "all",
           "conditions": [
             {
@@ -2259,17 +2159,76 @@
           "roles": [
             "无赖"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
             {
               "kind": "terms",
-              "name": "",
+              "name": "战技攻击力",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
               "words": [
                 "战技攻击力"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": true,
+          "order": 955,
+          "roles": [
+            "复仇者",
+            "隐士",
+            "执行者",
+            "追踪者",
+            "女爵",
+            "学者",
+            "送葬者",
+            "无赖",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "无赖": [
+              "【无赖】提升集中力、智力，但降低生命力、耐力"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "战技攻击力",
+              "minimum": 1,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "战技攻击力"
+              ]
+            },
+            {
+              "kind": "terms",
+              "name": "攻击力",
+              "minimum": 2,
+              "source": "武器",
+              "mode": "total",
+              "words": [
+                "战技攻击力",
+                "近战攻击力",
+                "提升攻击力"
               ]
             }
           ],
@@ -2289,6 +2248,7 @@
             "女爵",
             "学者"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -2319,6 +2279,7 @@
             "追踪者",
             "无赖"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -2350,10 +2311,11 @@
         {
           "enabled": true,
           "onlyEmpty": true,
-          "order": 900,
+          "order": 960,
           "roles": [
             "追踪者"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [],
@@ -2366,7 +2328,10 @@
           "roles": [
             "追踪者"
           ],
-          "excludeTags": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "战技追"
+          ],
           "join": "any",
           "conditions": [
             {
@@ -2376,16 +2341,6 @@
               "nameContains": "",
               "skill": "",
               "weaponType": "大剑"
-            },
-            {
-              "kind": "terms",
-              "name": "三大剑",
-              "minimum": 1,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "三把以上类别为大剑的武器，能提升攻击力"
-              ]
             }
           ],
           "description": ""
@@ -2397,7 +2352,10 @@
           "roles": [
             "追踪者"
           ],
-          "excludeTags": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "战技追"
+          ],
           "join": "all",
           "conditions": [
             {
@@ -2420,6 +2378,7 @@
           "onlyEmpty": false,
           "order": 820,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
@@ -2437,6 +2396,201 @@
           "description": ""
         }
       ]
+    },
+    "O17": {
+      "id": "O17",
+      "label": "肉",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 900,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物生存词条",
+              "minimum": 3,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "持续恢复血量",
+                "提升血量上限",
+                "物理减伤率+2"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 900,
+          "roles": [
+            "复仇者",
+            "隐士",
+            "执行者",
+            "女爵",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升生命力、耐力，但降低集中力"
+            ],
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "执行者": [
+              "【执行者】提升生命力、耐力，但降低感应"
+            ],
+            "女爵": [
+              "【女爵】提升生命力、力气，但降低集中力"
+            ],
+            "铁之眼": [
+              "【铁之眼】提升生命力、力气，但降低灵巧"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "生存词条",
+              "minimum": 2,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "提升血量上限",
+                "物理减伤率+2"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O15": {
+      "id": "O15",
+      "label": "通用",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 890,
+          "roles": [
+            "复仇者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "兽爪蜗",
+            "黄金律法蜗",
+            "雷枪蜗",
+            "巨人火蜗",
+            "狩猎神祇蜗",
+            "癫火蜗",
+            "龙飨蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "",
+              "minimum": 3,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "强化祷告",
+                "提升属性"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 890,
+          "roles": [
+            "隐士"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "辉剑隐",
+            "挖石隐",
+            "迅剑隐",
+            "隐形隐",
+            "爆散隐",
+            "重力隐",
+            "荆棘隐"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "",
+              "minimum": 3,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "强化魔法",
+                "提升属性",
+                "提升魔力"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": true,
+          "order": 960,
+          "roles": [
+            "复仇者",
+            "隐士"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [],
+          "description": ""
+        }
+      ]
+    },
+    "O16": {
+      "id": "O16",
+      "label": "防御",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 888,
+          "roles": [
+            "学者",
+            "守护者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "防反"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "防御词条",
+              "minimum": 2,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "防御"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
     }
   },
   "internal": {
@@ -2444,43 +2598,17 @@
       "id": "duplicate_effect",
       "title": "遗物内重复词条",
       "enabled": true,
-      "category": "dark",
+      "category": "illegal",
       "show": true,
-      "explanation": "{message}",
-      "visibleCategory": "illegal"
+      "explanation": "{message}"
     },
-    "excess_negative": {
-      "id": "excess_negative",
-      "title": "负面词条数量过多",
+    "negative_count": {
+      "id": "negative_count",
+      "title": "负面词条数量异常",
       "enabled": true,
       "category": "dark",
       "show": true,
       "explanation": "{message}"
-    },
-    "invalid_negative_combination": {
-      "id": "invalid_negative_combination",
-      "title": "负面词条无法匹配槽池",
-      "enabled": true,
-      "category": "dark",
-      "show": false,
-      "explanation": "{message}"
-    },
-    "invalid_positive_combination": {
-      "id": "invalid_positive_combination",
-      "title": "正面词条无法匹配槽池",
-      "enabled": true,
-      "category": "dark",
-      "show": false,
-      "explanation": "{message}"
-    },
-    "missing_negative": {
-      "id": "missing_negative",
-      "title": "缺少负面词条",
-      "enabled": true,
-      "category": "dark",
-      "show": true,
-      "explanation": "{message}",
-      "visibleCategory": "illegal"
     },
     "mutually_exclusive": {
       "id": "mutually_exclusive",
@@ -2510,10 +2638,9 @@
       "id": "positive_count",
       "title": "正面词条数量",
       "enabled": true,
-      "category": "dark",
+      "category": "illegal",
       "show": true,
-      "explanation": "{message}",
-      "visibleCategory": "illegal"
+      "explanation": "{message}"
     },
     "positive_in_negative": {
       "id": "positive_in_negative",
@@ -2547,60 +2674,28 @@
       "show": true,
       "explanation": "{message}"
     },
-    "unrollable_negative": {
-      "id": "unrollable_negative",
-      "title": "负面词条不在生成池",
-      "enabled": true,
-      "category": "dark",
-      "show": false,
-      "explanation": "{message}"
-    },
-    "unrollable_positive": {
-      "id": "unrollable_positive",
-      "title": "正面词条不在生成池",
-      "enabled": true,
-      "category": "dark",
-      "show": false,
-      "explanation": "{message}"
-    },
-    "visible_missing_negative": {
-      "id": "visible_missing_negative",
-      "title": "可见缺少负面",
+    "unrollable_global": {
+      "id": "unrollable_global",
+      "title": "unrollable_global",
       "enabled": true,
       "category": "illegal",
       "show": true,
       "explanation": "{message}"
     },
-    "visible_negative_count": {
-      "id": "visible_negative_count",
-      "title": "可见负面数量",
+    "unrollable_template": {
+      "id": "unrollable_template",
+      "title": "unrollable_template",
+      "enabled": true,
+      "category": "dark",
+      "show": true,
+      "explanation": "{message}"
+    },
+    "official_mismatch": {
+      "id": "official_mismatch",
+      "title": "官方遗物词条不一致",
       "enabled": true,
       "category": "illegal",
       "show": true,
-      "explanation": "{message}"
-    },
-    "visible_positive_count": {
-      "id": "visible_positive_count",
-      "title": "可见正面数量",
-      "enabled": true,
-      "category": "illegal",
-      "show": true,
-      "explanation": "{message}"
-    },
-    "official_positive_mismatch": {
-      "id": "official_positive_mismatch",
-      "title": "官方遗物正面词条不一致",
-      "enabled": true,
-      "show": true,
-      "category": "dark",
-      "explanation": "{message}"
-    },
-    "official_negative_mismatch": {
-      "id": "official_negative_mismatch",
-      "title": "官方遗物负面词条不一致",
-      "enabled": true,
-      "show": true,
-      "category": "dark",
       "explanation": "{message}"
     },
     "missing_paired_negative": {
@@ -2619,6 +2714,5 @@
       "show": true,
       "explanation": "{message}"
     }
-  },
-  "visibilityPolicyVersion": 2
+  }
 }

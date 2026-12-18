@@ -5,11 +5,14 @@ from urllib.parse import urlencode
 
 CACHE={}
 DEFINITIONS={}
+VIEW_CACHE={}
+VIEW_MODULES={}
 
 def invalidate(module):
  root=main(module);prefix=str(root.DB.absolute())
  for key in list(DEFINITIONS):
   if key[0]==prefix:DEFINITIONS.pop(key,None)
+ invalidate_views(root)
 
 def main(module):return module.PARENT_LIBRARY or module
 
@@ -29,27 +32,94 @@ def definitions(module):
  DEFINITIONS[key]=result
  return result
 
+def invalidate_views(module):
+ root=main(module);prefix=str(root.DB.absolute())
+ for key in [key for key in VIEW_CACHE if key[0]==prefix]:VIEW_CACHE.pop(key,None)
+
+def library_matches(root,library):
+ if not isinstance(library,str) or not library:raise ValueError('数据库不存在')
+ with root.connect() as c:
+  return {r['match_id'] for r in c.execute('SELECT match_id FROM library_matches WHERE library_id=?',(library,))}
+
+def match_memberships(root):
+ with root.connect() as c:
+  rows=c.execute('SELECT match_id,library_id FROM library_matches').fetchall()
+ result={}
+ for row in rows:result.setdefault(row['match_id'],[]).append(row['library_id'])
+ return result
+
+def add_library_matches(root,library,match_ids):
+ ids=sorted({mid for mid in match_ids if isinstance(mid,str) and mid})
+ if not ids:return 0
+ with root.LOCK:
+  with root.connect() as c:
+   before=c.total_changes
+   c.executemany('INSERT OR IGNORE INTO library_matches VALUES (?,?,?)',[(mid,library,root.now()) for mid in ids])
+   added=c.total_changes-before
+  invalidate_views(root)
+ return added
+
+def remove_library_matches(root,library,match_ids):
+ ids=sorted({mid for mid in match_ids if isinstance(mid,str) and mid})
+ if not ids:return 0
+ with root.LOCK:
+  with root.connect() as c:
+   before=c.total_changes;holders=','.join('?' for _ in ids)
+   c.execute('DELETE FROM library_matches WHERE library_id=? AND match_id IN ('+holders+')',(library,*ids))
+   removed=c.total_changes-before
+  invalidate_views(root)
+ return removed
+
+def _refresh_view(root,module,library,title):
+ module.PARENT_LIBRARY=root;module.OTHER_LIBRARY=None;module.DB=root.DB;module.LOCK=root.LOCK
+ module.LIBRARY_KIND=library;module.LIBRARY_TITLE=title;module.SHA=root.SHA;module.VIEW_LIBRARY_ID=library
+ memberships=match_memberships(root);owned={mid for mid,ids in memberships.items() if library in ids}
+ rows=[]
+ for record in root.DATA:
+  if record['matchId'] not in owned:continue
+  row=dict(record);row['libraries']=sorted(memberships.get(record['matchId'],[]));rows.append(row)
+ module.DATA=rows;module.BYID={record['id']:record for record in rows}
+ return module
+
+def _view_module(root,library,title):
+ key=(str(root.DB.absolute()),library)
+ with root.LOCK:
+  entry=VIEW_CACHE.get(key)
+  if entry and entry[0]==id(root.DATA):return entry[1]
+  module=VIEW_MODULES.get(key)
+  if module is None:
+   name='nightreign_library_view_'+hashlib.sha256((key[0]+'\0'+library).encode()).hexdigest()[:20]
+   module=sys.modules.get(name)
+   if module is None or not hasattr(module,'VIEW_LIBRARY_ID'):
+    spec=importlib.util.spec_from_file_location(name,root.ROOT/'server.py');module=importlib.util.module_from_spec(spec);sys.modules[name]=module;spec.loader.exec_module(module)
+    def reload(record_ids=None):
+     parent=main(module);parent.load_additions(record_ids)
+     _refresh_view(parent,module,module.LIBRARY_KIND,module.LIBRARY_TITLE)
+     VIEW_CACHE[key]=(id(parent.DATA),module)
+     return module
+    module.load_additions=reload
+    def import_into_target(raw,filename,*args,**kwargs):
+     kwargs=dict(kwargs);kwargs['library']=module.LIBRARY_KIND
+     parent=main(module)
+     report=parent.import_save(raw,filename,*args,**kwargs)
+     _refresh_view(parent,module,module.LIBRARY_KIND,module.LIBRARY_TITLE)
+     VIEW_CACHE[key]=(id(parent.DATA),module)
+     return report
+    module.import_save=import_into_target
+    module.initialize=lambda: _refresh_view(main(module),module,module.LIBRARY_KIND,module.LIBRARY_TITLE)
+   VIEW_MODULES[key]=module
+  _refresh_view(root,module,library,title)
+  VIEW_CACHE[key]=(id(root.DATA),module)
+  return module
+
+def view(module,library):
+ root=main(module);descriptor=next((d for d in definitions(root) if d['id']==library),None)
+ if descriptor is None:raise ValueError('数据库不存在')
+ return _view_module(root,library,descriptor['name'])
+
 def context(module,library):
  root=main(module)
- if library=='current':
-  if not any(d['id']=='current' for d in definitions(root)):raise ValueError('该数据库已删除')
-  root.LIBRARY_TITLE=next(d['name'] for d in definitions(root) if d['id']=='current')
-  return root
- if library=='legacy':
-  if not any(d['id']=='legacy' for d in definitions(root)):raise ValueError('旧版库不存在')
-  instance=root.legacy_context();instance.LIBRARY_TITLE=next(d['name'] for d in definitions(root) if d['id']=='legacy');return instance
- descriptor=next((d for d in definitions(root) if d['id']==library),None)
- if descriptor is None:raise ValueError('数据库不存在')
- key=(str(root.DB.resolve()),library)
- with root.LOCK:
-  if key not in CACHE:
-   folder=root.DB.parent/'libraries'/library/'data'
-   name='nightreign_library_'+hashlib.sha256((key[0]+library).encode()).hexdigest()[:20]
-   spec=importlib.util.spec_from_file_location(name,root.ROOT/'server.py');instance=importlib.util.module_from_spec(spec);sys.modules[name]=instance;spec.loader.exec_module(instance)
-   instance.PARENT_LIBRARY=root
-   instance.configure_library(folder/'records.json',folder,library,descriptor['name'])
-   instance.PARSER_KIND=descriptor['format'];instance.initialize();CACHE[key]=instance
-  instance=CACHE[key];instance.LIBRARY_TITLE=descriptor['name'];return instance
+ return view(root,library)
 
 def contexts(module):return [context(module,d['id']) for d in definitions(module)]
 
@@ -64,45 +134,66 @@ def selection(module,value='current'):
 
 def selected(module,query):return selection(module,query.get('libraries',query.get('library',[definitions(module)[0]['id']]))[0])
 
-def delete_library(module,library,name):
+def delete_library(module,library,name,unique_action=None,target_library=None):
  root=main(module)
+ if library=='current':raise ValueError('主库不能删除')
  with root.LOCK:
   descriptor=next((d for d in definitions(root) if d['id']==library),None)
   if descriptor is None:raise ValueError('数据库不存在或已删除')
   if name!=descriptor['name']:raise ValueError('库名确认不一致，未删除')
-  if len(definitions(root))<=1:raise ValueError('至少保留一个库，请先新建一个空库再删除最后的库')
   instance=context(root,library)
+  memberships=match_memberships(root)
+  visible_ids={r['matchId'] for r in instance.DATA}
+  unique=sorted(mid for mid in visible_ids if set(memberships.get(mid,[]))=={library})
+  shared=sorted(visible_ids-set(unique))
+  if unique_action is None and unique:raise ValueError('该库还有只属于它的对局，请选择删除数据或归入其他库')
+  if unique_action not in (None,'delete','move'):raise ValueError('请选择只属于该库的对局如何处理')
+  if unique_action=='move':
+   target_library=target_library or 'current'
+   if target_library==library or target_library not in {d['id'] for d in definitions(root)}:raise ValueError('请选择另一个目标库')
+  backup=snapshot_backup(root,'before-delete-library')
+  deleted_records=set()
+  matches=sorted(library_matches(root,library))
   with instance.LOCK:
-   backup=snapshot_backup(instance,'before-delete-library')
-   Path(backup+'.records.json').write_text(json.dumps(instance.BASE_DATA,ensure_ascii=False),encoding='utf-8')
-   Path(backup+'.library.json').write_text(json.dumps({'library':descriptor,'datasetSha256':instance.SHA,'database':backup,'baseRecords':backup+'.records.json'},ensure_ascii=False,indent=2),encoding='utf-8')
-   # Keep the data files and a SQLite backup for recovery; remove the library
-   # from every active view/import/sync context, including the built-in slots.
-   people=len(instance.DATA);matches=len({r['matchId'] for r in instance.DATA})
+   people=len(instance.DATA)
    with root.connect() as c:
-    c.execute('INSERT INTO deleted_libraries VALUES (?,?,?,?)',(library,name,root.now(),backup))
+    c.execute('DELETE FROM library_matches WHERE library_id=?',(library,))
+    if unique_action=='move':
+     for match_id in unique:
+      c.execute('INSERT OR IGNORE INTO library_matches VALUES (?,?,?)',(match_id,target_library,root.now()))
+    elif unique_action=='delete':
+     for match_id in unique:
+      c.execute('INSERT OR IGNORE INTO excluded_matches VALUES (?,?,?)',(match_id,'删除库时删除独有对局：'+name,root.now()))
+     deleted_records=_purge_match_data(root,c,unique)
+    c.execute('INSERT INTO deleted_libraries VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,deleted=excluded.deleted,backup=excluded.backup',(library,name,root.now(),backup))
    invalidate(root)
+  if unique_action=='delete':root.load_additions()
+  if deleted_records:
+   from player_library import discard_record_notes
+   discard_record_notes(deleted_records)
   remaining=definitions(root)
   with root.connect() as c:
    c.execute("UPDATE app_settings SET value=?,updated=? WHERE key='default_sync_library' AND value=?",(remaining[0]['id'],root.now(),library))
+   c.execute("UPDATE app_settings SET value=?,updated=? WHERE key='import_library' AND value=?",(remaining[0]['id'],root.now(),library))
   from player_record_links import sync
   sync(root)
- return {'deletedLibrary':library,'name':name,'people':people,'matches':matches,'backup':backup,'remainingLibraries':[d['id'] for d in remaining]}
+  return {'deletedLibrary':library,'name':name,'people':people,'matches':len(matches),'uniqueMatches':len(unique),'sharedMatches':len(shared),
+  'deletedUniqueMatches':len(unique) if unique_action=='delete' else 0,'movedUniqueMatches':len(unique) if unique_action=='move' else 0,
+  'deletedRecords':len(deleted_records),
+  'uniqueTargetLibrary':target_library if unique_action=='move' else '', 'backup':backup,'remainingLibraries':[d['id'] for d in remaining]}
 
 def options(module):return [{'id':d['id'],'name':d['name']} for d in definitions(module)]+[{'id':'all','name':'全部（合并查看）'}]
 
-def create(module,name,format='auto'):
+def create(module,name,format=None):
  root=main(module)
  if not isinstance(name,str) or not name.strip() or len(name.strip())>40:raise ValueError('库名应为1～40个字符')
- if format not in ('auto','current','legacy'):raise ValueError('存档格式选项无效')
  name=name.strip()
  with root.LOCK:
   if any(d['name'].casefold()==name.casefold() for d in definitions(root)):raise ValueError('已存在同名数据库')
-  library='lib_'+uuid.uuid4().hex[:12];folder=root.DB.parent/'libraries'/library/'data';folder.mkdir(parents=True)
-  (folder/'records.json').write_text('[]',encoding='utf-8')
-  with root.connect() as c:c.execute('INSERT INTO library_registry VALUES (?,?,?,?)',(library,name,format,root.now()))
-  invalidate(root);context(root,library)
- return {'id':library,'name':name,'format':format}
+  library='lib_'+uuid.uuid4().hex[:12]
+  with root.connect() as c:c.execute('INSERT INTO library_registry VALUES (?,?,?,?)',(library,name,'auto',root.now()))
+  invalidate(root)
+ return {'id':library,'name':name}
 
 def rename(module,library,name):
  root=main(module)
@@ -116,15 +207,96 @@ def rename(module,library,name):
    old=c.execute("SELECT value FROM app_settings WHERE key='library_display_names'").fetchone();names=json.loads(old['value']) if old else {};names[library]=name
    c.execute('INSERT INTO app_settings VALUES (?,?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value,updated=excluded.updated',('library_display_names',json.dumps(names,ensure_ascii=False),root.now()))
    c.execute('UPDATE library_registry SET name=? WHERE id=?',(name,library))
-  invalidate(root);context(root,library).LIBRARY_TITLE=name
+  invalidate(root)
  return {'id':library,'name':name}
 
 def catalogue(module):
- root=main(module);rows=[]
+ root=main(module);rows=[];memberships=match_memberships(root)
  for d in definitions(root):
-  instance=context(root,d['id'])
-  rows.append({**d,'matches':len({r['matchId'] for r in instance.DATA}),'people':len(instance.DATA)})
+  instance=view(root,d['id'])
+  visible={r['matchId'] for r in instance.DATA}
+  unique=sum(1 for match_id in visible if set(memberships.get(match_id,[]))=={d['id']})
+  rows.append({**d,'matches':len(visible),'uniqueMatches':unique,'people':len(instance.DATA),'deletable':d['id']!='current'})
  return {'libraries':rows}
+
+def library_match_rows(module,library):
+ root=main(module);descriptor=next((d for d in definitions(root) if d['id']==library),None)
+ if descriptor is None:raise ValueError('数据库不存在')
+ instance=view(root,library);grouped={}
+ for row in instance.DATA:
+  match=grouped.get(row['matchId'])
+  if match is None:
+   match={'matchId':row['matchId'],'date':row['date'],'boss':row['boss'],'depth':row.get('depth',0),
+    'modeName':row.get('modeName',''),'playerCount':row.get('playerCount',3),
+    'win':row.get('win'),'interrupted':row.get('interrupted'),'minutes':row.get('minutes'),
+    'libraries':list(row.get('libraries',[])),'players':[]}
+   grouped[row['matchId']]=match
+  match['players'].append({'id':row['id'],'seat':row.get('seat'),'identity':row.get('identity'),
+   'name':row['name'],'role':row['role'],'color':row.get('color','')})
+ for match in grouped.values():match['playerCount']=len(match['players'])
+ matches=sorted(grouped.values(),key=lambda r:(r['date'],r['matchId']),reverse=True)
+ return {'library':library,'name':descriptor['name'],'matches':matches}
+
+def match_operation(module,library,operation,match_ids,target_library=None,unique_action=None):
+ root=main(module)
+ if operation not in ('copy','move','delete'):raise ValueError('操作类型无效')
+ if not isinstance(match_ids,list) or not match_ids or len(match_ids)>50000 or any(not isinstance(mid,str) or not mid for mid in match_ids):raise ValueError('请选择要操作的对局')
+ wanted=sorted(set(match_ids))
+ with root.LOCK:
+  rows=definitions(root)
+  if library not in {d['id'] for d in rows}:raise ValueError('数据库不存在')
+  if operation in ('copy','move'):
+    if not isinstance(target_library,str) or target_library==library or target_library not in {d['id'] for d in rows}:raise ValueError('请选择另一个目标库')
+  current_matches=library_matches(root,library);missing=[mid for mid in wanted if mid not in current_matches]
+  if missing:raise ValueError('部分对局不在此库，请刷新后重试')
+  affected=sum(1 for r in view(root,library).DATA if r['matchId'] in set(wanted))
+  backup=snapshot_backup(root,'before-match-'+operation)
+  source_removed=target_added=0;deleted_records=set()
+  unique=[];shared=[];unique_target=''
+  if operation=='delete':
+   unique_action=unique_action or None
+   memberships=match_memberships(root)
+   unique=[mid for mid in wanted if set(memberships.get(mid,[]))=={library}]
+   shared=[mid for mid in wanted if mid not in set(unique)]
+   if unique_action not in (None,'delete','move'):raise ValueError('请选择只属于该库的对局如何处理')
+   if library!='current' and unique and unique_action is None:raise ValueError('选中的对局中有只属于该库的对局，请选择删除数据或归入主库')
+   if library=='current' and unique_action=='move':raise ValueError('主库中的对局不能归入主库')
+   if unique_action=='move':
+    if library=='current':raise ValueError('主库中的对局不能归入主库')
+    unique_target='current'
+   elif library=='current':unique_action='delete'
+  with root.connect() as c:
+   if operation in ('copy','move'):
+    before=c.total_changes
+    c.executemany('INSERT OR IGNORE INTO library_matches VALUES (?,?,?)',[(mid,target_library,root.now()) for mid in wanted])
+    target_added=c.total_changes-before
+   if operation in ('move','delete'):
+    before=c.total_changes
+    c.executemany('DELETE FROM library_matches WHERE library_id=? AND match_id=?',[(library,mid) for mid in wanted])
+    source_removed=c.total_changes-before
+   if operation=='delete':
+    if unique and unique_action=='move':
+     before=c.total_changes
+     c.executemany('INSERT OR IGNORE INTO library_matches VALUES (?,?,?)',[(mid,unique_target,root.now()) for mid in unique])
+     target_added=c.total_changes-before
+    elif unique:
+     c.executemany('INSERT OR IGNORE INTO excluded_matches VALUES (?,?,?)',[(mid,'删除只属于该库的对局',root.now()) for mid in unique])
+     deleted_records=_purge_match_data(root,c,unique)
+  if unique_action=='delete' and unique:root.load_additions()
+  invalidate_views(root)
+  if deleted_records:
+   from player_library import discard_record_notes
+   discard_record_notes(deleted_records)
+  from player_record_links import sync
+  sync(root)
+  return {'operation':operation,'sourceLibrary':library,'targetLibrary':target_library or '',
+   'processedMatches':len(wanted),'affectedPeople':affected,'sourceMembersRemoved':source_removed,
+   'targetMembersAdded':target_added,'backup':backup,
+   'uniqueMatches':len(unique),'sharedMatches':len(shared),
+   'deletedUniqueMatches':len(unique) if unique_action=='delete' else 0,
+   'deletedRecords':len(deleted_records),
+   'movedUniqueMatches':len(unique) if unique_action=='move' else 0,
+   'uniqueTargetLibrary':unique_target}
 
 def qualify(library,rid):return rid if library=='current' else library+'::'+rid
 
@@ -139,7 +311,7 @@ def combined_records(module,full=False,ids=None,queue=False):
  root=main(module);ids=ids or selection(root,'all');records=[];seen=set()
  if not queue:ensure(root);ce_snapshot=ce_snapshot_read()
  for library in ids:
-  instance=context(root,library)
+  instance=view(root,library)
   with instance.LOCK:
    selected_rows=[r for r in instance.DATA if r['id'] not in seen]
    for row in (instance.queue_rows(selected_rows) if queue else instance.list_views(selected_rows,instance.edits(),full,ce_snapshot)):
@@ -150,7 +322,7 @@ def combined_records(module,full=False,ids=None,queue=False):
 def combined_queue(module,ids,limit):
  root=main(module);entries=[];seen=set()
  for library in ids:
-  instance=context(root,library)
+  instance=view(root,library)
   with instance.LOCK:
    for row in instance.DATA:
     if row['id'] in seen:continue
@@ -171,6 +343,48 @@ def combined_queue(module,ids,limit):
 def snapshot_backup(instance,label):
  from library_guard import snapshot
  return str(snapshot(instance.DB,label))
+
+def _table_exists(c,name):
+ return bool(c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(name,)).fetchone())
+
+def _delete_rows(c,table,column,values):
+ ids=sorted(set(values))
+ if not ids:return 0
+ try:
+  for offset in range(0,len(ids),500):
+   chunk=ids[offset:offset+500];marks=','.join('?' for _ in chunk)
+   c.execute('DELETE FROM '+table+' WHERE '+column+' IN ('+marks+')',tuple(chunk))
+ except sqlite3.OperationalError:
+  if table.startswith('assistant_') and not _table_exists(c,table):return 0
+  raise
+ return len(ids)
+
+def _record_ids_for_matches(root,c,match_ids):
+ mids=sorted(set(match_ids));record_ids=set()
+ if not mids:return record_ids
+ for offset in range(0,len(mids),500):
+  chunk=mids[offset:offset+500];marks=','.join('?' for _ in chunk)
+  record_ids.update(row[0] for row in c.execute("SELECT id FROM additional_records WHERE json_extract(payload,'$.matchId') IN ("+marks+")",tuple(chunk)))
+ selected=set(mids)
+ record_ids.update(row['id'] for row in root.BASE_DATA if row.get('matchId') in selected)
+ return record_ids
+
+def _purge_match_data(root,c,match_ids):
+ mids=sorted(set(match_ids))
+ if not mids:return set()
+ record_ids=_record_ids_for_matches(root,c,mids)
+ _delete_rows(c,'additional_records','id',record_ids)
+ for table,column in (('reviews','id'),('system_initials','id'),('relic_raw_details','id'),('relic_audits','id'),('record_accounts','id'),('loadout_versions','record_id'),('excluded_records','id')):
+  _delete_rows(c,table,column,record_ids)
+ for table,column in (('imported_match_payloads','match_id'),('match_steam_lookups','match_id'),('library_matches','match_id'),('assistant_rounds','match_id'),('assistant_reviews','match_id')):
+  if _table_exists(c,table):_delete_rows(c,table,column,mids)
+ if record_ids:
+  removed=set(record_ids)
+  for row in c.execute('SELECT key,member_ids FROM ce_conflict_dismissals').fetchall():
+   try:members=set(json.loads(row['member_ids'] or '[]'))
+   except (TypeError,ValueError):continue
+   if members & removed:c.execute('DELETE FROM ce_conflict_dismissals WHERE key=?',(row['key'],))
+ return record_ids
 
 def _match(instance,match_id):
  if not isinstance(match_id,str) or len(match_id)>100:raise ValueError('对局编号无效')
@@ -300,9 +514,11 @@ def batch_operation(module,item):
 def combined_get(handler,module,p,q,ids):
  from statistics_report import statistics_selection,export_bundle,export_workbook,personnel_rows,csv_content
  from ce_consistency import ce_conflicts
- root=main(module);instances=[context(root,x) for x in ids]
+ root=main(module);instances=[view(root,x) for x in ids]
  if p.path=='/api/record':
-  rid=q.get('id',[''])[0];instance,raw=locate(root,rid,ids)
+  rid=q.get('id',[''])[0];library,raw=rid.split('::',1) if '::' in rid else (ids[0],rid)
+  if library not in ids:return handler.send(404,{'error':'记录不在所选数据库中'})
+  instance=view(root,library)
   if raw not in instance.BYID:return handler.send(404,{'error':'记录不存在'})
   from loadout_versions import select as select_loadout
   row=instance.view(select_loadout(instance.BYID[raw],q.get('loadout',[''])[0]),instance.edit(raw),True);row['id']=qualify(instance.LIBRARY_KIND,raw);return handler.send(200,row)

@@ -30,7 +30,7 @@ def record_for(module,item,query):
  if not rid:raise ValueError('请先选择一条战果，用当前配装试算规则')
  if len(ids)>1:target,rid=locate(module,rid,ids)
  else:target=context(module,ids[0]);rid=rid.split('::')[-1]
- if rid not in target.BYID:raise ValueError('当前配装不是已归档战果，请先在全部记录中选择一条')
+ if rid not in target.BYID:raise ValueError('当前配装不是已自动录入战果，请先在全部记录中选择一条')
  return target,target.BYID[rid]
 
 def post(module,route,item,query):

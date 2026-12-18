@@ -38,7 +38,7 @@ class SyncPipeline:
       for rid,person in batch.items():
        if written.get(rid)==person['steamId']:
         self.records[rid]={**self.records.get(rid,person),'steamId':person['steamId']};self.saved.add(rid);self.failures.pop(rid,None)
-       else:self.failures[rid]={**person,'error':errors.get(rid,'网页未确认写入结果')}
+       else:self.failures[rid]={**person,'error':errors.get(rid,'主窗口未确认写入结果')}
     except Exception as exc:
      with self.lock:
       for rid,person in batch.items():self.failures[rid]={**person,'error':str(exc)}
@@ -61,7 +61,7 @@ class SyncPipeline:
 
 def progress(snapshot,records,captures,failures):
  rows=pending(snapshot,records,captures);unread=[];ready={}
- eligible={mid for mid,m in matches(snapshot['manifest']).items() if m['mode']==2 and m['depth'] in range(1,6) and len(m['players'])==3}
+ eligible=set(matches(snapshot['manifest']))
  stored=sum(bool(r.get('steamId')) for r in records if r.get('identity')!='本人' and r['id'].split('::')[-1].rsplit(':',1)[0] in eligible)
  for row in rows:
   missing=[]

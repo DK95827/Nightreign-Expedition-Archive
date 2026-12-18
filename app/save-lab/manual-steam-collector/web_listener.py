@@ -13,7 +13,7 @@ def launch_listener(job,state,snapshot,records):
  request={'stateDir':str(state),'snapshot':snapshot,'records':[{'id':r['id'],'steamId':r.get('steamId','')} for r in records], 'parentPid':os.getpid(),'previewSeconds':1}
  atomic(job/'request.json',request);atomic(job/'status.json',{'state':'starting','created':time.time()})
  from game_connection import elevate,NAME
- if not elevate('listener',request=job/'request.json'):raise ValueError(NAME+'的管理员授权被取消；网页无需管理员权限')
+ if not elevate('listener',request=job/'request.json'):raise ValueError(NAME+'的管理员授权被取消；主窗口无需管理员权限')
 
 def run(args):
  from sync_pipeline import SyncPipeline,progress
@@ -51,11 +51,11 @@ def run(args):
   status.update(reloading=reloading,reloadError=reload_error,refreshedAt=refreshed)
   if failure_message:status['error']=failure_message
   phase='已连接' if status['state']=='listening' else '后台写入中' if status['state']=='draining' else '已断开' if status['state']=='stopped' else '正在连接'
-  title=phase+' · 待读取 '+str(status['pendingMatches'])+' 场 · 后台写入 '+str(status['syncPendingPlayers'])+' 条'
+  title=phase+' · 待录入 '+str(status['pendingMatches'])+' 场 · 后台写入 '+str(status['syncPendingPlayers'])+' 条'
   lines=[(0,'写入失败 '+str(status['syncFailedPlayers'])+' 条','',False)] if status['syncFailedPlayers'] else []
-  lines.extend((0,r['date'][5:16]+' · '+r['boss']+' · 深度'+str(r['depth']),'、'.join(dict.fromkeys(p['name'] for p in r['missing'])),False) for r in report['pending'][:8])
-  if len(report['pending'])>8:lines.append((0,'另有 '+str(len(report['pending'])-8)+' 场','完整列表见网页“SteamID 同步”',False))
-  if not report['pending']:lines.append((0,'账号已全部读取','网页写入完成后会显示“全部完成”' if report['syncPendingPlayers'] else '有写入失败，请在网页重试' if report['syncFailedPlayers'] else '全部完成',False))
+  lines.extend((0,r['date'][5:16]+' · '+r['boss']+' · '+('深夜'+str(r['depth']) if r.get('mode')==2 else '普通'),'、'.join(dict.fromkeys(p['name'] for p in r['missing'])),False) for r in report['pending'][:8])
+  if len(report['pending'])>8:lines.append((0,'另有 '+str(len(report['pending'])-8)+' 场','完整列表见主窗口“半自动补全SteamID”',False))
+  if not report['pending']:lines.append((0,'账号已全部读取','主窗口写入完成后会显示“全部完成”' if report['syncPendingPlayers'] else '有写入失败，请在主窗口重试' if report['syncFailedPlayers'] else '全部完成',False))
   if status.get('error'):lines.insert(0,(0,'连接已断开',status['error'],False))
   key=json.dumps([title,lines,visible],ensure_ascii=False)
   if key!=render_key:
@@ -92,7 +92,7 @@ def run(args):
       deadline=time.monotonic()+15
       while read(job/'status.json',{}).get('reloadId')!=token:
        if (job/'stop').exists() or time.monotonic()>deadline:
-        failure_message='同步组件未确认刷新，请重新打开同步页。'
+        failure_message='录入组件未确认刷新，请重新打开半自动补全SteamID页。'
         (job/'stop').touch()
         raise TimeoutError(failure_message)
        time.sleep(.05)

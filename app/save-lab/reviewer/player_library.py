@@ -177,6 +177,9 @@ def _write(data):
  if p.exists():
   backups=p.parent/'backups';backups.mkdir(exist_ok=True)
   (backups/('players-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.json')).write_bytes(p.read_bytes())
+  for old in sorted(backups.glob('players-*.json'),key=lambda f:f.stat().st_mtime_ns,reverse=True)[5:]:
+   try:old.unlink()
+   except OSError:pass
  data['revision']+=1
  fd,tmp=tempfile.mkstemp(prefix='players-',suffix='.tmp',dir=p.parent)
  try:

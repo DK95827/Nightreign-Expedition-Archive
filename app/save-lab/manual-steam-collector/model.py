@@ -12,7 +12,15 @@ from result_response_parser import map_result, reject_conflicting_responses
 
 def atomic(path, value):
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
-    temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,ensure_ascii=False,indent=2),encoding='utf8');temp.replace(path)
+    temp=path.with_suffix('.tmp');temp.write_text(json.dumps(value,ensure_ascii=False,indent=2),encoding='utf8')
+    # The web page and the listener read this file while the listeners write
+    # it. On Windows a reader can briefly hold the destination open; retry.
+    for attempt in range(10):
+        try:
+            temp.replace(path);return
+        except PermissionError:
+            if attempt==9:raise
+            time.sleep(.02*(attempt+1))
 
 
 def read(path, default):
@@ -26,7 +34,7 @@ def read(path, default):
 def website_url(value):
     url=urllib.parse.urlsplit(value)
     if url.scheme!='http' or url.hostname not in ('127.0.0.1','localhost') or url.username or url.password or url.path not in ('','/') or url.query or url.fragment:
-        raise ValueError('网页地址必须是本机 http://127.0.0.1:端口')
+        raise ValueError('主窗口地址必须是本机 http://127.0.0.1:端口')
     return value.rstrip('/')
 
 
@@ -74,7 +82,8 @@ def pending(snapshot,records,captures):
         if record.get('identity')!='本人':by_id.setdefault(record['id'].split('::')[-1],[]).append(record)
     result=[]
     for match in matches(snapshot['manifest']).values():
-        if match['mode']!=2 or match['depth'] not in range(1,6) or len(match['players'])!=3:continue
+        # 单人局没有队友，不产生 SteamID 查询或写入。
+        if len(match['players'])<2:continue
         missing=[];boss=''
         for player in match['players']:
             if player['seat']==1:continue
@@ -86,7 +95,7 @@ def pending(snapshot,records,captures):
                 if record.get('steamId'):continue
                 missing.append({'id':record['id'],'name':player['name'],'role':player['role'],'color':player['color'],
                                 'steamId':capture.get('steamId') if not capture.get('conflict') else None})
-        if missing:result.append({'matchId':match['matchId'],'date':match['date'],'depth':match['depth'],'boss':boss,'missing':missing})
+        if missing:result.append({'matchId':match['matchId'],'mode':match['mode'],'date':match['date'],'depth':match['depth'],'boss':boss,'missing':missing})
     return sorted(result,key=lambda row:row['date'],reverse=True)
 
 

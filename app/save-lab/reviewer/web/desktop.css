@@ -22,27 +22,48 @@
  .desktop .top :is(.recordsBar,.deskActions,.deskNav) :is(button,select){font-size:12px;padding:5px 4px}
 }
 .desktop .deskActions #deskConnect{color:var(--gold)}
-.desktop :is(#ruleEditorDialog,#dataManagementDialog,#details:has(#statisticsSheet),#desktopSettings){width:calc(100% - 40px);max-width:1680px;height:calc(100% - 40px);max-height:calc(100% - 40px);border-radius:12px}
-.desktop #desktopSettings{max-width:1160px;max-height:820px;padding:22px}
-.desktop #desktopSettings[open]{display:flex;flex-direction:column}
+.desktop :is(#ruleEditorDialog,#dataManagementDialog,#details:has(#statisticsSheet),#desktopSettings,#deskAboutDialog){width:calc(100% - 40px);max-width:1680px;height:calc(100% - 40px);max-height:calc(100% - 40px);padding:22px;border-radius:12px}
+.desktop #deskAboutDialog[open],.desktop #desktopSettings[open]{display:flex;flex-direction:column}
 .deskLayout{display:grid;grid-template-columns:180px minmax(0,1fr);min-height:0;flex:1;border-top:1px solid var(--line)}
 .deskLayout aside{padding:20px 20px 0 0;border-right:1px solid var(--line)}
 .deskLayout aside button{width:100%;display:block;text-align:left;margin-bottom:6px;background:transparent;border-color:transparent}
-#deskContent{padding:18px 30px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}
-#deskContent h3{color:var(--gold);margin:22px 0 10px;font-size:17px}
-#deskContent h3:first-child{margin-top:0}
-#deskContent p{color:var(--muted);margin:8px 0 14px}
-#deskContent label{display:inline-flex;align-items:center;gap:7px;margin:6px 12px 6px 0;font-size:15px;cursor:pointer}
-#deskContent input[type=checkbox]{width:17px;height:17px;accent-color:var(--gold)}
-#deskContent input[type=number]{width:90px}
-#deskContent input[type=password]{width:45%}
-#deskContent fieldset{margin:0 0 18px;padding:14px;border:1px solid var(--line);border-radius:8px}
-#deskContent fieldset div+div{margin-top:10px}
+#deskContent{padding:18px 30px 32px;overflow:auto;line-height:1.6;overflow-wrap:anywhere}
+.deskBody{max-width:1040px}
+.deskBlock+.deskBlock{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.deskBlockTitle{color:var(--gold);margin:0 0 14px;font-size:18px;letter-spacing:.02em}
+#deskContent h4{color:#d7e1ec;margin:16px 0 8px;font-size:15px;font-weight:600}
+#deskContent h3+h4{margin-top:4px}
+#deskContent p{color:var(--muted);margin:6px 0 10px}
+#deskContent label{display:inline-flex;align-items:center;gap:7px;margin:4px 14px 4px 0;font-size:14.5px;cursor:pointer}
+#deskContent .deskRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:8px 0}
+#deskContent .deskRow label{margin:0}
+#deskContent .deskRow select{width:auto;min-width:128px}
+#deskContent input[type=checkbox]{width:17px;height:17px;accent-color:var(--gold);flex:none}
+#deskContent input[type=number]{width:92px}
+.deskScopeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0}
+#deskContent fieldset{margin:0;padding:10px 14px;border:1px solid var(--line);border-radius:8px}
 #deskContent legend,#deskNotice{color:var(--gold)}
 #deskNotice{min-height:24px;text-align:right}
 #deskContent a{color:var(--blue)}
-.deskGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 18px}
-.deskGrid label{justify-content:space-between}
+.deskAppearance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:10px 0}
+#deskContent label.deskField{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.02)}
+#deskContent label.deskField span{font-size:13px;color:var(--muted)}
+#deskContent label.deskField input[type=number]{width:100%}
+.deskHotGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:10px 0 12px}
+.deskHotCard{display:flex;flex-direction:column;gap:8px}
+.deskHotRow{display:flex;flex-direction:column;gap:6px}
+.deskHotLabel{font-size:12.5px;color:var(--muted)}
+.deskHotMods{display:flex;flex-wrap:wrap;gap:6px 10px}
+#deskContent .deskHotMods label{margin:0;font-size:13px;gap:4px}
+#deskContent .deskHotMods input[type=checkbox]{width:15px;height:15px}
+.deskHotKey{width:100%;padding:5px 24px 5px 8px;font-size:13.5px}
+.deskHotPads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.deskHotPads select{padding:5px 18px 5px 6px;font-size:13px;background-position:right 4px center}
+.deskApiRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 12px}
+.deskApiRow input{flex:1 1 320px;max-width:480px}
+@media(max-width:1100px){.deskHotGrid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.deskAppearance{grid-template-columns:repeat(2,minmax(0,1fr))}.deskScopeGrid{grid-template-columns:1fr}}
+.deskLight #deskContent h4{color:#263954}
+.deskLight #deskContent label.deskField{background:var(--surface)}
 .desktop.deskLight{color-scheme:light;--line:#cbd3de;--gold:#845914;--muted:#526279;--surface:#f5f7fa;--blue:#175a94;background:white;color:#18273d}
 .deskLight :is(header.top,.navigator,.editor,main,footer,.gear-card,.queue-item,dialog,button,select,textarea,input,.dialog-head,.card-body,.filter-grid,.card,.desktopSettings,.workspace,th,td,.rule-editor,.queue-group){background:var(--surface)!important;color:#18273d!important;border-color:var(--line)!important}
 .deskLight :is(button:hover,.queue-item.active,.active,.primary,.selected,.tag){background:#f6e8cf!important;color:#704910!important;border-color:#cda767!important}
@@ -54,8 +75,12 @@
 .deskSections button{background:transparent;border:1px solid transparent;font-size:14px}
 .deskSections button.selected{color:var(--gold);border-color:#a68c5355;background:#e3c48a14}
 #details:not(:has(#statisticsSheet)) .deskSections{display:none}
-.desktop :is(#ruleEditorDialog,#dataManagementDialog,#details:has(#statisticsSheet),#desktopSettings)>.dialog-head{display:flex;align-items:center;gap:12px;justify-content:space-between}
-.desktop :is(#ruleEditorDialog,#dataManagementDialog,#details:has(#statisticsSheet),#desktopSettings)>.dialog-head>h2{display:none}
+.desktop :is(#ruleEditorDialog,#dataManagementDialog,#details:has(#statisticsSheet),#desktopSettings,#deskAboutDialog)>.dialog-head{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.desktop :is(#ruleEditorDialog,#dataManagementDialog,#details:has(#statisticsSheet),#desktopSettings,#deskAboutDialog)>.dialog-head>h2{display:none}
+#aboutContent{overflow:auto;line-height:1.7;padding:8px 4px 4px}
+#aboutContent h2{color:var(--gold);font-size:22px;margin:0 0 6px}
+#aboutContent h3{color:var(--gold);margin:22px 0 8px;font-size:17px}
+#aboutContent p{color:var(--muted);margin:8px 0 14px}
 .desktop .deskSections{margin-right:auto}
 #desktopSettings .deskLayout aside button:hover{border-color:var(--line);color:var(--gold)}
 .deskLight .deskSections button.selected{background:#f6e8cf!important;color:#704910!important}

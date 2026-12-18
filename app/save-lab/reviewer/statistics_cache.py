@@ -25,7 +25,7 @@ def get(module,query,ids=None,details=False):
  ensure(module);ce_snapshot=ce_library.snapshot()
  started=time.perf_counter();root=libraries.main(module)
  if ids is None:ids=[module.LIBRARY_KIND]
- instances=[libraries.context(root,library) for library in ids]
+ instances=[libraries.view(root,library) for library in ids]
  start=query.get('dateFrom',[''])[0];end=query.get('dateTo',[''])[0]
  filter_records_by_date([],start,end)
  with LOCK,contextlib.ExitStack() as stack:

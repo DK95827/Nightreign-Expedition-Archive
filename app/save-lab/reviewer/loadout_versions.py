@@ -34,6 +34,55 @@ def shape(record):
   result[field]=slots
  return result
 
+def content_shape(record):
+ """Loadout content without slot positions or display-name duplicates.
+
+ Relic effect IDs are the saved truth; the `positive`/`negative` name lists are
+ display data and can contain stale duplicates. Weapons, talismans and relics
+ are compared as collections, so moving the same item to another slot is not a
+ new loadout version.
+ """
+ result={}
+ for field in FIELDS:
+  items=[]
+  for item in record.get(field,[]) or []:
+   if not isinstance(item,dict) or item.get('empty') or item.get('unavailable'):continue
+   if field=='weapons':keys=('name','skill','spells','positive','negative')
+   elif field=='talismans':keys=('name','text')
+   else:keys=('itemId','kind')
+   values={}
+   for key in keys:
+    value=item.get(key)
+    if isinstance(value,list):value=[v for v in value if not missing(v) and v!=0]
+    if not missing(value) and value not in ([],{}):values[key]=value
+   if field=='relics':
+    for key in ('positive','negative'):
+     ids=item.get(key+'EffectIds')
+     if isinstance(ids,list):value={str(i):v for i,v in enumerate(ids) if not missing(v) and v!=0}
+     else:value=[v for v in (item.get(key) or []) if not missing(v) and v!=0]
+     if value:values[key]=value
+   if values:items.append(values)
+  result[field]=items
+ return result
+
+def _items_subset(a,b):
+ if len(a)>len(b):return False
+ used=[False]*len(b)
+ def walk(index):
+  if index==len(a):return True
+  for pos,item in enumerate(b):
+   if not used[pos] and subset(a[index],item):
+    used[pos]=True
+    if walk(index+1):return True
+    used[pos]=False
+  return False
+ return walk(0)
+
+def content_subset(a,b):
+ for field in FIELDS:
+  if not _items_subset(a.get(field,[]),b.get(field,[])):return False
+ return True
+
 def snapshot(record):return {field:copy.deepcopy(record.get(field,[])) for field in FIELDS}
 def signature(record):return hashlib.sha256(json.dumps(shape(record),ensure_ascii=False,sort_keys=True).encode()).hexdigest()
 
@@ -41,9 +90,9 @@ def reduce_versions(records):
  """Discard only a snapshot contained by another; never synthesize a loadout."""
  result=[]
  for row in records:
-  candidate=shape(row)
-  if any(subset(candidate,shape(old)) for old in result):continue
-  result=[old for old in result if not subset(shape(old),candidate)];result.append(row)
+  candidate=content_shape(row)
+  if any(content_subset(candidate,content_shape(old)) for old in result):continue
+  result=[old for old in result if not content_subset(content_shape(old),candidate)];result.append(row)
  return result
 
 def choices(module,record):
@@ -52,7 +101,7 @@ def choices(module,record):
 
 def would_change(module,record):
  old=module.BYID.get(record['id'])
- return bool(old and not any(subset(shape(record),shape(v)) for v in choices(module,old)))
+ return bool(old and not any(content_subset(content_shape(record),content_shape(v)) for v in choices(module,old)))
 
 def register(module,records,source=''):
  changed=set();improved=set()
@@ -62,7 +111,7 @@ def register(module,records,source=''):
   versions=choices(module,old);primary=next((v for v in versions if v.get('primary')),versions[0])
   reduced=reduce_versions(versions+[snapshot(incoming)])
   if {signature(v) for v in versions}=={signature(v) for v in reduced}:continue
-  selected=next((v for v in reduced if subset(shape(primary),shape(v))),reduced[0])
+  selected=next((v for v in reduced if content_subset(content_shape(primary),content_shape(v))),reduced[0])
   if signature(selected)!=signature(primary):improved.add(old['id'])
   with module.connect() as c:
    c.execute('DELETE FROM loadout_versions WHERE record_id=?',(old['id'],))
@@ -76,11 +125,18 @@ def attach(module,records,ids=None):
  for row in rows:
   if row['record_id'] in records and (ids is None or row['record_id'] in ids):grouped.setdefault(row['record_id'],[]).append(row)
  for rid,versions in grouped.items():
-  r=records[rid];primary=next((q for q in versions if q['is_primary']),versions[0]);payload=json.loads(primary['payload'])
+  r=records[rid]
+  entries=[dict(json.loads(q['payload']),key=q['signature'],primary=bool(q['is_primary'])) for q in versions]
+  primary=next((v for v in entries if v.get('primary')),entries[0])
+  reduced=reduce_versions(entries)
+  selected=next((v for v in reduced if v.get('key')==primary.get('key')),None)
+  if selected is None:selected=next((v for v in reduced if content_subset(content_shape(primary),content_shape(v))),reduced[0])
+  for version in reduced:version['primary']=version is selected
+  payload=snapshot(selected)
   if signature(r)!=signature(payload):r.pop('relicAudit',None);r.pop('illegalCe',None)
   steam_id=r.get('steamId','');r.update(payload);module.enrich_record(r);r['steamId']=steam_id
-  r['loadoutVersions']=[dict(json.loads(q['payload']),key=q['signature'],primary=bool(q['is_primary'])) for q in versions]
-  r['loadoutVersionKey']=primary['signature'];r['loadoutVersionCount']=len(versions)
+  r['loadoutVersions']=reduced
+  r['loadoutVersionKey']=selected['key'];r['loadoutVersionCount']=len(reduced)
 
 def fingerprints(raw):
  """Hash compressed result slots, so unchanged matches need no full decoding."""

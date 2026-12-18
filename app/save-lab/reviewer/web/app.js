@@ -2,7 +2,7 @@
 
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-const state={records:[],byId:new Map(),current:null,draft:null,dirty:false,saving:null,timer:null,navigating:false,filters:{identity:'all',role:'all',status:'all',ceFilter:'all',excludeCe:'all',modeFilter:'all',playerCountFilter:'all',ceConflictKey:'all',style:'all',excludeStyle:'all',tagCount:'all',encounterFilter:'all',search:'',relicKeyword:'',equipmentKeyword:'',relicMode:'include',equipmentMode:'include',weaponKeyword:'',weaponMode:'include'}};
+const state={records:[],byId:new Map(),current:null,draft:null,dirty:false,saving:null,timer:null,navigating:false,filters:{identity:'all',role:'all',status:'all',ceFilter:'all',excludeCe:'all',modeFilter:'all',playerCountFilter:'all',depthFilter:'all',resultFilter:'all',ceConflictKey:'all',style:'all',excludeStyle:'all',tagCount:'all',encounterFilter:'all',search:'',relicKeyword:'',equipmentKeyword:'',relicMode:'include',equipmentMode:'include',weaponKeyword:'',weaponMode:'include'}};
 const reviewSaveLanes=new Map();
 let battleQueue=[];
 Object.assign(state,{fullDataReady:true,fullDataLoading:false,fullDataError:null,fullDataPromise:null,recordCount:0,dataMutationVersion:0});
@@ -112,6 +112,10 @@ function ceMatches(record){return ceCategoryMatches(record,state.filters.ceFilte
 
 function modeMatches(record){const mode=record.mode===undefined?(record.depth>0?'deep':'normal'):(Number(record.mode)===2?'deep':'normal');return (!state.filters.modeFilter||state.filters.modeFilter==='all'||state.filters.modeFilter===mode)&&(!state.filters.playerCountFilter||state.filters.playerCountFilter==='all'||Number(state.filters.playerCountFilter)===Number(record.playerCount||3));}
 
+function depthMatches(record){const filter=state.filters.depthFilter||'all';return filter==='all'||Number(record.depth||0)===Number(filter);}
+
+function resultMatches(record){const filter=state.filters.resultFilter||'all';if(filter==='all')return true;if(record.livePending)return false;return (record.interrupted?'interrupted':record.win?'win':'loss')===filter;}
+
 
 
 function conflictMatches(record){
@@ -160,7 +164,7 @@ function syncDraftReview(){
 
 }
 
-function filtered(ignoreStyle=false,ignoreExcluded=false,ignoreReviewStatus=false){const f=state.filters,q=f.search.trim().toLowerCase(),relic=keywordText(f.relicKeyword),equipment=keywordText(f.equipmentKeyword),weapon=keywordText(f.weaponKeyword);return state.records.filter(r=>(f.identity==='all'||r.identity===f.identity)&&(f.role==='all'||r.role===f.role)&&(ignoreReviewStatus||reviewMatches(r))&&ceMatches(r)&&(!f.encounterFilter||f.encounterFilter==='all'||r.identity!=='本人'&&Boolean(r.steamId)&&Number(r.encounterCount??r.matchCount)>1)&&modeMatches(r)&&conflictMatches(r)&&(!f.tagCount||f.tagCount==='all'||f.tagCount==='modified'&&r.modified||f.tagCount==='unmodified'&&!r.modified||f.tagCount==='multiple'&&new Set(r.tags).size>2||f.tagCount==='two'&&new Set(r.tags).size===2||f.tagCount==='single'&&new Set(r.tags).size===1)&&(ignoreStyle||!f.style||f.style==='all'||(f.style==='__none__'?r.tags.length===0:r.tags.includes(f.style)))&&(ignoreExcluded||!f.excludeStyle||f.excludeStyle==='all'||!r.tags.includes(f.excludeStyle))&&matchesKeyword(r,'relicSearch',relic,f.relicMode)&&matchesKeyword(r,'equipmentSearch',equipment,f.equipmentMode)&&matchesKeyword(r,'weaponSearch',weapon,f.weaponMode)&&(!q||(/^7656119\d{10}$/.test(q)?String(r.steamId)===q:[r.name,r.steamId,r.steamName,r.role,r.date,r.boss,r.approvalId,...r.tags].join(' ').toLowerCase().includes(q))))}
+function filtered(ignoreStyle=false,ignoreExcluded=false,ignoreReviewStatus=false){const f=state.filters,q=f.search.trim().toLowerCase(),relic=keywordText(f.relicKeyword),equipment=keywordText(f.equipmentKeyword),weapon=keywordText(f.weaponKeyword);return state.records.filter(r=>(f.identity==='all'||r.identity===f.identity)&&(f.role==='all'||r.role===f.role)&&(ignoreReviewStatus||reviewMatches(r))&&ceMatches(r)&&(!f.encounterFilter||f.encounterFilter==='all'||r.identity!=='本人'&&Boolean(r.steamId)&&Number(r.encounterCount??r.matchCount)>1)&&modeMatches(r)&&depthMatches(r)&&resultMatches(r)&&conflictMatches(r)&&(!f.tagCount||f.tagCount==='all'||f.tagCount==='modified'&&r.modified||f.tagCount==='unmodified'&&!r.modified||f.tagCount==='multiple'&&new Set(r.tags).size>2||f.tagCount==='two'&&new Set(r.tags).size===2||f.tagCount==='single'&&new Set(r.tags).size===1)&&(ignoreStyle||!f.style||f.style==='all'||(f.style==='__none__'?r.tags.length===0:r.tags.includes(f.style)))&&(ignoreExcluded||!f.excludeStyle||f.excludeStyle==='all'||!r.tags.includes(f.excludeStyle))&&matchesKeyword(r,'relicSearch',relic,f.relicMode)&&matchesKeyword(r,'equipmentSearch',equipment,f.equipmentMode)&&matchesKeyword(r,'weaponSearch',weapon,f.weaponMode)&&(!q||(/^7656119\d{10}$/.test(q)?String(r.steamId)===q:[r.name,r.steamId,r.steamName,r.role,r.date,r.boss,r.approvalId,...r.tags].join(' ').toLowerCase().includes(q))))}
 
 function styleCounts(){
 
@@ -479,11 +483,11 @@ function renderTags(){syncDraftReview();const d=state.draft;if(!d)return;
 
 function effects(item){return [...item.positive.map(t=>`<p class="effect">${esc(t)}</p>`),...item.negative.map(t=>`<p class="effect negative">${esc(t)}</p>`)].join('')}
 
-function weaponBody(w){return `${w.skill&&w.skill!=='无战技'?`<p class="skill">战技：${esc(w.skill)}</p>`:''}${effects(w)}${w.spells.map(t=>`<p class="spell">法术：${esc(t)}</p>`).join('')}${w.empty?'<p class="skill">此槽记录为徒手或空槽</p>':''}`}
+function weaponBody(w){return `${w.skill&&w.skill!=='无战技'?`<p class="skill">战技：${esc(w.skill)}</p>`:''}${effects(w)}${w.spells.map(t=>`<p class="spell">法术：${esc(t)}</p>`).join('')}`}
 
 function relicBody(r){
 
- if(r.unavailable)return '<p class="skill">此记录的遗物未完整解析</p>';if(r.empty)return '<p class="skill">空槽</p>';
+ if(r.unavailable)return '<p class="skill">此记录的遗物未完整解析</p>';if(r.empty)return '';
 
  if(Array.isArray(r.displayEffects))return r.displayEffects.map(e=>`<p class="effect ${e.negative===true?'negative':e.negative===null?'unknown-effect':''}" title="原始${e.source==='positive'?'正面':'负面'}槽${e.slot} · 效果ID ${e.effectId}">${esc(e.text)}</p>`).join('')||'<p class="skill">无已解析词条</p>';
 
@@ -493,25 +497,37 @@ function relicBody(r){
 
 function officialRelicMarker(record,relic){return record.relicAudit?.items?.some(q=>q.slot===relic.slot&&q.status==='official')?'<small class="official-relic">官方遗物</small>':''}
 
+function applyEquipmentView(legacy){
+ const buttons=[...document.querySelectorAll('.view-switch [data-view]')];
+ const view=legacy?'weapons':readStore('nr-equipment-view','all');
+ $('equipment').dataset.view=view;
+ for(const button of buttons){button.hidden=legacy&&button.dataset.view!=='weapons';button.classList.toggle('selected',button.dataset.view===view)}
+ $('legacyInfo').hidden=!legacy;
+}
+
 function renderRecord(){
 
- const r=state.current,d=state.draft;if(typeof renderRecordSteam==='function')renderRecordSteam();document.body.classList.toggle('no-record',!r);$('emptyState').hidden=!!r;if(!r){renderCeReviewNotice();renderQueue();return}
+ const r=state.current,d=state.draft,legacy=Boolean(r?.legacyResult);if(typeof renderRecordSteam==='function')renderRecordSteam();document.body.classList.toggle('no-record',!r);$('emptyState').hidden=!!r;if(!r){$('evidence').hidden=false;$('legacyInfo').hidden=true;renderCeReviewNotice();renderQueue();return}
+ $('evidence').hidden=legacy;applyEquipmentView(legacy);
 
- $('recordMeta').textContent=`${r.libraryName||'现有库'}　/　${r.identity}　/　${r.role}　/　等级 ${r.level}　/　${r.color||'未知'}色队员${r.steamId?'　/　'+(r.steamName||'昵称暂未获取')+' · '+r.steamId:''}`;$('personName').textContent=r.name;
+  $('recordMeta').textContent=`${r.libraryName||'主库'}　/　${r.identity}　/　${r.role}　/　等级 ${r.level}　/　${r.color||'未知'}色队员${r.steamId?'　/　'+(r.steamName||'昵称暂未获取')+' · '+r.steamId:''}`;$('personName').textContent=r.name;
 
  $('matchMeta').innerHTML=`<span>${esc(r.date.slice(0,19))}</span><span>${esc(r.boss)}</span><span class="depth">${Number(r.depth)>0?'深度 '+r.depth:esc(r.modeName||'普通')}</span><span class="${r.livePending?'pending-match':r.interrupted?'interrupted':r.win?'win':'loss'}">${r.livePending?'进行中':r.interrupted?'中断':r.win?'胜利':'失败'}</span>${r.livePending?'':`<span>${Number(r.minutes).toFixed(1)} 分钟</span>`}`;
 
  if((r.loadoutVersions||[]).length>1)$('matchMeta').innerHTML+=`<span class="loadout-version-switch" title="同一人员记录的不同配装；统计只计一次">${r.loadoutVersions.map((v,i)=>`<button class="quiet ${v.key===r.loadoutVersionKey?'selected':''}" data-loadout="${esc(v.key)}">配装 ${i+1}</button>`).join('')}</span>`;
 
- const notices=[];if(r.relicStatus!=='已提取')notices.push(r.relicStatus);if(r.weapons.every(w=>w.empty))notices.push('武器均为徒手，可能已丢弃');if(notices.length){const text=esc(notices.join(' · '));$('matchMeta').innerHTML+=`<span class="meta-notices" title="${text}">${text}</span>`;}
 
  if(r.liveConnection){$('recordMeta').textContent='出击前 · '+(r.steamName||r.steamId);$('matchMeta').textContent=r.connectionSummary||'暂无记录';}
 
  $('weaponGrid').innerHTML=r.weapons.map((w,i)=>`<article class="gear-card ${w.empty?'empty':''}"><div class="card-head"><strong><small>${w.slot}　</small>${esc(w.name)}</strong></div><div class="card-body">${weaponBody(w)}</div></article>`).join('');
 
- $('relicGrid').innerHTML=r.relics.map((x,i)=>`<article class="gear-card ${x.empty||x.unavailable?'empty':''}"><div class="card-head"><strong>遗物 ${x.slot} <small>${esc(x.kind)}</small> ${officialRelicMarker(r,x)}</strong></div><div class="card-body">${relicBody(x)}</div></article>`).join('');
+ const relicCard=x=>`<article class="gear-card ${x.empty||x.unavailable?'empty':''}"><div class="card-head"><strong>遗物 ${x.slot} <small>${esc(x.kind)}</small> ${officialRelicMarker(r,x)}</strong></div><div class="card-body">${relicBody(x)}</div></article>`;
+ const isDeep=r.mode===undefined?Number(r.depth)>0:Number(r.mode)===2;
+ $('equipment').classList.toggle('normal-mode',!isDeep);
+ $('normalRelicGrid').innerHTML=r.relics.filter(x=>x.slot<=3).map(relicCard).join('');
+ $('deepRelicGrid').innerHTML=isDeep?r.relics.filter(x=>x.slot>3).map(relicCard).join(''):'';
 
- $('talismanCount').textContent=r.talismans.length;$('talismanStrip').innerHTML='<span>护符</span>'+ (r.talismans.map((t,i)=>`<button data-talisman="${i}" title="点击查看详细效果">${esc(t.name)}</button>`).join('')||'<span>无</span>');
+ $('talismanCount').textContent=r.talismans.length;const tHtml='<span>护符</span>'+ (r.talismans.map((t,i)=>`<button data-talisman="${i}" title="点击查看详细效果">${esc(t.name)}</button>`).join('')||'<span>无</span>');$('talismanStrip').innerHTML=tHtml;if($('talismanStrip2'))$('talismanStrip2').innerHTML=tHtml;
 
  $('talismanCards').innerHTML=Array.from({length:2},(_,i)=>{const t=r.talismans[i];return `<article class="gear-card talisman-card ${t?'':'empty'}"><div class="card-head"><strong><small>护符 ${i+1}　</small>${esc(t?.name||'空槽')}</strong></div><div class="card-body">${t?`<p class="effect">${esc(t.text).replace(/\n/g,'<br>')}</p>`:''}</div></article>`}).join('');
 
@@ -936,9 +952,18 @@ async function applyFilters(){if(!state.fullDataReady){toast('全部记录加载
 
 function showDetails(title,body){$('details').classList.remove('statistics-dialog');$('detailTitle').textContent=title;$('detailBody').innerHTML=body;$('details').showModal()}
 
+function importIssueTime(issue){
+  if(issue?.date)return String(issue.date).replace('T',' ').slice(0,19);
+  const match=/^(\d+)-(\d+)$/.exec(String(issue?.matchId||''));
+  if(!match)return '';
+  try{
+    const date=new Date(Number(BigInt(match[1])/10000n)-11644473600000);
+    return Number.isNaN(date.getTime())?'':date.toISOString().slice(0,19).replace('T',' ');
+  }catch{return '';}
+}
 function importSummary(reports){
 
- return reports.map(r=>`<section class="detail-section"><h3>${esc(r.filename||'存档')}</h3>${r.targetLibraryName?`<p>导入到：<a href="/?library=${encodeURIComponent(r.targetLibrary)}">${esc(r.targetLibraryName)}</a></p>`:''}${r.loadoutUpdates?`<p>补充 ${r.loadoutUpdates} 人的配装版本，其中 ${r.loadoutImprovements||0} 人采用更完整配装。</p>`:''}<p>新增 ${r.addedMatches||0} 场／${r.addedPeople||0} 人；已有对局 ${r.duplicateMatches||0} 场。${r.alreadyImported?'这份文件已导入过。':''}</p>${r.selectedMatches!==undefined?`<p>本次勾选 ${r.selectedMatches} 场；未选 ${r.notSelectedMatches||0} 场（含未勾选的已有或排除记录）。</p>`:''}${r.classificationVersion?`<p>自动识别 ${r.recognizedPeople||0} 人；未识别 ${r.unclassifiedPeople||0} 人；规则 ${esc(r.classificationVersion)}。可点“查看判定依据”核对。</p>`:''}<p class="hint">模式不符合 ${r.notDeep||0} 场；人数不符合 ${r.notThreePlayers||0} 场；无效或未完整解析 ${r.skippedInvalid||0} 场；不支持版本 ${r.unsupportedSummary||0} 场；此前排除 ${r.previouslyExcluded||0} 场。</p>${r.issues?.length?`<details><summary>跳过原因（${r.issues.length}）</summary>${r.issues.map(x=>`<p>槽 ${x.slot} ${esc(x.matchId||'')}：${esc(x.reason)}</p>`).join('')}</details>`:''}</section>`).join('');
+  return reports.map(r=>`<section class="detail-section"><h3>${esc(r.sourcePath||r.filename||'存档')}</h3>${r.targetLibraryName?`<p>导入到：<a href="/?library=${encodeURIComponent(r.targetLibrary)}">${esc(r.targetLibraryName)}</a></p>`:''}${r.loadoutUpdates?`<p>补充 ${r.loadoutUpdates} 人的配装版本，其中 ${r.loadoutImprovements||0} 人采用更完整配装。</p>`:''}<p>新增 ${r.addedMatches||0} 场／${r.addedPeople||0} 人；已有对局 ${r.duplicateMatches||0} 场。${r.alreadyImported?'这份文件已导入过。':''}</p>${r.selectedMatches!==undefined?`<p>本次勾选 ${r.selectedMatches} 场；未选 ${r.notSelectedMatches||0} 场（含未勾选的已有或排除记录）。</p>`:''}${r.classificationVersion&&r.classificationEligiblePeople!==0?`<p>自动识别 ${r.recognizedPeople||0} 人；未识别 ${r.unclassifiedPeople||0} 人；规则 ${esc(r.classificationVersion)}。可点“查看判定依据”核对。</p>`:''}<p class="hint">模式不符合 ${r.notDeep||0} 场；人数不符合 ${r.notThreePlayers||0} 场；无效 ${r.skippedInvalid||0} 场；不支持版本 ${r.unsupportedSummary||0} 场；此前排除 ${r.previouslyExcluded||0} 场。</p>${r.issues?.length?`<details><summary>跳过原因（${r.issues.length}）</summary>${r.issues.map(x=>`<p>槽 ${x.slot??x.resultSlot??'—'}${importIssueTime(x)?' '+esc(importIssueTime(x)):''}：${esc(x.reason)}</p>`).join('')}</details>`:''}</section>`).join('');
 
 }
 
@@ -946,7 +971,7 @@ function statisticsUrl(path,range=readStore('nr-statistics-range',{})){
 
  const q=new URLSearchParams();if(range.from)q.set('dateFrom',range.from);if(range.to)q.set('dateTo',range.to);
 
- return path+(q.size?'?'+q.toString():'');
+ return libraryUrl(path+(q.size?'?'+q.toString():''));
 
 }
 
@@ -966,9 +991,9 @@ function projectStatisticsTable(sheet,options){
 
 async function openStatistics(){
 
- await flush();const saved=readStore('nr-statistics-range',{}),options=readStore('nr-statistics-options',{depths:[1,2,3,4,5],identities:['本人','队友','合计'],layered:false,minStyle:0});
+ await flush();const saved=readStore('nr-statistics-range',{}),options=readStore('nr-statistics-options',{depths:[1,2,3,4,5],identities:['本人','队友','合计'],layered:false,minStyle:0}),scopeText=selectedLibraryIds().map(id=>(state.libraries||[]).find(x=>x.id===id)?.name||id).join('、')||'当前所选库';
 
- showDetails('统计',`<div class="statistics-date-range"><label>开始日期 <input id="statisticsDateFrom" type="date" value="${esc(saved.from||'')}"></label><label>结束日期（含当天） <input id="statisticsDateTo" type="date" value="${esc(saved.to||'')}"></label><button id="applyStatisticsDates">应用时间范围</button><button id="clearStatisticsDates">全部时间</button></div><p id="statisticsSummary">正在计算…</p><div class="stat-options"><span>深度：</span>${[1,2,3,4,5].map(d=>`<label><input type="checkbox" data-stat-depth="${d}" ${options.depths.includes(d)?'checked':''}>${d}</label>`).join('')}<label><input id="statisticsLayered" type="checkbox" ${options.layered?'checked':''}>分别显示各深度</label></div><div class="stat-options"><span>身份：</span>${['本人','队友','合计'].map(x=>`<label><input type="checkbox" data-stat-identity="${x}" ${options.identities.includes(x)?'checked':''}>${x}</label>`).join('')}<label>流派至少出现 <input id="statisticsMinStyle" type="number" min="0" step="1" value="${options.minStyle||0}">次</label></div><div class="stat-options"><label>查看表格 <select id="statisticsSheet"></select></label><button id="downloadWorkbook">导出当前显示的表 Excel</button><button id="downloadAllStatistics">导出完整统计 Excel</button><button id="downloadStatisticsDetails">完整统计＋人员明细 ZIP</button></div><div id="statisticsTable" class="statistics-table-wrap"></div><details><summary>统计口径</summary><div id="statisticsNotes"></div></details>`);
+ showDetails('统计',`<p class="hint" id="statisticsLibraryScope">统计范围：${esc(scopeText)}（跟随主页面所选的库；可多选，多个库合并统计）。</p><div class="statistics-date-range"><label>开始日期 <input id="statisticsDateFrom" type="date" value="${esc(saved.from||'')}"></label><label>结束日期（含当天） <input id="statisticsDateTo" type="date" value="${esc(saved.to||'')}"></label><button id="applyStatisticsDates">应用时间范围</button><button id="clearStatisticsDates">全部时间</button></div><p id="statisticsSummary">正在计算…</p><div class="stat-options"><span>深度：</span>${[1,2,3,4,5].map(d=>`<label><input type="checkbox" data-stat-depth="${d}" ${options.depths.includes(d)?'checked':''}>${d}</label>`).join('')}<label><input id="statisticsLayered" type="checkbox" ${options.layered?'checked':''}>分别显示各深度</label></div><div class="stat-options"><span>身份：</span>${['本人','队友','合计'].map(x=>`<label><input type="checkbox" data-stat-identity="${x}" ${options.identities.includes(x)?'checked':''}>${x}</label>`).join('')}<label>流派至少出现 <input id="statisticsMinStyle" type="number" min="0" step="1" value="${options.minStyle||0}">次</label></div><div class="stat-options"><label>查看表格 <select id="statisticsSheet"></select></label><button id="downloadWorkbook">导出当前显示的表 Excel</button><button id="downloadAllStatistics">导出完整统计 Excel</button><button id="downloadStatisticsDetails">完整统计＋人员明细 ZIP</button></div><div id="statisticsTable" class="statistics-table-wrap"></div><details><summary>统计口径</summary><div id="statisticsNotes"></div></details>`);
 
  $('details').classList.add('statistics-dialog');let tables=[],serial=0,appliedKey='',appliedSummary='',visible=null;const pendingReports=new Map();
 
@@ -1030,59 +1055,22 @@ async function openStatistics(){
 
 
 
-function updateSyncLimit(limit){state.syncLimit=limit;$('syncConfiguredRecent').textContent='同步最近'+limit+'场';}
-
-async function refreshSyncLimit(){const config=await api('/api/sync-config');updateSyncLimit(config.limit||3);}
-
-function renderSyncLimitHint(){const limit=Number($('defaultSyncLimit').value);$('syncTargetHint').textContent='最近'+(Number.isInteger(limit)&&limit>=1&&limit<=100?limit:'所选')+'场将导入所选默认库，与当前查看哪些库无关。';$('syncConfiguredRecent').textContent='同步最近'+(Number.isInteger(limit)&&limit>=1&&limit<=100?limit:'所选')+'场';}
-
 async function configureDefaultSave(){
-
- await flush();const config=await api('/api/sync-config');$('defaultSavePath').value=config.savePath||'';$('defaultSyncLimit').value=config.limit||3;updateSyncLimit(config.limit||3);
-
- $('syncSaveChoices').innerHTML=(config.choices||[]).map(q=>`<option value="${esc(q.path)}">${esc(q.name)}</option>`).join('');
-
- $('syncTargetLibrary').innerHTML=(config.libraries||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('syncTargetLibrary').value=config.targetLibrary;for(const box of document.querySelectorAll('[data-import-mode]'))box.checked=(config.scope?.modes||['deep']).includes(box.dataset.importMode);for(const box of document.querySelectorAll('[data-import-count]'))box.checked=(config.scope?.playerCounts||[3]).includes(Number(box.dataset.importCount));renderSyncLimitHint();$('syncConfigStatus').textContent='';$('syncDialog').showModal();
-
+ await flush();const config=await api('/api/import-config');
+ $('syncTargetLibrary').innerHTML=(config.libraries||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('syncTargetLibrary').value=config.targetLibrary;for(const box of document.querySelectorAll('[data-import-mode]'))box.checked=(config.scope?.modes||['deep']).includes(box.dataset.importMode);for(const box of document.querySelectorAll('[data-import-count]'))box.checked=(config.scope?.playerCounts||[3]).includes(Number(box.dataset.importCount));
+   $('syncConfigStatus').textContent='';state.importTarget=config.targetLibrary;state.importTargetName=config.targetLibraryName;state.importScope=config.scope;$('syncDialog').showModal();window.syncAutoResume?.();
 }
-
-async function syncRecentSave(){
-
- await flush();$('syncConfiguredRecent').disabled=true;status('正在同步最近'+(state.syncLimit||3)+'场…');
-
- try{
-
-  const report=await api('/api/sync-recent',{});updateSyncLimit(report.syncLimit||3);const added=mergeImportedRecords([report]);
-
-  if(added.length){state.dataRevision=(state.dataRevision||0)+1;state.filters=clearedFilters();updateFilterControls();await openRecord(added[0]);}
-
-  showDetails('最近'+(report.syncLimit||3)+'场同步结果',`<p>扫描最近 ${report.selectedSummarySlots||0} 场摘要，实际解压 ${report.detailSlotsDecoded||0} 场详情，用时 ${Number(report.elapsedSeconds||0).toFixed(2)} 秒。</p>${importSummary([report])}`);status('最近'+(report.syncLimit||3)+'场同步完成');
-
- }catch(e){toast(e.message);status(e.message,true)}finally{$('syncConfiguredRecent').disabled=false;}
-
-}
-
 $('closeSyncDialog').onclick=()=>$('syncDialog').close();
-
-async function saveUnifiedSyncSettings(){
-
+async function saveImportSettings(){
  const scope={modes:[...document.querySelectorAll('[data-import-mode]:checked')].map(x=>x.dataset.importMode),playerCounts:[...document.querySelectorAll('[data-import-count]:checked')].map(x=>Number(x.dataset.importCount))};
-
- const result=await api('/api/sync-config',{savePath:$('defaultSavePath').value,targetLibrary:$('syncTargetLibrary').value,limit:Number($('defaultSyncLimit').value),scope});
-
- $('defaultSavePath').value=result.savePath;$('defaultSyncLimit').value=result.limit;updateSyncLimit(result.limit);renderSyncLimitHint();$('syncConfigStatus').textContent='已保存';state.importTarget=result.targetLibrary;return result;
-
+ if(!scope.modes.length||!scope.playerCounts.length)throw Error('至少选择一种导入模式和一种对局人数');
+ const result=await api('/api/import-config',{targetLibrary:$('syncTargetLibrary').value,scope});
+  $('syncConfigStatus').textContent='已保存';state.importTarget=result.targetLibrary;state.importTargetName=result.targetLibraryName;state.importScope=result.scope;return result;
 }
-
-$('saveDefaultPath').onclick=()=>saveUnifiedSyncSettings().catch(e=>$('syncConfigStatus').textContent=e.message);
-
-$('selectImportFiles').onclick=async()=>{try{await saveUnifiedSyncSettings();$('syncDialog').close();if(window.chrome?.webview)window.chrome.webview.postMessage({action:'chooseSaves',preferred:$('defaultSavePath').value});else $('saveFiles').click()}catch(e){$('syncConfigStatus').textContent=e.message}};
-
-$('syncConfiguredRecent').onclick=async()=>{try{await saveUnifiedSyncSettings();$('syncDialog').close();await syncRecentSave()}catch(e){$('syncConfigStatus').textContent=e.message}};
-
-$('openImportHistory').onclick=()=>{$('syncDialog').close();$('importHistory').click()};
-
-$('defaultSyncLimit').oninput=renderSyncLimitHint;
+$('saveDefaultPath').onclick=()=>saveImportSettings().catch(e=>$('syncConfigStatus').textContent=e.message);
+$('selectImportFiles').onclick=async()=>{try{await saveImportSettings();$('syncDialog').close();await window.importOpenSelection?.()}catch(e){$('syncConfigStatus').textContent=e.message}};
+async function openImportHistory(){try{const data=await api('/api/import-history');showDetails('导入历史',importSummary(data.imports)||'<p>尚未导入存档。</p>');}catch(e){toast(e.message)}}
+$('openImportHistory').onclick=()=>{$('syncDialog').close();openImportHistory()};
 
 
 
@@ -1100,7 +1088,7 @@ async function openCeConflicts(){
 
 }
 
-function updateFilterControls(save=true){for(const k of ['ceFilter','excludeCe']){if(state.filters[k]==='order')state.filters[k]='illegal';if(!['all','ce','illegal','dark','perfect','suspected'].includes(state.filters[k]))state.filters[k]='all';}if(state.filters.ceFilter==='illegalConflict')state.filters.ceFilter='illegal';const role=state.filters.role;if(role&&role!=='all'&&![...($('role').options||[])].some(o=>o.value===role))$('role').innerHTML+=`<option value="${esc(role)}">${esc(role)}（当前库无记录）</option>`;for(const [key,value] of Object.entries(state.filters))$(key).value=value;if(save)store('nr-review-filters',state.filters);}
+function updateFilterControls(save=true){for(const k of ['ceFilter','excludeCe']){if(state.filters[k]==='order')state.filters[k]='illegal';if(!['all','ce','illegal','dark','perfect','suspected'].includes(state.filters[k]))state.filters[k]='all';}if(state.filters.ceFilter==='illegalConflict')state.filters.ceFilter='illegal';if(!['all','1','2','3','4','5'].includes(state.filters.depthFilter))state.filters.depthFilter='all';if(!['all','win','loss','interrupted'].includes(state.filters.resultFilter))state.filters.resultFilter='all';const role=state.filters.role;if(role&&role!=='all'&&![...($('role').options||[])].some(o=>o.value===role))$('role').innerHTML+=`<option value="${esc(role)}">${esc(role)}（当前库无记录）</option>`;for(const [key,value] of Object.entries(state.filters))$(key).value=value;if(save)store('nr-review-filters',state.filters);}
 
 function clearedFilters(){return Object.fromEntries(Object.keys(state.filters).map(key=>[key,key.endsWith('Mode')?'include':key==='search'||key.endsWith('Keyword')?'':'all']));}
 
@@ -1175,7 +1163,7 @@ document.addEventListener('click',e=>{
 
  if(target.dataset.talisman!==undefined){const t=state.current.talismans[Number(target.dataset.talisman)];showDetails(t.name,`<p>${esc(t.text)}</p>`)}
 
- if(target.dataset.view){$('equipment').dataset.view=target.dataset.view;document.querySelectorAll('[data-view].selected').forEach(x=>x.classList.remove('selected'));target.classList.add('selected');store('nr-equipment-view',target.dataset.view)}
+  if(target.dataset.view){if(state.current?.legacyResult&&target.dataset.view!=='weapons')return;if(!state.current?.legacyResult)store('nr-equipment-view',target.dataset.view);$('equipment').dataset.view=target.dataset.view;document.querySelectorAll('[data-view].selected').forEach(x=>x.classList.remove('selected'));target.classList.add('selected')}
 
 });
 
@@ -1183,7 +1171,7 @@ document.addEventListener('click',e=>{
 
  $('resetTags').onclick=()=>{state.draft.tags=[...state.current.baseTags];state.draft.confirmedTags=[];markDirty('tags');renderTags();renderCeReviewNotice()};
 
-function renderCeReviewNotice(){const node=$('suspectedCeNotice');if(node)node.hidden=true;const count=$('relicEffectiveCount'),audit=state.current?.effectiveAudit;if(count){count.hidden=!audit||!audit.total;count.textContent=audit?.total?'有效 '+audit.effective+'/'+audit.total:'';count.title=audit?'非官方遗物三词条全有效：'+(audit.fullEffectiveRelics??'—')+'颗':'';}}
+function renderCeReviewNotice(){const node=$('suspectedCeNotice');if(node)node.hidden=true;const audit=state.current?.effectiveAudit,title=audit?'非官方遗物三词条全有效：'+(audit.fullEffectiveRelics??'—')+'颗':'';const c1=$('relicEffectiveCount');if(c1){c1.hidden=!audit||!audit.total;c1.textContent=audit?.total?'有效 '+audit.effective+'/'+audit.total:'';c1.title=title;}const c2=$('relicEffectiveCount2');if(c2){c2.hidden=!audit||!audit.total;c2.textContent=audit?.total?'遗物有效 '+audit.effective+'/'+audit.total:'';c2.title=title;}}
 
  $('ceStatus').onchange=()=>{state.draft.ceExplicit=true;state.draft.perfectCe=$('ceStatus').value==='perfect';state.draft.ceStatus=$('ceStatus').value==='unknown'?'unknown':'ce';state.draft.ce=state.draft.ceStatus==='ce';markDirty('ce');renderTags();renderCeReviewNotice()};
 
@@ -1193,23 +1181,21 @@ $('notes').oninput=()=>{state.draft.notes=$('notes').value;markDirty()};
 
 
 
-$('checkCeConflicts').onclick=()=>openCeConflicts().catch(e=>toast(e.message));$('exitConflictReview').onclick=()=>exitConflictReview().catch(e=>toast(e.message));
+$('exitConflictReview').onclick=()=>exitConflictReview().catch(e=>toast(e.message));
 
-$('importSave').onclick=()=>configureDefaultSave().catch(e=>toast(e.message));$('saveFiles').onchange=e=>importSaveFiles(Array.from(e.target.files)).catch(e=>toast(e.message));
-
-$('importHistory').onclick=async()=>{try{const data=await api('/api/import-history');showDetails('存档导入记录',importSummary(data.imports)||'<p>尚未导入存档。</p>');}catch(e){toast(e.message)}};
+$('importSave').onclick=()=>configureDefaultSave().catch(e=>toast(e.message));
+$('saveFiles').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';if(files.length)importSaveFiles(files).catch(e=>toast(e.message))};
+$('saveFolderFiles').onchange=e=>{const files=Array.from(e.target.files).filter(f=>/\.(sl2|sl2\.bak)$/i.test(f.name||''));e.target.value='';if(!files.length){toast('所选文件夹及其子文件夹中没有找到 .sl2 或 .sl2.bak 存档');return}importSaveFiles(files).catch(e=>toast(e.message))};
 
 $('viewStatistics').onclick=()=>openStatistics().catch(e=>toast(e.message));
 
-for(const key of ['identity','role','status','ceFilter','excludeCe','modeFilter','playerCountFilter','style','excludeStyle','tagCount','encounterFilter','relicMode','equipmentMode','weaponMode'])$(key).onchange=applyFilters;let searchTimer;for(const key of ['search','relicKeyword','equipmentKeyword','weaponKeyword'])$(key).oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(applyFilters,180)};
+for(const key of ['identity','role','status','ceFilter','excludeCe','modeFilter','playerCountFilter','depthFilter','resultFilter','style','excludeStyle','tagCount','encounterFilter','relicMode','equipmentMode','weaponMode'])$(key).onchange=applyFilters;let searchTimer;for(const key of ['search','relicKeyword','equipmentKeyword','weaponKeyword'])$(key).oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(applyFilters,180)};
 
 $('talismans').onclick=()=>showDetails('护符',state.current.talismans.map(t=>`<section class="detail-section"><h3>${esc(t.name)}</h3><p>${esc(t.text)}</p></section>`).join('')||'<p>无护符记录。</p>');
 
 function relicViolationHtml(v){
 
  if(v.presentation?.show===false)return '';
-
- if(!v.presentation&&['invalid_positive_combination','invalid_negative_combination','unrollable_positive','unrollable_negative'].includes(v.code))return '';
 
  if(v.code==='positive_order'){
 
@@ -1221,7 +1207,7 @@ function relicViolationHtml(v){
 
  }
 
- const text=String(v.message||'').replace(/^模板应有(\d+)条正面效果/,'正面词条应为$1条').replace(/^模板仅有(\d+)个负面槽，实际存在(\d+)条效果/,'负面词条最多$1条，实际$2条').replace(/^模板要求(\d+)条负面效果，原始负面槽只有(\d+)条/,'应有$1条负面词条，实际只有$2条');
+ const text=String(v.message||'');
 
  const formatted=(v.presentation?.explanation||'{message}').replace(/\{message\}/g,text);return formatted?`<p class="relic-violation">${esc(formatted).replace(/\n/g,'<br>')}</p>`:'';
 
@@ -1273,11 +1259,9 @@ $('evidence').onclick=showJudgmentEvidence;
 
 $('closeDetails').onclick=()=>$('details').close();$('details').onclick=e=>{if(e.target===$('details')){const r=$('details').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('details').close()}};
 
-$('import').onclick=()=>$('importFile').click();$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{await flush();const data=JSON.parse(await file.text());if(!Array.isArray(data.reviews))throw Error('不是有效的审核备份');if(!confirm(`导入这份备份的 ${data.reviews.length} 条审核记录？备份内相同记录将覆盖当前审核；当前内容会先自动备份。`))return;await api('/api/import',data);location.reload()}catch(err){toast(err.message)}finally{e.target.value=''}};
-
 function shortcutTyping(e){return Boolean(e.target?.closest?.('textarea,select,[contenteditable],input:not([type=checkbox]):not([type=radio])'));}
 
-function shortcutDialogOpen(){return Boolean($('desktopSettings')?.open||$('steamSyncDialog')?.open||$('dataManagementDialog')?.open||$('syncDialog')?.open||$('effectiveDialog')?.open||$('ruleEditorDialog')?.open||$('importSelectionDialog')?.open||$('saveAnalysisDialog')?.open||$('details')?.open||$('ceLibraryDialog')?.open||$('playerLibraryDialog')?.open||$('libraryManagerDialog')?.open||$('matchActionsDialog')?.open||$('importTargetDialog')?.open);}
+function shortcutDialogOpen(){return Boolean($('desktopSettings')?.open||$('deskAboutDialog')?.open||$('steamSyncDialog')?.open||$('dataManagementDialog')?.open||$('syncDialog')?.open||$('ruleEditorDialog')?.open||$('importSelectionDialog')?.open||$('details')?.open||$('ceLibraryDialog')?.open||$('playerLibraryDialog')?.open||$('libraryManagerDialog')?.open||$('matchActionsDialog')?.open);}
 
 function scrollableY(node){if(!node||node.nodeType!==1)return false;const style=window.getComputedStyle(node);if(!/(?:auto|scroll|overlay)/.test(style.overflowY)||node.scrollHeight<=node.clientHeight+1)return false;return true;}
 
@@ -1305,23 +1289,23 @@ document.addEventListener('wheel',e=>{
  if(direction>0)navigate('confirm');else navigate('previous');
 },{passive:false});
 
-document.addEventListener('keydown',e=>{if($('desktopSettings')?.open||$('steamSyncDialog')?.open||$('dataManagementDialog')?.open||$('syncDialog')?.open||$('effectiveDialog')?.open||$('ruleEditorDialog')?.open||$('importSelectionDialog')?.open||$('saveAnalysisDialog')?.open||$('details').open||$('ceLibraryDialog').open||$('playerLibraryDialog')?.open||$('libraryManagerDialog')?.open||$('matchActionsDialog')?.open||$('importTargetDialog')?.open)return;const typing=e.target?.closest?.('textarea,select,[contenteditable],input:not([type=checkbox]):not([type=radio])');if(typing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.repeat)return;if(e.key==='ArrowUp'){e.preventDefault();navigate('previous')}else if(e.key==='ArrowDown'){e.preventDefault();navigate('confirm')}else if(e.key==='ArrowLeft'){e.preventDefault();navigateBattle(-1)}else if(e.key==='ArrowRight'){e.preventDefault();navigateBattle(1)}});
+document.addEventListener('keydown',e=>{if(shortcutDialogOpen())return;const typing=e.target?.closest?.('textarea,select,[contenteditable],input:not([type=checkbox]):not([type=radio])');if(typing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||e.repeat)return;if(e.key==='ArrowUp'){e.preventDefault();navigate('previous')}else if(e.key==='ArrowDown'){e.preventDefault();navigate('confirm')}else if(e.key==='ArrowLeft'){e.preventDefault();navigateBattle(-1)}else if(e.key==='ArrowRight'){e.preventDefault();navigateBattle(1)}});
 
 window.addEventListener('beforeunload',e=>{if(saveWorkPending()||saveWorkError()){e.preventDefault();e.returnValue=''}});
 
 function setupLibrary(data){
 
- state.libraries=data.libraries||[{id:'current',name:'现有库'}];if(!['all','selection'].includes(libraryMode)&&!state.libraries.some(x=>x.id===libraryMode)){location.replace('/?library='+encodeURIComponent(data.selectedLibraryIds?.[0]||state.libraries[0].id));return;}state.selectedLibraryIds=data.selectedLibraryIds||(librarySubset?librarySubset.split(','):libraryMode==='all'?state.libraries.filter(x=>x.id!=='all').map(x=>x.id):[libraryMode]);
+ state.libraries=data.libraries||[{id:'current',name:'主库'}];if(!['all','selection'].includes(libraryMode)&&!state.libraries.some(x=>x.id===libraryMode)){location.replace('/?library='+encodeURIComponent(data.selectedLibraryIds?.[0]||state.libraries[0].id));return;}state.selectedLibraryIds=data.selectedLibraryIds||(librarySubset?librarySubset.split(','):libraryMode==='all'?state.libraries.filter(x=>x.id!=='all').map(x=>x.id):[libraryMode]);
 
  const select=$('librarySelect');if(!select)return;
 
  select.innerHTML=state.libraries.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')+(libraryMode==='selection'?`<option value="selection">自选库（${state.selectedLibraryIds.length}个）</option>`:'')+'<option value="choose">勾选多个库…</option>';select.value=libraryMode;
 
- document.title='黑夜君临 · 战果记录 · '+(data.libraryTitle||'现有库');
+ document.title='黑夜君临 · 战果记录 · '+(data.libraryTitle||'主库');
 
  select.onchange=async()=>{const chosen=select.value;if(chosen==='choose'){select.value=libraryMode;return openLibraryManager()}select.disabled=true;try{await flush();clearTimeout(searchTimer);store('nr-review-filters',filterControlValues());location.href='/?library='+encodeURIComponent(chosen);}catch(e){toast(e.message);select.value=libraryMode;select.disabled=false}};
 
- $('importSave').disabled=false;$('import').disabled=isMultiLibraryView();$('import').title=isMultiLibraryView()?'请先选择要恢复审核备份的具体库':'';
+ $('importSave').disabled=false;
 
 }
 
@@ -1411,7 +1395,7 @@ async function ceLibraryChange(action,success){
 
 }
 
-$('openCeLibrary').onclick=async()=>{
+if($('openCeLibrary'))$('openCeLibrary').onclick=async()=>{
 
  try{await flush();$('ceLibraryDialog').showModal();$('ceLibraryStatus').textContent='正在读取共享遗物库…';
 
@@ -1511,9 +1495,8 @@ function applySavedFilterPreferences(){
  state.filters.ceFilter=({yes:'ce',clean:'all',unknown:'all',illegalConflict:'illegal'})[state.filters.ceFilter]||state.filters.ceFilter;
  for(const k of ['style','excludeStyle','search'])state.filters[k]=({'毒弓眼':'弓眼','冻弓眼':'弓眼'})[state.filters[k]]||state.filters[k];
  for(const k of ['style','excludeStyle'])if(state.filters[k]==='镰刀爵')state.filters[k]='all';
- if(state.filters.search==='镰刀爵')state.filters.search='';
 }
-const FULL_DATA_LOCK_SELECTORS='.top .tools,#search,#filterPanel,#recordActions,#openPlayerLibrary,#openSteamSync,#openSaveAnalysis';
+const FULL_DATA_LOCK_SELECTORS='.top .tools,#search,#filterPanel,#openPlayerLibrary,#openSteamSync,#autoSteamSyncAll';
 function lockFullDataControls(locked){
  for(const node of document.querySelectorAll(FULL_DATA_LOCK_SELECTORS))node.inert=Boolean(locked);
  document.body.classList.toggle('full-data-loading',Boolean(locked));
@@ -1556,7 +1539,7 @@ async function loadFullData(){
   renderQueue();
  }
 }
-async function boot(){if(migrateReviewerEntryPoint())return;if(typeof configureLiveReview==='function')configureLiveReview();const stagedInitial=!(libraryParams.get('record')||libraryParams.get('playerSteam')||location.hash||(typeof liveReviewContext!=='undefined'&&liveReviewContext));const initialData=api(stagedInitial?'/api/bootstrap?limit=50':'/api/bootstrap');initialData.catch(()=>{});await loadPersistentPreferences();try{const data=await initialData;state.liveRevision=data.revision;setupLibrary(data);if(typeof configureLiveReview==='function')configureLiveReview();if(!(typeof liveReviewContext!=='undefined'&&liveReviewContext))refreshSyncLimit().catch(()=>{});state.records=data.records;state.byId=new Map(data.records.map(r=>[r.id,r]));state.recordCount=Number.isFinite(data.recordCount)?data.recordCount:data.records.length;state.fullDataReady=!stagedInitial||state.recordCount<=data.records.length;state.fullDataLoading=!state.fullDataReady;state.fullDataError=null;if(!state.fullDataReady)lockFullDataControls(true);if(typeof liveReviewContext!=='undefined'&&liveReviewContext)for(const record of data.records)recordCache.set(record.id,record);$('role').innerHTML='<option value="all">全部角色</option>'+data.roles.map(r=>`<option>${esc(r)}</option>`).join('');if(stagedInitial){state.filters=clearedFilters();updateFilterControls(false)}else{applySavedFilterPreferences();if(libraryParams.get('record'))state.filters=clearedFilters();if(/^7656119\d{10}$/.test(libraryParams.get('playerSteam')||'')){state.filters=clearedFilters();state.filters.search=libraryParams.get('playerSteam');}updateFilterControls();}const v=readStore('nr-equipment-view','all');$('equipment').dataset.view=v;document.querySelectorAll('.view-switch button').forEach(b=>b.classList.toggle('selected',b.dataset.view===v));const list=filtered(),last=libraryParams.get('record')|| (typeof liveReviewContext!=='undefined'&&liveReviewContext?liveReviewContext.matchId+':'+liveReviewContext.seat:readStore('nr-last-record',''));if(list.length)await openRecord(list.some(r=>r.id===last)?last:list[0].id);else renderRecord();if(!state.fullDataReady)state.fullDataPromise=loadFullData()}catch(e){$('personName').textContent='本地数据读取失败';status(e.message,true);toast(e.message)}}
+async function boot(){if(migrateReviewerEntryPoint())return;if(typeof configureLiveReview==='function')configureLiveReview();const stagedInitial=!(libraryParams.get('record')||libraryParams.get('playerSteam')||location.hash||(typeof liveReviewContext!=='undefined'&&liveReviewContext));const initialData=api(stagedInitial?'/api/bootstrap?limit=50':'/api/bootstrap');initialData.catch(()=>{});await loadPersistentPreferences();try{const data=await initialData;state.liveRevision=data.revision;setupLibrary(data);if(typeof configureLiveReview==='function')configureLiveReview();state.records=data.records;state.byId=new Map(data.records.map(r=>[r.id,r]));state.recordCount=Number.isFinite(data.recordCount)?data.recordCount:data.records.length;state.fullDataReady=!stagedInitial||state.recordCount<=data.records.length;state.fullDataLoading=!state.fullDataReady;state.fullDataError=null;if(!state.fullDataReady)lockFullDataControls(true);if(typeof liveReviewContext!=='undefined'&&liveReviewContext)for(const record of data.records)recordCache.set(record.id,record);$('role').innerHTML='<option value="all">全部角色</option>'+data.roles.map(r=>`<option>${esc(r)}</option>`).join('');if(stagedInitial){state.filters=clearedFilters();updateFilterControls(false)}else{applySavedFilterPreferences();if(libraryParams.get('record'))state.filters=clearedFilters();if(/^7656119\d{10}$/.test(libraryParams.get('playerSteam')||'')){state.filters=clearedFilters();state.filters.search=libraryParams.get('playerSteam');}updateFilterControls();}const v=readStore('nr-equipment-view','all');$('equipment').dataset.view=v;document.querySelectorAll('.view-switch button').forEach(b=>b.classList.toggle('selected',b.dataset.view===v));const list=filtered(),last=libraryParams.get('record')|| (typeof liveReviewContext!=='undefined'&&liveReviewContext?liveReviewContext.matchId+':'+liveReviewContext.seat:readStore('nr-last-record',''));if(list.length)await openRecord(list.some(r=>r.id===last)?last:list[0].id);else renderRecord();if(!state.fullDataReady)state.fullDataPromise=loadFullData()}catch(e){$('personName').textContent='本地数据读取失败';status(e.message,true);toast(e.message)}}
 
 const reviewerReady=boot().then(()=>state.fullDataPromise||null).then(()=>{if(location.hash==='#import')configureDefaultSave().catch(e=>toast(e.message));if(location.hash==='#steam-sync')window.showSteamSyncPanel?.();if(typeof startLiveReviewPolling==='function')startLiveReviewPolling();});
 $('position').addEventListener('click',()=>{if(state.fullDataError&&!state.fullDataLoading){state.fullDataPromise=loadFullData();}});
@@ -1567,7 +1550,7 @@ $('matchMeta').addEventListener('click',async event=>{const button=event.target.
 
 
 
-$('openDataManagement').onclick=async()=>{try{await flush();$('dataManagementStatus').textContent='';$('dataLocations').textContent='正在读取…';$('dataManagementDialog').showModal();const data=await api('/api/data-locations');$('dataLocationInstruction').textContent=data.instruction;$('dataLocations').innerHTML=(data.copyRoot?`<p><strong>整个程序文件夹</strong><code>${esc(data.copyRoot)}</code></p>`:'')+data.locations.map(row=>`<p><strong>${esc(row.label)}</strong><code>${esc(row.path)}</code></p>`).join('');}catch(e){$('dataManagementStatus').textContent=e.message}};
+ $('openDataManagement').onclick=async()=>{try{await flush();$('dataManagementStatus').textContent='';$('dataLocations').textContent='正在读取…';$('dataManagementDialog').showModal();const data=await api('/api/data-locations');$('dataLocationInstruction').textContent=data.instruction;$('dataLocations').innerHTML=data.locations.map(row=>`<p><strong>${esc(row.label)}</strong><code>${esc(row.path)}</code></p>`).join('');}catch(e){$('dataManagementStatus').textContent=e.message}};
 
 $('closeDataManagement').onclick=()=>$('dataManagementDialog').close();
 
@@ -1579,19 +1562,30 @@ document.addEventListener('keydown',e=>{const node=e.target.closest?.('[data-enc
 $('migrateOldData').onclick=async()=>{try{await flush();await api('/api/migrate-data',{});$('dataManagementStatus').textContent='请选择要导入的 NEA 目录或“用户数据”文件夹。取消选择不会退出程序。';}catch(e){$('dataManagementStatus').textContent=e.message}};
 
 
-/* Drag the seam between weapon and relic columns in the all-in-one view. */
+/* Switchable equipment layout (1 or 2) and draggable column splitter. */
 (()=>{
  const equipment=$('equipment'),splitter=$('equipmentSplitter');
  if(!equipment||!splitter)return;
- const key='nr-equipment-split';
- try{const saved=Number(localStorage.getItem(key));if(Number.isFinite(saved)&&saved>=25&&saved<=75)equipment.style.setProperty('--equipment-weapon',saved+'%')}catch{}
+ const layoutKey='nr-equipment-layout';
+ const setEquipmentLayout=mode=>{
+  const m=mode==='2'?'2':'1';
+  equipment.dataset.layout=m;
+  document.body.dataset.equipLayout=m;
+  try{localStorage.setItem(layoutKey,m)}catch{}
+  if(typeof renderCeReviewNotice==='function')renderCeReviewNotice();
+ };
+ window.setEquipmentLayout=setEquipmentLayout;
+ window.getEquipmentLayout=()=>equipment.dataset.layout||'1';
+ try{setEquipmentLayout(localStorage.getItem(layoutKey)==='2'?'2':'1')}catch{setEquipmentLayout('1')}
+ const cfg=()=>equipment.dataset.layout==='2'?{key:'nr-equipment-split-2',prop:'--equipment-split-2',min:50,max:82,def:72}:{key:'nr-equipment-split-1',prop:'--equipment-split-1',min:25,max:70,def:44};
+ for(const c of [{key:'nr-equipment-split-1',prop:'--equipment-split-1',min:25,max:70},{key:'nr-equipment-split-2',prop:'--equipment-split-2',min:50,max:82}]){
+  try{const saved=Number(localStorage.getItem(c.key));if(Number.isFinite(saved)&&saved>=c.min&&saved<=c.max)equipment.style.setProperty(c.prop,saved+'%')}catch{}
+ }
  let dragging=false;
- const align=()=>{const grids=['weaponGrid','relicGrid'].map(id=>$(id)).filter(Boolean);if(!grids.length)return;const er=equipment.getBoundingClientRect();const top=Math.min(...grids.map(g=>g.getBoundingClientRect().top));equipment.style.setProperty('--equipment-header',Math.max(0,top-er.top)+'px')};
- align();requestAnimationFrame(align);addEventListener('resize',align);if(typeof ResizeObserver==='function')new ResizeObserver(align).observe(equipment);
- const apply=x=>{const rect=equipment.getBoundingClientRect();if(!rect.width)return;const pct=Math.max(25,Math.min(75,(x-rect.left)/rect.width*100));equipment.style.setProperty('--equipment-weapon',pct+'%');try{localStorage.setItem(key,pct.toFixed(1))}catch{}};
- splitter.addEventListener('pointerdown',e=>{if(equipment.dataset.view!=='all'||window.matchMedia('(max-width:900px)').matches)return;dragging=true;equipment.classList.add('resizing');splitter.setPointerCapture(e.pointerId);e.preventDefault();});
+ const apply=x=>{const c=cfg(),rect=equipment.getBoundingClientRect();if(!rect.width)return;const pct=Math.max(c.min,Math.min(c.max,(x-rect.left)/rect.width*100));equipment.style.setProperty(c.prop,pct+'%');try{localStorage.setItem(c.key,pct.toFixed(1))}catch{}};
+ splitter.addEventListener('pointerdown',e=>{if(equipment.dataset.view!=='all'||(equipment.dataset.layout==='2'&&equipment.classList.contains('normal-mode'))||window.matchMedia('(max-width:900px)').matches)return;dragging=true;equipment.classList.add('resizing');splitter.setPointerCapture(e.pointerId);e.preventDefault();});
  splitter.addEventListener('pointermove',e=>{if(dragging)apply(e.clientX)});
  const stop=()=>{dragging=false;equipment.classList.remove('resizing')};
  splitter.addEventListener('pointerup',stop);splitter.addEventListener('pointercancel',stop);
- splitter.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const rect=equipment.getBoundingClientRect();const current=parseFloat(getComputedStyle(equipment).getPropertyValue('--equipment-weapon'))||42;apply(rect.left+(current+(e.key==='ArrowRight'?3:-3))/100*rect.width)});
+ splitter.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const c=cfg(),rect=equipment.getBoundingClientRect();const current=parseFloat(getComputedStyle(equipment).getPropertyValue(c.prop))||c.def;apply(rect.left+(current+(e.key==='ArrowRight'?2:-2))/100*rect.width)});
 })();

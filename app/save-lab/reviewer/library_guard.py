@@ -4,7 +4,7 @@ from pathlib import Path
 
 _LOCK = threading.RLock()
 _day = {}
-_MANAGED = re.compile(r'(?:reviews-\d{4}-\d\d-\d\d|before-(?:delete-library|delete-match|move-source|move-target|rules-initials|rules-relics|loadout-sync|perfect-ce|per-tag|ce-three-state)-[\da-f-]+)\.sqlite')
+_MANAGED = re.compile(r'(?:reviews-\d{4}-\d\d-\d\d|before-(?:delete-library|delete-match|move-source|move-target|rules-initials|rules-relics|loadout-sync|perfect-ce|per-tag|ce-three-state|match-(?:delete|copy|move))-[\da-f-]+)\.sqlite')
 
 
 def valid(path, snapshot=False):
@@ -144,7 +144,7 @@ def recover(db, title, confirm=ask):
 def startup(app,users=None):
     base=Path(app)/'save-lab'
     root=users/'战果数据库/现有库/reviews.sqlite' if users else base/'reviewer/data/reviews.sqlite'
-    recover(root,'现有库')
+    recover(root,'主库')
     deleted=set()
     custom=[]
     names={}

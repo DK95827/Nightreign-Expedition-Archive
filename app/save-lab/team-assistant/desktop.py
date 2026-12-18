@@ -18,6 +18,10 @@ def save_directory(preferred='',auto=False):
     return str(base if base.is_dir() else base.parent)
 
 
+def save_mtime(path):
+    try:return path.stat().st_mtime
+    except OSError:return 0
+
 ROOT=Path(__file__).resolve().parent
 VARS=('width_limit','font_size','text_percent','bar_percent','background_percent','outline_var','outline_width','colored_ping_var','auto_save_account','auto','archive_auto')
 STATUS=('status','capture_status','audit_status','archive_status','steam_account_label','save_account_label','path_var','library_var')
@@ -144,7 +148,7 @@ class Desktop:
         v.update(profileTarget=a.settings.get('profileTarget','auto'),hideOverlayOnFocus=a.settings.get('hideOverlayOnFocus',True),candidates=self.candidates(),visible=a.visible,allFields=bool(a.settings.get('showAllFields',False)),
                  connection=str(a.connect_button['text']),busy=a.connect_button.instate(['disabled']),
                  fields=[k for k,x in a.display_fields_vars.items() if x.get()],
-                 libraries=list(a.library_select['values'] or []),hasKey=bool(a.settings.get('steamWebApiKey')),
+                 libraries=list(a.library_select['values'] or []),hasKey=bool(a.settings.get('steamWebApiKey')),apiKey=str(a.settings.get('steamWebApiKey','')),
                  theme=a.settings.get('desktopTheme','dark'),tray=a.settings.get('closeToTray',True),
                  keyboard=keyboard_settings(a.settings),pads=gamepad_settings(a.settings))
         if self.last!=v:
@@ -152,29 +156,105 @@ class Desktop:
             self.out.put('tray' if v['tray'] else 'quitOnClose')
             self.send(status=v)
 
+    def _dispatch_selected_saves(self,paths,empty_message=''):
+        import uuid
+        if not paths:
+            self.selected_saves={}
+            self.send(saveFiles=[],saveFilesMessage=empty_message)
+            return
+        if len(paths)<=1:
+            self.selected_saves={uuid.uuid4().hex:p for p in paths}
+            self.send(saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage='')
+            return
+        if len(paths)>=10:
+            self.send(saveFilesMessage=f'正在分析 {len(paths)} 份存档，自动跳过重复与被覆盖的存档…')
+        def worker():
+            try:
+                reviewer_dir=str(ROOT.parent/'reviewer')
+                if reviewer_dir not in sys.path:sys.path.insert(0,reviewer_dir)
+                from save_cover import select_minimal_saves
+                picked,stats=select_minimal_saves(paths)
+            except Exception:
+                picked,stats=paths,{'total':len(paths),'selected':len(paths),'duplicateFiles':0,'coveredFiles':0}
+            skipped=stats['duplicateFiles']+stats['coveredFiles']
+            msg=''
+            if skipped>0:
+                msg=f'共扫描 {stats["total"]} 份存档，已自动跳过 {skipped} 份重复或被覆盖的存档，仅需读取 {stats["selected"]} 份'
+            self.selected_saves={uuid.uuid4().hex:p for p in picked}
+            self.send(saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage=msg)
+        threading.Thread(target=worker,daemon=True).start()
+
     def choose_saves(self,preferred):
-        import tkinter as tk, uuid
+        import tkinter as tk
         from tkinter import filedialog
         parent=tk.Toplevel(self.app.root)
         try:
             parent.geometry('1x1');parent.attributes('-alpha',0.01)
             parent.attributes('-topmost',True);parent.update();parent.lift();parent.focus_force()
-            files=filedialog.askopenfilenames(parent=parent,title='选择存档并预览导入',
+            files=filedialog.askopenfilenames(parent=parent,title='选择存档文件（可多选）',
                 initialdir=save_directory(preferred or self.app.path_var.get(),self.app.auto_switch_save),
-                filetypes=[('存档及备份','*.sl2 *.bak'),('全部文件','*.*')])
+                filetypes=[('存档及备份','*.sl2 *.sl2.bak')])
         finally:parent.destroy()
-        self.selected_saves={uuid.uuid4().hex:Path(p) for p in files}
-        self.send(saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()])
+        paths=[Path(p) for p in files];paths.sort(key=lambda p:(-save_mtime(p),str(p).lower()))
+        self._dispatch_selected_saves(paths)
 
-    def preview_save(self,token,path,target):
+    def choose_saves_folder(self,preferred):
+        import tkinter as tk
+        from tkinter import filedialog
+        parent=tk.Toplevel(self.app.root)
+        folder=None
+        try:
+            parent.geometry('1x1');parent.attributes('-alpha',0.01)
+            parent.attributes('-topmost',True);parent.update();parent.lift();parent.focus_force()
+            folder=filedialog.askdirectory(parent=parent,title='选择上层文件夹（递归扫描所有 .sl2 和 .sl2.bak 文件）',
+                initialdir=save_directory(preferred or self.app.path_var.get(),self.app.auto_switch_save))
+        finally:parent.destroy()
+        if not folder:return
+        files=[]
+        for root,dirs,names in os.walk(folder):
+            dirs[:] = [d for d in dirs if d not in ('System Volume Information','$RECYCLE.BIN')]
+            for name in names:
+                if name.lower().endswith(('.sl2','.sl2.bak')):
+                    path=Path(root)/name
+                    try:
+                        if path.is_file():files.append(path)
+                    except OSError:pass
+        files.sort(key=lambda path:(-save_mtime(path),str(path).lower()))
+        self._dispatch_selected_saves(files,'所选文件夹及其子文件夹中没有找到 .sl2 或 .sl2.bak 存档')
+
+    def choose_player_library_files(self):
+        import tkinter as tk
+        from tkinter import filedialog
+        parent=tk.Toplevel(self.app.root)
+        try:
+            parent.geometry('1x1');parent.attributes('-alpha',0.01)
+            parent.attributes('-topmost',True);parent.update();parent.lift();parent.focus_force()
+            files=filedialog.askopenfilenames(parent=parent,title='选择玩家标记 JSON 文件（可多选）',
+                filetypes=[('JSON 文件','*.json'),('所有文件','*.*')])
+        finally:parent.destroy()
+        if not files:return
+        if len(files)>100:
+            self.send(playerLibraryFilesError='一次最多选择100个文件');return
+        items=[]
+        try:
+            for raw in files:
+                p=Path(raw)
+                if p.stat().st_size>20_000_000:raise ValueError(f'{p.name}：文件超过20MB')
+                items.append({'name':p.name,'text':p.read_text(encoding='utf-8-sig')})
+        except Exception as exc:
+            self.send(playerLibraryFilesError=str(exc));return
+        self.send(playerLibraryFiles=items)
+
+    def preview_save(self,token,path,target,session=''):
         import urllib.request, urllib.parse, urllib.error, re
         try:
             if not path or not re.fullmatch(r'[a-zA-Z0-9_-]+',target):raise ValueError('请重新选择存档和目标库')
             if not 0<path.stat().st_size<=64000000:raise ValueError('存档大小不正确（上限64MB）')
             backend=self.app.backend
-            request=urllib.request.Request(backend.url+'/api/import-preview',data=path.read_bytes(),
-                headers={'Content-Type':'application/octet-stream','X-Save-Name':urllib.parse.quote(path.name),
-                         'X-Target-Library':target,'Origin':backend.url})
+            headers={'Content-Type':'application/octet-stream','X-Save-Name':urllib.parse.quote(path.name),
+                     'X-Save-Path':urllib.parse.quote(str(path)),'X-Target-Library':target,'Origin':backend.url}
+            if isinstance(session,str) and re.fullmatch(r'[A-Za-z0-9_-]{16,64}',session):headers['X-Import-Session']=session
+            request=urllib.request.Request(backend.url+'/api/import-preview',data=path.read_bytes(),headers=headers)
             try:
                 with backend.opener.open(request,timeout=180) as response:preview=json.load(response)
             except urllib.error.HTTPError as exc:
@@ -197,10 +277,12 @@ class Desktop:
                 else:a.close()
             elif action=='exit':a.close();return
             elif action=='chooseSaves':self.choose_saves(m.get('preferred',''))
+            elif action=='chooseSavesFolder':self.choose_saves_folder(m.get('preferred',''))
+            elif action=='choosePlayerLibraryFiles':self.choose_player_library_files()
             elif action=='previewSave':
                 token=m.get('token','')
                 path=getattr(self,'selected_saves',{}).pop(token,None)
-                threading.Thread(target=self.preview_save,args=(token,path,m.get('target','current')),daemon=True).start()
+                threading.Thread(target=self.preview_save,args=(token,path,m.get('target','current'),m.get('session','')),daemon=True).start()
             elif action=='steamSync':
                 if getattr(self,'sync_starting',False):return
                 self.sync_starting=True

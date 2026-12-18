@@ -51,8 +51,8 @@ def ensure(module):
     if ids:
      sync_after_review(context,ids);context._ce_sources_dirty_ids=set()
 
-def evaluate(module,record,tags=None):
- ensure(module);return core.evaluate(record,audit(record),tags=tags)
+def evaluate(module,record,tags=None,marking=None):
+ ensure(module);return core.evaluate(record,audit(record),tags=tags,marking=marking)
 
 def payload(module,search=''):
  from build_presets import list_presets

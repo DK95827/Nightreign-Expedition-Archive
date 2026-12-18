@@ -64,9 +64,26 @@ class ArchiveHost : Form {
  async void Init(object sender,EventArgs args){
   try{
    string folder=Path.Combine(Environment.GetEnvironmentVariable("NIGHTREIGN_PORTABLE_PACKAGE")??Path.GetTempPath(),"data","WebView2");
-   Directory.CreateDirectory(Path.Combine(folder,"EBWebView"));
-   using(var probe=new FileStream(Path.Combine(folder,"EBWebView",Path.GetRandomFileName()),FileMode.CreateNew,FileAccess.Write,FileShare.None,32,FileOptions.DeleteOnClose)){probe.WriteByte(0);}
-   var env=await CoreWebView2Environment.CreateAsync(null,folder,new CoreWebView2EnvironmentOptions("--disk-cache-size=16777216"));
+   try{
+    Directory.CreateDirectory(Path.Combine(folder,"EBWebView"));
+    using(var probe=new FileStream(Path.Combine(folder,"EBWebView",Path.GetRandomFileName()),FileMode.CreateNew,FileAccess.Write,FileShare.None,32,FileOptions.DeleteOnClose)){probe.WriteByte(0);}
+   }catch(Exception){
+    folder=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"NEA","WebView2");
+    try{
+     Directory.CreateDirectory(Path.Combine(folder,"EBWebView"));
+     using(var probe=new FileStream(Path.Combine(folder,"EBWebView",Path.GetRandomFileName()),FileMode.CreateNew,FileAccess.Write,FileShare.None,32,FileOptions.DeleteOnClose)){probe.WriteByte(0);}
+    }catch(Exception permEx){
+     MessageBox.Show("无法写入运行目录，请将 NEA 完整解压到非系统受保护目录（例如 D:\\NEA\\）后再启动。\n\n详细信息："+permEx.Message,"黑夜君临 · 出击档案",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+     throw;
+    }
+   }
+   CoreWebView2Environment env;
+   try{
+    env=await CoreWebView2Environment.CreateAsync(null,folder,new CoreWebView2EnvironmentOptions("--disk-cache-size=16777216 --disable-gpu --disable-gpu-compositing"));
+   }catch(WebView2RuntimeNotFoundException){
+    MessageBox.Show("未检测到 Microsoft Edge WebView2 运行时，无法打开独立主窗口。\n请先从微软官网安装 WebView2 Runtime 后重试：\nhttps://developer.microsoft.com/microsoft-edge/webview2/","黑夜君临 · 出击档案",MessageBoxButtons.OK,MessageBoxIcon.Warning);
+    throw;
+   }
 
    await web.EnsureCoreWebView2Async(env);
    web.ZoomFactor=0.8;

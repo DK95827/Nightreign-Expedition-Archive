@@ -134,7 +134,7 @@ class Hotkeys(threading.Thread):
 
     def __init__(self, events, display_key=0x78,bindings=None):
 
-        super().__init__(daemon=True,name='hotkeys'); self.events = events; self.ident_win = None; self.display_key=display_key;self.stopped=threading.Event();self.bindings=bindings if bindings is not None else [('toggle',3,0x79),('refresh',3,0x77),('display_mode',3,display_key)];self.actions={}
+        super().__init__(daemon=True,name='hotkeys'); self.events = events; self.ident_win = None; self.display_key=display_key;self.stopped=threading.Event();self.bindings=bindings if bindings is not None else [];self.actions={}
 
     def run(self):
 
@@ -684,7 +684,7 @@ class Assistant:
     def browse(self):
 
         from desktop import save_directory
-        path = filedialog.askopenfilename(initialdir=save_directory(self.path_var.get()),filetypes=[('存档／备份', '*.sl2 *.bak'), ('全部文件', '*.*')])
+        path = filedialog.askopenfilename(initialdir=save_directory(self.path_var.get()),filetypes=[('存档／备份', '*.sl2 *.sl2.bak')])
 
         if path:
 
@@ -806,15 +806,15 @@ class Assistant:
     def start_steam_listener(self):
         # Only start the packaged controller. The web view supplies no paths or commands.
         if not ctypes.windll.shell32.IsUserAnAdmin():
-            raise PermissionError('请先在主窗口点击连接游戏，允许管理员授权后再打开 SteamID 同步。')
+            raise PermissionError('请先在主窗口点击连接游戏，允许管理员授权后再打开半自动 SteamID 录入。')
         result=self.backend.request('/api/steam-sync/prepare',{})
         if not result.get('job'):return
         folder=Path(os.environ.get('NIGHTREIGN_MANUAL_STEAM_STATE',str(STATE.parent/'manual-steam'))).resolve()
         job=Path(result['job']).resolve()
         if job.parent!=folder/'web-jobs' or len(job.name) not in (16,32) or not all(c in '0123456789abcdef' for c in job.name):
-            raise ValueError('同步任务目录与当前程序不一致')
+            raise ValueError('录入任务目录与当前程序不一致')
         script=APP.parent/'manual-steam-collector/web_listener.py'
-        if not script.is_file():raise FileNotFoundError('缺少 SteamID 同步组件')
+        if not script.is_file():raise FileNotFoundError('缺少半自动 SteamID 录入组件')
         python=Path(sys.executable).with_name('pythonw.exe')
         with (job/'worker.log').open('a',encoding='utf8') as log:
             process=subprocess.Popen([str(python),str(script),'--url',self.backend.url,'--job',str(job),
@@ -915,7 +915,7 @@ class Assistant:
 
                 else:
 
-                    connected = False; self.events.put(('archive_status', str(exc) + '；本地队列会重试'))
+                    connected = False; self.events.put(('archive_status', str(exc)))
 
                 self.stop.wait(3)
 
@@ -941,11 +941,11 @@ class Assistant:
 
             label = {'pending': '局内审核已暂存，等待战后完整记录', 'awaiting_final': '等待完整最终战果',
 
-                     'archived': '已自动归档到网页统计', 'conflict': '归档有修改冲突，请打开审核核对',
+                     'archived': '已自动录入并计入统计', 'conflict': '自动录入有修改冲突，请打开审核核对',
 
-                     'excluded': '该局已在网页排除，未重新导入',
+                     'excluded': '该局已在主窗口排除，未重新导入',
 
-                     'out_of_scope': '该局不符合当前导入模式／人数设置；局内修改仍保留'}.get(saved['state'], saved['state'])
+                     'out_of_scope': '该局不符合当前自动录入模式／人数设置；局内修改仍保留'}.get(saved['state'], saved['state'])
 
             self.archive_status.set(label + ('：' + saved['error'] if saved.get('error') else ''))
 
@@ -1559,7 +1559,7 @@ class Assistant:
 
                     self.library_select['values'] = list(choices.values()); self.library_var.set(choices[self.target_library])
 
-                    self.archive_status.set('共享后台已连接；审核与网页统计使用同一数据库')
+                    self.archive_status.set('共享后台已连接；审核与统计使用同一数据库')
 
                     self.enqueue_observation()
 

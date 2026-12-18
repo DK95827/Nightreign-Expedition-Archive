@@ -1,12 +1,13 @@
 {
   "schemaVersion": 1,
-  "revision": 70,
+  "revision": 71,
   "enabled": true,
   "settings": {
     "officialConflicts": true,
     "requireThree": true,
     "suspectedMissing": 1,
-    "suspectedMinFullRelics": 4
+    "suspectedMinFullRelics": 4,
+    "excludeNormalMode": true
   },
   "cells": [
     {
@@ -229,573 +230,6 @@
     {
       "effectId": 6001400,
       "mode": "all",
-      "role": "守护者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "防反",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "防反",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "蓄力",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "跳劈",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
       "role": "隐士",
       "style": "兽爪",
       "allow": true
@@ -812,6 +246,48 @@
       "mode": "all",
       "role": "隐士",
       "style": "短剑",
+      "allow": true
+    },
+    {
+      "effectId": 6001400,
+      "mode": "all",
+      "role": "执行者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001400,
+      "mode": "all",
+      "role": "追踪者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001400,
+      "mode": "all",
+      "role": "送葬者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001400,
+      "mode": "all",
+      "role": "无赖",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001400,
+      "mode": "all",
+      "role": "守护者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001400,
+      "mode": "all",
+      "role": "铁之眼",
+      "style": "*",
       "allow": true
     },
     {
@@ -1034,573 +510,6 @@
     {
       "effectId": 6001401,
       "mode": "all",
-      "role": "守护者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "防反",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "防反",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "蓄力",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "跳劈",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "弓",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
       "role": "隐士",
       "style": "兽爪",
       "allow": true
@@ -1620,6 +529,48 @@
       "allow": true
     },
     {
+      "effectId": 6001401,
+      "mode": "all",
+      "role": "执行者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001401,
+      "mode": "all",
+      "role": "追踪者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001401,
+      "mode": "all",
+      "role": "送葬者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001401,
+      "mode": "all",
+      "role": "无赖",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001401,
+      "mode": "all",
+      "role": "守护者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6001401,
+      "mode": "all",
+      "role": "铁之眼",
+      "style": "*",
+      "allow": true
+    },
+    {
       "effectId": 6001500,
       "mode": "all",
       "role": "女爵",
@@ -1770,49 +721,14 @@
       "effectId": 6001500,
       "mode": "all",
       "role": "隐士",
-      "style": "挖石",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6001500,
       "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
-      "allow": true
-    },
-    {
-      "effectId": 6001500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 6001500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 6001500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
@@ -1966,49 +882,14 @@
       "effectId": 6001501,
       "mode": "all",
       "role": "隐士",
-      "style": "挖石",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6001501,
       "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
-      "allow": true
-    },
-    {
-      "effectId": 6001501,
-      "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 6001501,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001501,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 6001501,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 6001501,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
@@ -2089,10 +970,31 @@
       "allow": true
     },
     {
+      "effectId": 6001800,
+      "mode": "all",
+      "role": "*",
+      "style": "镰刀",
+      "allow": true
+    },
+    {
       "effectId": 6001801,
       "mode": "all",
       "role": "复仇者",
       "style": "黄金律法",
+      "allow": true
+    },
+    {
+      "effectId": 6001801,
+      "mode": "all",
+      "role": "女爵",
+      "style": "战技",
+      "allow": true
+    },
+    {
+      "effectId": 6001801,
+      "mode": "all",
+      "role": "*",
+      "style": "镰刀",
       "allow": true
     },
     {
@@ -2693,55 +1595,6 @@
     {
       "effectId": 6610500,
       "mode": "all",
-      "role": "复仇者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "巨人火",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "狩猎神祇",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "癫火",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "雷枪",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "黄金律法",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "龙飨",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
       "role": "女爵",
       "style": "挖石",
       "allow": true
@@ -3036,99 +1889,50 @@
     {
       "effectId": 6610500,
       "mode": "all",
-      "role": "隐士",
-      "style": "兽爪",
+      "role": "学者",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6610500,
       "mode": "all",
       "role": "隐士",
-      "style": "巨人火",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6610500,
       "mode": "all",
-      "role": "隐士",
-      "style": "挖石",
+      "role": "复仇者",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6610500,
       "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
       "effectId": 6610500,
       "mode": "all",
-      "role": "隐士",
-      "style": "狩猎神祇",
+      "role": "*",
+      "style": "祷",
       "allow": true
     },
     {
       "effectId": 6610500,
       "mode": "all",
-      "role": "隐士",
-      "style": "癫火",
+      "role": "*",
+      "style": "战技",
       "allow": true
     },
     {
       "effectId": 6610500,
       "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "雷枪",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "黄金律法",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "龙飨",
+      "role": "*",
+      "style": "刀",
       "allow": true
     },
     {
@@ -3143,104 +1947,6 @@
       "mode": "all",
       "role": "学者",
       "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "防反",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "肉",
       "allow": true
     },
     {
@@ -3349,52 +2055,17 @@
       "allow": true
     },
     {
-      "effectId": 6610700,
+      "effectId": 6610600,
       "mode": "all",
-      "role": "复仇者",
-      "style": "兽爪",
+      "role": "无赖",
+      "style": "*",
       "allow": true
     },
     {
-      "effectId": 6610700,
+      "effectId": 6610600,
       "mode": "all",
-      "role": "复仇者",
-      "style": "巨人火",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "狩猎神祇",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "癫火",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "雷枪",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "黄金律法",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "龙飨",
+      "role": "守护者",
+      "style": "*",
       "allow": true
     },
     {
@@ -3694,99 +2365,50 @@
     {
       "effectId": 6610700,
       "mode": "all",
-      "role": "隐士",
-      "style": "兽爪",
+      "role": "学者",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6610700,
       "mode": "all",
       "role": "隐士",
-      "style": "巨人火",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6610700,
       "mode": "all",
-      "role": "隐士",
-      "style": "挖石",
+      "role": "复仇者",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6610700,
       "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
       "effectId": 6610700,
       "mode": "all",
-      "role": "隐士",
-      "style": "狩猎神祇",
+      "role": "*",
+      "style": "祷",
       "allow": true
     },
     {
       "effectId": 6610700,
       "mode": "all",
-      "role": "隐士",
-      "style": "癫火",
+      "role": "*",
+      "style": "战技",
       "allow": true
     },
     {
       "effectId": 6610700,
       "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "隐士",
-      "style": "雷枪",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "隐士",
-      "style": "黄金律法",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "隐士",
-      "style": "龙飨",
+      "role": "*",
+      "style": "刀",
       "allow": true
     },
     {
@@ -4770,6 +3392,27 @@
       "allow": true
     },
     {
+      "effectId": 6610801,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
+      "allow": true
+    },
+    {
+      "effectId": 6610801,
+      "mode": "all",
+      "role": "*",
+      "style": "法",
+      "allow": true
+    },
+    {
+      "effectId": 6610801,
+      "mode": "all",
+      "role": "*",
+      "style": "镰刀",
+      "allow": true
+    },
+    {
       "effectId": 6610802,
       "mode": "all",
       "role": "复仇者",
@@ -5164,99 +3807,29 @@
     {
       "effectId": 6610802,
       "mode": "all",
-      "role": "隐士",
-      "style": "巨人火",
+      "role": "*",
+      "style": "镰刀",
       "allow": true
     },
     {
       "effectId": 6610802,
       "mode": "all",
       "role": "隐士",
-      "style": "战技",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6610802,
       "mode": "all",
-      "role": "隐士",
-      "style": "挖石",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
       "effectId": 6610802,
       "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "狩猎神祇",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "癫火",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "雷枪",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "黄金律法",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
-      "style": "龙飨",
+      "role": "*",
+      "style": "祷",
       "allow": true
     },
     {
@@ -5696,13 +4269,6 @@
     {
       "effectId": 6611002,
       "mode": "all",
-      "role": "守护者",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 6611002,
-      "mode": "all",
       "role": "执行者",
       "style": "*",
       "allow": true
@@ -5789,13 +4355,6 @@
       "mode": "all",
       "role": "追踪者",
       "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6611002,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "肉",
       "allow": true
     },
     {
@@ -5904,6 +4463,20 @@
       "allow": true
     },
     {
+      "effectId": 6611002,
+      "mode": "all",
+      "role": "*",
+      "style": "肉",
+      "allow": true
+    },
+    {
+      "effectId": 6611002,
+      "mode": "all",
+      "role": "*",
+      "style": "蓝泪",
+      "allow": true
+    },
+    {
       "effectId": 6611100,
       "mode": "all",
       "role": "守护者",
@@ -5941,11 +4514,18 @@
     {
       "effectId": 6611102,
       "mode": "all",
-      "role": "守护者",
+      "role": "*",
       "style": "肉",
       "allow": true
     },
     {
+      "effectId": 6611102,
+      "mode": "all",
+      "role": "*",
+      "style": "蓝泪",
+      "allow": true
+    },
+    {
       "effectId": 6611200,
       "mode": "all",
       "role": "女爵",
@@ -6338,6 +4918,13 @@
       "allow": true
     },
     {
+      "effectId": 6611201,
+      "mode": "all",
+      "role": "*",
+      "style": "法",
+      "allow": true
+    },
+    {
       "effectId": 6611202,
       "mode": "all",
       "role": "女爵",
@@ -6488,49 +5075,14 @@
       "effectId": 6611202,
       "mode": "all",
       "role": "隐士",
-      "style": "挖石",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6611202,
       "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
-      "allow": true
-    },
-    {
-      "effectId": 6611202,
-      "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 6611202,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 6611202,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 6611202,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 6611202,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
@@ -7024,6 +5576,13 @@
       "allow": true
     },
     {
+      "effectId": 6611301,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
+      "allow": true
+    },
+    {
       "effectId": 6611302,
       "mode": "all",
       "role": "复仇者",
@@ -7266,6 +5825,13 @@
       "mode": "all",
       "role": "隐士",
       "style": "龙飨",
+      "allow": true
+    },
+    {
+      "effectId": 6611302,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
       "allow": true
     },
     {
@@ -7276,506 +5842,128 @@
       "allow": true
     },
     {
-      "effectId": 6630000,
-      "mode": "all",
-      "role": "学者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630000,
-      "mode": "all",
-      "role": "守护者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630000,
-      "mode": "all",
-      "role": "执行者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630000,
+      "effectId": 6624000,
       "mode": "all",
       "role": "铁之眼",
-      "style": "短剑",
+      "style": "*",
       "allow": true
     },
     {
-      "effectId": 6630000,
+      "effectId": 6624000,
+      "mode": "all",
+      "role": "女爵",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6624000,
       "mode": "all",
       "role": "隐士",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6624000,
+      "mode": "all",
+      "role": "复仇者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6624000,
+      "mode": "all",
+      "role": "追踪者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6624000,
+      "mode": "all",
+      "role": "执行者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6624000,
+      "mode": "all",
+      "role": "送葬者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6624000,
+      "mode": "all",
+      "role": "无赖",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6624000,
+      "mode": "all",
+      "role": "守护者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6630000,
+      "mode": "all",
+      "role": "*",
       "style": "短剑",
       "allow": true
     },
     {
       "effectId": 6630100,
       "mode": "all",
-      "role": "复仇者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "女爵",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "学者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "守护者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "执行者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "无赖",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "隐士",
+      "role": "*",
       "style": "直剑",
       "allow": true
     },
     {
       "effectId": 6630200,
       "mode": "all",
-      "role": "复仇者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630200,
-      "mode": "all",
-      "role": "女爵",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630200,
-      "mode": "all",
-      "role": "学者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630200,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630200,
-      "mode": "all",
-      "role": "执行者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630200,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630200,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630200,
-      "mode": "all",
-      "role": "铁之眼",
+      "role": "*",
       "style": "大剑",
       "allow": true
     },
     {
       "effectId": 6630300,
       "mode": "all",
-      "role": "复仇者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630300,
-      "mode": "all",
-      "role": "女爵",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630300,
-      "mode": "all",
-      "role": "守护者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630300,
-      "mode": "all",
-      "role": "执行者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630300,
-      "mode": "all",
-      "role": "无赖",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630300,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630300,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630300,
-      "mode": "all",
-      "role": "铁之眼",
+      "role": "*",
       "style": "特大剑",
       "allow": true
     },
     {
       "effectId": 6630400,
       "mode": "all",
-      "role": "女爵",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6630400,
-      "mode": "all",
-      "role": "学者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6630400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6630400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6630400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6630400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6630400,
-      "mode": "all",
-      "role": "铁之眼",
+      "role": "*",
       "style": "小曲",
       "allow": true
     },
     {
       "effectId": 6630700,
       "mode": "all",
-      "role": "复仇者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630700,
-      "mode": "all",
-      "role": "女爵",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630700,
-      "mode": "all",
-      "role": "学者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630700,
-      "mode": "all",
-      "role": "守护者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630700,
-      "mode": "all",
-      "role": "执行者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630700,
-      "mode": "all",
-      "role": "无赖",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630700,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630700,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630700,
-      "mode": "all",
-      "role": "铁之眼",
+      "role": "*",
       "style": "双头剑",
       "allow": true
     },
     {
       "effectId": 6631300,
       "mode": "all",
-      "role": "复仇者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6631300,
-      "mode": "all",
-      "role": "女爵",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6631300,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6631300,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6631300,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6631300,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6631300,
-      "mode": "all",
-      "role": "铁之眼",
+      "role": "*",
       "style": "大槌",
       "allow": true
     },
     {
       "effectId": 6631500,
       "mode": "all",
-      "role": "复仇者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631500,
-      "mode": "all",
-      "role": "女爵",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631500,
-      "mode": "all",
-      "role": "学者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631500,
-      "mode": "all",
-      "role": "守护者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631500,
-      "mode": "all",
-      "role": "执行者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631500,
-      "mode": "all",
-      "role": "无赖",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631500,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631500,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631500,
-      "mode": "all",
-      "role": "铁之眼",
+      "role": "*",
       "style": "矛",
       "allow": true
     },
     {
       "effectId": 6631600,
       "mode": "all",
-      "role": "复仇者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631600,
-      "mode": "all",
-      "role": "女爵",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631600,
-      "mode": "all",
-      "role": "执行者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631600,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631600,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631600,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631600,
-      "mode": "all",
-      "role": "铁之眼",
+      "role": "*",
       "style": "大矛",
       "allow": true
     },
@@ -7787,121 +5975,30 @@
       "allow": true
     },
     {
-      "effectId": 6631900,
+      "effectId": 6631800,
+      "mode": "all",
+      "role": "*",
+      "style": "镰刀",
+      "allow": true
+    },
+    {
+      "effectId": 6631800,
       "mode": "all",
       "role": "复仇者",
-      "style": "拳套",
+      "style": "兽爪",
       "allow": true
     },
     {
       "effectId": 6631900,
       "mode": "all",
-      "role": "女爵",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6631900,
-      "mode": "all",
-      "role": "学者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6631900,
-      "mode": "all",
-      "role": "守护者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6631900,
-      "mode": "all",
-      "role": "执行者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6631900,
-      "mode": "all",
-      "role": "无赖",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6631900,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6631900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6631900,
-      "mode": "all",
-      "role": "铁之眼",
+      "role": "*",
       "style": "拳套",
       "allow": true
     },
     {
       "effectId": 6632400,
       "mode": "all",
-      "role": "复仇者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6632400,
-      "mode": "all",
-      "role": "女爵",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6632400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6632400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6632400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6632400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6632400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6632400,
-      "mode": "all",
-      "role": "铁之眼",
+      "role": "*",
       "style": "大弓",
       "allow": true
     },
@@ -8336,154 +6433,14 @@
       "effectId": 6642100,
       "mode": "all",
       "role": "铁之眼",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "矛",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6643000,
       "mode": "all",
       "role": "女爵",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "短剑",
+      "style": "*",
       "allow": true
     },
     {
@@ -8791,7 +6748,7 @@
       "effectId": 6647000,
       "mode": "all",
       "role": "执行者",
-      "style": "太奶",
+      "style": "*",
       "allow": true
     },
     {
@@ -8882,133 +6839,14 @@
       "effectId": 6647300,
       "mode": "all",
       "role": "学者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6647300,
-      "mode": "all",
-      "role": "学者",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 6647300,
-      "mode": "all",
-      "role": "学者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6647300,
-      "mode": "all",
-      "role": "学者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6647300,
-      "mode": "all",
-      "role": "学者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6647300,
-      "mode": "all",
-      "role": "学者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6647300,
-      "mode": "all",
-      "role": "学者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6647300,
-      "mode": "all",
-      "role": "学者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6647300,
-      "mode": "all",
-      "role": "学者",
-      "style": "短剑",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 6647400,
       "mode": "all",
       "role": "送葬者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "矛",
+      "style": "*",
       "allow": true
     },
     {
@@ -11997,49 +9835,14 @@
       "effectId": 7001502,
       "mode": "all",
       "role": "隐士",
-      "style": "挖石",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 7001502,
       "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
-      "allow": true
-    },
-    {
-      "effectId": 7001502,
-      "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 7001502,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 7001502,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 7001502,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 7001502,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
@@ -12179,7 +9982,7 @@
       "effectId": 7010700,
       "mode": "all",
       "role": "女爵",
-      "style": "短剑",
+      "style": "*",
       "allow": true
     },
     {
@@ -12260,101 +10063,17 @@
       "allow": true
     },
     {
-      "effectId": 7020000,
+      "effectId": 7012300,
       "mode": "all",
-      "role": "追踪者",
-      "style": "双头剑",
+      "role": "*",
+      "style": "蓝泪",
       "allow": true
     },
     {
       "effectId": 7020000,
       "mode": "all",
       "role": "追踪者",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "跳劈",
+      "style": "*",
       "allow": true
     },
     {
@@ -12424,49 +10143,7 @@
       "effectId": 7032800,
       "mode": "all",
       "role": "隐士",
-      "style": "挖石",
-      "allow": true
-    },
-    {
-      "effectId": 7032800,
-      "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
-      "allow": true
-    },
-    {
-      "effectId": 7032800,
-      "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 7032800,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 7032800,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 7032800,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 7032800,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
+      "style": "*",
       "allow": true
     },
     {
@@ -12487,98 +10164,7 @@
       "effectId": 7033400,
       "mode": "all",
       "role": "守护者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "防反",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "肉",
+      "style": "*",
       "allow": true
     },
     {
@@ -12655,147 +10241,14 @@
       "effectId": 7036900,
       "mode": "all",
       "role": "送葬者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 7036900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 7036900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 7036900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 7036900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 7036900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 7036900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 7036900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 7036900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "矛",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 7037000,
       "mode": "all",
       "role": "送葬者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "双头剑",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大弓",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大槌",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "大矛",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "小曲",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "矛",
+      "style": "*",
       "allow": true
     },
     {
@@ -12932,6 +10385,13 @@
       "allow": true
     },
     {
+      "effectId": 7043200,
+      "mode": "all",
+      "role": "*",
+      "style": "法",
+      "allow": true
+    },
+    {
       "effectId": 7043300,
       "mode": "all",
       "role": "女爵",
@@ -12957,6 +10417,13 @@
       "mode": "all",
       "role": "隐士",
       "style": "迅剑",
+      "allow": true
+    },
+    {
+      "effectId": 7043300,
+      "mode": "all",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
@@ -12988,6 +10455,13 @@
       "allow": true
     },
     {
+      "effectId": 7043400,
+      "mode": "all",
+      "role": "*",
+      "style": "法",
+      "allow": true
+    },
+    {
       "effectId": 7043500,
       "mode": "all",
       "role": "女爵",
@@ -13013,6 +10487,13 @@
       "mode": "all",
       "role": "隐士",
       "style": "隐形",
+      "allow": true
+    },
+    {
+      "effectId": 7043500,
+      "mode": "all",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
@@ -13044,6 +10525,13 @@
       "allow": true
     },
     {
+      "effectId": 7043600,
+      "mode": "all",
+      "role": "*",
+      "style": "法",
+      "allow": true
+    },
+    {
       "effectId": 7043700,
       "mode": "all",
       "role": "女爵",
@@ -13072,6 +10560,13 @@
       "allow": true
     },
     {
+      "effectId": 7043700,
+      "mode": "all",
+      "role": "*",
+      "style": "法",
+      "allow": true
+    },
+    {
       "effectId": 7043800,
       "mode": "all",
       "role": "女爵",
@@ -13100,6 +10595,13 @@
       "allow": true
     },
     {
+      "effectId": 7043800,
+      "mode": "all",
+      "role": "*",
+      "style": "法",
+      "allow": true
+    },
+    {
       "effectId": 7044000,
       "mode": "all",
       "role": "复仇者",
@@ -13132,6 +10634,13 @@
       "mode": "all",
       "role": "隐士",
       "style": "黄金律法",
+      "allow": true
+    },
+    {
+      "effectId": 7044000,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
       "allow": true
     },
     {
@@ -13170,6 +10679,13 @@
       "allow": true
     },
     {
+      "effectId": 7044100,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
+      "allow": true
+    },
+    {
       "effectId": 7044200,
       "mode": "all",
       "role": "复仇者",
@@ -13202,6 +10718,13 @@
       "mode": "all",
       "role": "隐士",
       "style": "巨人火",
+      "allow": true
+    },
+    {
+      "effectId": 7044200,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
       "allow": true
     },
     {
@@ -13240,6 +10763,13 @@
       "allow": true
     },
     {
+      "effectId": 7044300,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
+      "allow": true
+    },
+    {
       "effectId": 7044400,
       "mode": "all",
       "role": "复仇者",
@@ -13275,6 +10805,13 @@
       "allow": true
     },
     {
+      "effectId": 7044400,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
+      "allow": true
+    },
+    {
       "effectId": 7044500,
       "mode": "all",
       "role": "复仇者",
@@ -13310,6 +10847,13 @@
       "allow": true
     },
     {
+      "effectId": 7044500,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
+      "allow": true
+    },
+    {
       "effectId": 7044600,
       "mode": "all",
       "role": "复仇者",
@@ -13342,6 +10886,13 @@
       "mode": "all",
       "role": "隐士",
       "style": "龙飨",
+      "allow": true
+    },
+    {
+      "effectId": 7044600,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
       "allow": true
     },
     {
@@ -13698,98 +11249,21 @@
       "effectId": 7060100,
       "mode": "all",
       "role": "隐士",
-      "style": "兽爪",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 7060100,
       "mode": "all",
-      "role": "隐士",
-      "style": "巨人火",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
       "effectId": 7060100,
       "mode": "all",
-      "role": "隐士",
-      "style": "挖石",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "狩猎神祇",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "癫火",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "雷枪",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "黄金律法",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "龙飨",
+      "role": "*",
+      "style": "祷",
       "allow": true
     },
     {
@@ -14026,20 +11500,6 @@
     {
       "effectId": 7080200,
       "mode": "all",
-      "role": "追踪者",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 7080200,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "跳劈",
-      "allow": true
-    },
-    {
-      "effectId": 7080200,
-      "mode": "all",
       "role": "送葬者",
       "style": "大剑",
       "allow": true
@@ -14049,6 +11509,13 @@
       "mode": "all",
       "role": "铁之眼",
       "style": "大剑",
+      "allow": true
+    },
+    {
+      "effectId": 7080200,
+      "mode": "all",
+      "role": "追踪者",
+      "style": "*",
       "allow": true
     },
     {
@@ -14168,6 +11635,13 @@
       "mode": "all",
       "role": "执行者",
       "style": "垃圾王",
+      "allow": true
+    },
+    {
+      "effectId": 7080600,
+      "mode": "all",
+      "role": "*",
+      "style": "刀",
       "allow": true
     },
     {
@@ -14650,49 +12124,14 @@
       "effectId": 7082500,
       "mode": "all",
       "role": "隐士",
-      "style": "挖石",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 7082500,
       "mode": "all",
-      "role": "隐士",
-      "style": "爆散",
-      "allow": true
-    },
-    {
-      "effectId": 7082500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "荆棘",
-      "allow": true
-    },
-    {
-      "effectId": 7082500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "辉剑",
-      "allow": true
-    },
-    {
-      "effectId": 7082500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "迅剑",
-      "allow": true
-    },
-    {
-      "effectId": 7082500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "重力",
-      "allow": true
-    },
-    {
-      "effectId": 7082500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "隐形",
+      "role": "*",
+      "style": "法",
       "allow": true
     },
     {
@@ -14938,6 +12377,13 @@
       "mode": "all",
       "role": "隐士",
       "style": "龙飨",
+      "allow": true
+    },
+    {
+      "effectId": 7082600,
+      "mode": "all",
+      "role": "*",
+      "style": "祷",
       "allow": true
     },
     {
@@ -14952,6 +12398,13 @@
       "mode": "all",
       "role": "守护者",
       "style": "肉",
+      "allow": true
+    },
+    {
+      "effectId": 7082900,
+      "mode": "all",
+      "role": "*",
+      "style": "大盾",
       "allow": true
     },
     {
@@ -15027,13 +12480,6 @@
     {
       "effectId": 7120400,
       "mode": "all",
-      "role": "女爵",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 7120400,
-      "mode": "all",
       "role": "学者",
       "style": "*",
       "allow": true
@@ -15046,9 +12492,65 @@
       "allow": true
     },
     {
+      "effectId": 7120400,
+      "mode": "all",
+      "role": "复仇者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7120400,
+      "mode": "all",
+      "role": "铁之眼",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7120400,
+      "mode": "all",
+      "role": "追踪者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7120400,
+      "mode": "all",
+      "role": "女爵",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7120400,
+      "mode": "all",
+      "role": "送葬者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7120400,
+      "mode": "all",
+      "role": "无赖",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7120400,
+      "mode": "all",
+      "role": "守护者",
+      "style": "*",
+      "allow": true
+    },
+    {
       "effectId": 7120500,
       "mode": "all",
       "role": "铁之眼",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7120500,
+      "mode": "all",
+      "role": "女爵",
       "style": "*",
       "allow": true
     },
@@ -16106,20 +13608,13 @@
       "effectId": 7150000,
       "mode": "all",
       "role": "守护者",
-      "style": "防反",
-      "allow": true
-    },
-    {
-      "effectId": 7150000,
-      "mode": "all",
-      "role": "守护者",
       "style": "肉",
       "allow": true
     },
     {
       "effectId": 7150000,
       "mode": "all",
-      "role": "执行者",
+      "role": "*",
       "style": "防反",
       "allow": true
     },
@@ -16133,13 +13628,6 @@
     {
       "effectId": 7240000,
       "mode": "all",
-      "role": "守护者",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 7240000,
-      "mode": "all",
       "role": "执行者",
       "style": "太奶",
       "allow": true
@@ -16148,34 +13636,27 @@
       "effectId": 7240000,
       "mode": "all",
       "role": "无赖",
-      "style": "垃圾王",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 7240000,
       "mode": "all",
-      "role": "无赖",
-      "style": "拳套",
-      "allow": true
-    },
-    {
-      "effectId": 7240000,
-      "mode": "all",
-      "role": "无赖",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 7240000,
-      "mode": "all",
-      "role": "无赖",
-      "style": "蓄力",
+      "role": "送葬者",
+      "style": "*",
       "allow": true
     },
     {
       "effectId": 7240000,
       "mode": "all",
       "role": "追踪者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7240000,
+      "mode": "all",
+      "role": "*",
       "style": "肉",
       "allow": true
     },
@@ -16875,20 +14356,6 @@
     {
       "effectId": 7350600,
       "mode": "all",
-      "role": "执行者",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 7350600,
-      "mode": "all",
-      "role": "执行者",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 7350600,
-      "mode": "all",
       "role": "追踪者",
       "style": "战技",
       "allow": true
@@ -16898,6 +14365,20 @@
       "mode": "all",
       "role": "铁之眼",
       "style": "战技",
+      "allow": true
+    },
+    {
+      "effectId": 7350600,
+      "mode": "all",
+      "role": "*",
+      "style": "刀",
+      "allow": true
+    },
+    {
+      "effectId": 7350600,
+      "mode": "all",
+      "role": "执行者",
+      "style": "*",
       "allow": true
     },
     {
@@ -16992,7 +14473,98 @@
       "allow": true
     },
     {
+      "effectId": 6060300,
+      "mode": "all",
+      "role": "执行者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6060300,
+      "mode": "all",
+      "role": "追踪者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6060300,
+      "mode": "all",
+      "role": "送葬者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6060300,
+      "mode": "all",
+      "role": "无赖",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6060300,
+      "mode": "all",
+      "role": "守护者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6060300,
+      "mode": "all",
+      "role": "铁之眼",
+      "style": "*",
+      "allow": true
+    },
+    {
       "effectId": 6632200,
+      "mode": "all",
+      "role": "无赖",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 6632200,
+      "mode": "all",
+      "role": "*",
+      "style": "特大",
+      "allow": true
+    },
+    {
+      "effectId": 7000002,
+      "mode": "all",
+      "role": "*",
+      "style": "肉",
+      "allow": true
+    },
+    {
+      "effectId": 7000002,
+      "mode": "all",
+      "role": "*",
+      "style": "蓝泪",
+      "allow": true
+    },
+    {
+      "effectId": 7000002,
+      "mode": "all",
+      "role": "执行者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7000002,
+      "mode": "all",
+      "role": "追踪者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7000002,
+      "mode": "all",
+      "role": "送葬者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7000002,
       "mode": "all",
       "role": "无赖",
       "style": "*",
@@ -17001,8 +14573,15 @@
     {
       "effectId": 7000002,
       "mode": "all",
-      "role": "*",
-      "style": "肉",
+      "role": "守护者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7000002,
+      "mode": "all",
+      "role": "铁之眼",
+      "style": "*",
       "allow": true
     },
     {
@@ -17020,114 +14599,16 @@
       "allow": true
     },
     {
-      "effectId": 7080600,
+      "effectId": 6630600,
       "mode": "all",
-      "role": "*",
-      "style": "刀",
+      "role": "复仇者",
+      "style": "兽爪",
       "allow": true
     },
     {
       "effectId": 7080800,
       "mode": "all",
       "role": "学者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "学者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "*",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "学者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 7240000,
-      "mode": "all",
-      "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7240000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7240000,
-      "mode": "all",
-      "role": "追踪者",
       "style": "*",
       "allow": true
     },
@@ -17167,94 +14648,10 @@
       "allow": true
     },
     {
-      "effectId": 6642100,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6624000,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6624000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6624000,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6624000,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7000002,
-      "mode": "all",
-      "role": "守护者",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 6630000,
-      "mode": "all",
-      "role": "*",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630100,
-      "mode": "all",
-      "role": "*",
-      "style": "直剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630200,
-      "mode": "all",
-      "role": "*",
-      "style": "大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630300,
-      "mode": "all",
-      "role": "*",
-      "style": "特大剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630400,
-      "mode": "all",
-      "role": "*",
-      "style": "小曲",
-      "allow": true
-    },
-    {
       "effectId": 6630500,
       "mode": "all",
       "role": "*",
       "style": "大曲剑",
-      "allow": true
-    },
-    {
-      "effectId": 6630700,
-      "mode": "all",
-      "role": "*",
-      "style": "双头剑",
       "allow": true
     },
     {
@@ -17293,13 +14690,6 @@
       "allow": true
     },
     {
-      "effectId": 6631300,
-      "mode": "all",
-      "role": "*",
-      "style": "大槌",
-      "allow": true
-    },
-    {
       "effectId": 6631400,
       "mode": "all",
       "role": "*",
@@ -17307,38 +14697,10 @@
       "allow": true
     },
     {
-      "effectId": 6631500,
-      "mode": "all",
-      "role": "*",
-      "style": "矛",
-      "allow": true
-    },
-    {
-      "effectId": 6631600,
-      "mode": "all",
-      "role": "*",
-      "style": "大矛",
-      "allow": true
-    },
-    {
       "effectId": 6631700,
       "mode": "all",
       "role": "*",
       "style": "戟",
-      "allow": true
-    },
-    {
-      "effectId": 6631800,
-      "mode": "all",
-      "role": "*",
-      "style": "镰刀",
-      "allow": true
-    },
-    {
-      "effectId": 6631900,
-      "mode": "all",
-      "role": "*",
-      "style": "拳套",
       "allow": true
     },
     {
@@ -17356,24 +14718,10 @@
       "allow": true
     },
     {
-      "effectId": 6632200,
-      "mode": "all",
-      "role": "*",
-      "style": "特大",
-      "allow": true
-    },
-    {
       "effectId": 6632300,
       "mode": "all",
       "role": "*",
       "style": "弓",
-      "allow": true
-    },
-    {
-      "effectId": 6632400,
-      "mode": "all",
-      "role": "*",
-      "style": "大弓",
       "allow": true
     },
     {
@@ -17447,128 +14795,9 @@
       "allow": true
     },
     {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "女爵",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6611102,
-      "mode": "all",
-      "role": "*",
-      "style": "肉",
-      "allow": true
-    },
-    {
-      "effectId": 6611102,
-      "mode": "all",
-      "role": "*",
-      "style": "蓝泪",
-      "allow": true
-    },
-    {
-      "effectId": 7000002,
-      "mode": "all",
-      "role": "*",
-      "style": "蓝泪",
-      "allow": true
-    },
-    {
-      "effectId": 7080200,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "*",
-      "allow": true
-    },
-    {
       "effectId": 7310000,
       "mode": "all",
       "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7000002,
-      "mode": "all",
-      "role": "执行者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7000002,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7000002,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7000002,
-      "mode": "all",
-      "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7000002,
-      "mode": "all",
-      "role": "守护者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7000002,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6060300,
-      "mode": "all",
-      "role": "执行者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6060300,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6060300,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6060300,
-      "mode": "all",
-      "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6060300,
-      "mode": "all",
-      "role": "守护者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6060300,
-      "mode": "all",
-      "role": "铁之眼",
       "style": "*",
       "allow": true
     },
@@ -17622,30 +14851,37 @@
       "allow": true
     },
     {
-      "effectId": 7150000,
+      "effectId": 7100100,
+      "mode": "all",
+      "role": "守护者",
+      "style": "*",
+      "allow": true
+    },
+    {
+      "effectId": 7100100,
       "mode": "all",
       "role": "*",
-      "style": "防反",
+      "style": "短剑",
       "allow": true
     },
     {
-      "effectId": 6624000,
+      "effectId": 7100100,
       "mode": "all",
-      "role": "追踪者",
-      "style": "*",
+      "role": "*",
+      "style": "刺剑",
       "allow": true
     },
     {
-      "effectId": 6624000,
+      "effectId": 7100100,
       "mode": "all",
-      "role": "执行者",
-      "style": "*",
+      "role": "*",
+      "style": "小斧",
       "allow": true
     },
     {
-      "effectId": 6624000,
+      "effectId": 7100100,
       "mode": "all",
-      "role": "送葬者",
+      "role": "无赖",
       "style": "*",
       "allow": true
     },
@@ -17685,13 +14921,6 @@
       "allow": true
     },
     {
-      "effectId": 7082900,
-      "mode": "all",
-      "role": "*",
-      "style": "大盾",
-      "allow": true
-    },
-    {
       "effectId": 6647200,
       "mode": "all",
       "role": "学者",
@@ -17699,13 +14928,6 @@
       "allow": true
     },
     {
-      "effectId": 6647300,
-      "mode": "all",
-      "role": "学者",
-      "style": "*",
-      "allow": true
-    },
-    {
       "effectId": 7005600,
       "mode": "all",
       "role": "执行者",
@@ -17969,6 +15191,13 @@
       "mode": "all",
       "role": "*",
       "style": "防反",
+      "allow": true
+    },
+    {
+      "effectId": 7005600,
+      "mode": "all",
+      "role": "*",
+      "style": "镰刀",
       "allow": true
     },
     {
@@ -18242,13 +15471,6 @@
       "mode": "all",
       "role": "*",
       "style": "防反",
-      "allow": true
-    },
-    {
-      "effectId": 7005600,
-      "mode": "all",
-      "role": "*",
-      "style": "镰刀",
       "allow": true
     },
     {
@@ -18525,41 +15747,6 @@
       "allow": true
     },
     {
-      "effectId": 7100100,
-      "mode": "all",
-      "role": "守护者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7100100,
-      "mode": "all",
-      "role": "*",
-      "style": "短剑",
-      "allow": true
-    },
-    {
-      "effectId": 7100100,
-      "mode": "all",
-      "role": "*",
-      "style": "刺剑",
-      "allow": true
-    },
-    {
-      "effectId": 7100100,
-      "mode": "all",
-      "role": "*",
-      "style": "小斧",
-      "allow": true
-    },
-    {
-      "effectId": 7240000,
-      "mode": "all",
-      "role": "*",
-      "style": "肉",
-      "allow": true
-    },
-    {
       "effectId": 7060000,
       "mode": "all",
       "role": "复仇者",
@@ -18626,153 +15813,6 @@
       "effectId": 7060000,
       "mode": "all",
       "role": "铁之眼",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "*",
-      "style": "镰刀",
-      "allow": true
-    },
-    {
-      "effectId": 7082500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6611202,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001501,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001500,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7036900,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6647400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7037000,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7032800,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7120400,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "执行者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "守护者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001401,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6631800,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 6630600,
-      "mode": "all",
-      "role": "复仇者",
-      "style": "兽爪",
-      "allow": true
-    },
-    {
-      "effectId": 7001502,
-      "mode": "all",
-      "role": "隐士",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "隐士",
       "style": "*",
       "allow": true
     },
@@ -18819,73 +15859,17 @@
       "allow": true
     },
     {
-      "effectId": 6001801,
-      "mode": "all",
-      "role": "女爵",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6611002,
+      "effectId": 7012200,
       "mode": "all",
       "role": "*",
-      "style": "肉",
+      "style": "垃圾王",
       "allow": true
     },
     {
-      "effectId": 6611002,
+      "effectId": 7012200,
       "mode": "all",
       "role": "*",
-      "style": "蓝泪",
-      "allow": true
-    },
-    {
-      "effectId": 7012300,
-      "mode": "all",
-      "role": "*",
-      "style": "蓝泪",
-      "allow": true
-    },
-    {
-      "effectId": 7120400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7120400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7120400,
-      "mode": "all",
-      "role": "女爵",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7120400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7120400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7120400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "*",
+      "style": "红泪",
       "allow": true
     },
     {
@@ -18896,65 +15880,9 @@
       "allow": true
     },
     {
-      "effectId": 6647000,
-      "mode": "all",
-      "role": "执行者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7020000,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6643000,
-      "mode": "all",
-      "role": "女爵",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7010700,
-      "mode": "all",
-      "role": "女爵",
-      "style": "*",
-      "allow": true
-    },
-    {
       "effectId": 7036200,
       "mode": "all",
       "role": "学者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7033400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6624000,
-      "mode": "all",
-      "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6624000,
-      "mode": "all",
-      "role": "守护者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7120500,
-      "mode": "all",
-      "role": "女爵",
       "style": "*",
       "allow": true
     },
@@ -18984,342 +15912,6 @@
       "mode": "all",
       "role": "*",
       "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 6001501,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 6001500,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 6611202,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7082500,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7060100,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 7082600,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 6610802,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 6610801,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 6611301,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 6611302,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "执行者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "追踪者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "送葬者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "守护者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6001400,
-      "mode": "all",
-      "role": "铁之眼",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6611201,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 6610801,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7043300,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7043500,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7043700,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7043600,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7043400,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7043200,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7043800,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 7044100,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 7044300,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 7044500,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 7044600,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 7044400,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 7044200,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 7044000,
-      "mode": "all",
-      "role": "*",
-      "style": "祷",
-      "allow": true
-    },
-    {
-      "effectId": 7001502,
-      "mode": "all",
-      "role": "*",
-      "style": "法",
-      "allow": true
-    },
-    {
-      "effectId": 6001800,
-      "mode": "all",
-      "role": "*",
-      "style": "镰刀",
-      "allow": true
-    },
-    {
-      "effectId": 6001801,
-      "mode": "all",
-      "role": "*",
-      "style": "镰刀",
-      "allow": true
-    },
-    {
-      "effectId": 6610801,
-      "mode": "all",
-      "role": "*",
-      "style": "镰刀",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "*",
-      "style": "战技",
-      "allow": true
-    },
-    {
-      "effectId": 6610500,
-      "mode": "all",
-      "role": "*",
-      "style": "刀",
-      "allow": true
-    },
-    {
-      "effectId": 6610700,
-      "mode": "all",
-      "role": "*",
-      "style": "刀",
-      "allow": true
-    },
-    {
-      "effectId": 7350600,
-      "mode": "all",
-      "role": "*",
-      "style": "刀",
-      "allow": true
-    },
-    {
-      "effectId": 7350600,
-      "mode": "all",
-      "role": "执行者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 6610600,
-      "mode": "all",
-      "role": "守护者",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7100100,
-      "mode": "all",
-      "role": "无赖",
-      "style": "*",
-      "allow": true
-    },
-    {
-      "effectId": 7012200,
-      "mode": "all",
-      "role": "*",
-      "style": "垃圾王",
-      "allow": true
-    },
-    {
-      "effectId": 7012200,
-      "mode": "all",
-      "role": "*",
-      "style": "红泪",
       "allow": true
     }
   ],
