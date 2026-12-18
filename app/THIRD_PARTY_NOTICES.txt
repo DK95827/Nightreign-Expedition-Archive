@@ -1,17 +1,16 @@
 黑夜君临 · 出击档案 / Nightreign Expedition Archive
-第三方说明与发布状态
+第三方组件说明
 
-本项目自行编写的代码采用MIT许可，见licenses/NightreignExpeditionArchive/LICENSE.txt。
-这不改变第三方组件、游戏数据或游戏商标的权利归属，也不表示整个便携包可按MIT任意再分发。
+本项目自行编写的代码采用 MIT 许可，见 licenses/NightreignExpeditionArchive/LICENSE.txt。
+这不改变第三方组件、游戏数据或游戏商标的权利归属，也不表示整个便携包可按 MIT 任意再分发。
 
 SteamP2PInfo / NIGHTREIGN Edition
-来源：https://github.com/tremwil/SteamP2PInfo；以及用户提供的Nightreign Edition源代码。
+来源：https://github.com/tremwil/SteamP2PInfo（及 NIGHTREIGN Edition 适配版）。
 Copyright (c) 2022 William Tremblay
 Copyright (c) 2026 HiKi
 协议：MIT。完整原文：licenses/SteamP2PInfo/LICENSE。
-复用范围：浮窗文字轮廓绘制、ETW网络测量代码；Steam连接识别等实现参考其方法。
-本项目进行了适配和界面修改，不是原版的官方发行或由原作者背书。
-发布源码及二进制时，均须随附上述版权声明和完整MIT许可。关于页中的致谢不能替代许可证文件。
+复用范围：浮窗文字轮廓绘制、ETW 网络测量代码；Steam 连接识别等实现参考其方法。
+本项目进行了适配和界面修改，非原版官方发行，亦不代表原作者背书。
 
 Omnitreign 解码组件
 来源：https://github.com/Smiunion/Omnitreign
@@ -19,25 +18,20 @@ Omnitreign 解码组件
 用途：游戏内消息解码（已获授权内置）。
 感谢 Smillick 及项目贡献者。
 
-ER Save Manager（MIT历史版本的最小存档编解码子集）
+ER Save Manager（MIT 历史版本的最小存档编解码子集）
 来源：https://github.com/Hapfel1/er-save-manager
-固定提交：bde1359ee47b6381b54fcd6bf6b7229b86cd483d（改协议前的MIT版本）。
+固定提交：bde1359ee47b6381b54fcd6bf6b7229b86cd483d（MIT 版本）。
 Copyright (c) 2026 Hapfel
 协议：MIT。完整原文：licenses/er-save-manager/LICENSE。
-本项目仅提取AES密钥、IV长度及内存中的entry解密/加密接口，适配为已有PyCryptodome后端。
-接口文件：save-lab/nr_save_crypto.py。源码及许可证哈希见licenses/er-save-manager/SOURCE.json。
-保留原MIT版parser源码供核对：licenses/er-save-manager/upstream-parser.py.txt。
-程序和便携包不再导入或分发后续受限版本的er_save_manager代码。
-本机研究目录save-lab/er-save-manager保留的新版源码不属于发行内容，不应上传到本项目仓库。
+本项目仅提取 AES 密钥、IV 长度及内存中的 entry 解密／加密接口，适配为 PyCryptodome 后端。
+接口文件：save-lab/nr_save_crypto.py。源码及许可证哈希见 licenses/er-save-manager/SOURCE.json。
+保留原 MIT 版 parser 源码供核对：licenses/er-save-manager/upstream-parser.py.txt。
 
 其他组件
-TraceEvent及其依赖：保留Microsoft版权及licenses/TraceEvent中的LICENSE和NOTICE。
-Python运行时：见runtime/python/LICENSE.txt（便携包内）。
-PyCryptodome：见app/licenses/pycryptodome（便携包内）。
-Steamworks.NET 20.1.0：Copyright (c) 2013-2022 Riley Labrecque，MIT许可；见licenses/Steamworks.NET/LICENSE.txt及SOURCE.json。
-Valve的steam_api64.dll是独立的Steam SDK组件，不适用Steamworks.NET的MIT许可。公开空库包不分发该DLL；运行时只从用户自己安装的游戏目录复制到本地工具目录，不修改游戏文件。
-游戏参数、文本和商标不由本项目的MIT许可证授权。
-
-
-Microsoft.Web.WebView2 1.0.2903.40 (Microsoft Corporation)
-See save-lab/team-assistant/WebView2-LICENSE.txt and WebView2-NOTICE.txt.
+TraceEvent 及其依赖：保留 Microsoft 版权及 licenses/TraceEvent 中的 LICENSE 和 NOTICE。
+Python 运行时：见 runtime/python/LICENSE.txt（便携包内）。
+PyCryptodome：见 app/licenses/pycryptodome（便携包内）。
+Steamworks.NET 20.1.0：Copyright (c) 2013-2022 Riley Labrecque，MIT 许可；见 licenses/Steamworks.NET/LICENSE.txt 及 SOURCE.json。
+Valve 的 steam_api64.dll 为独立 Steam SDK 组件，不适用 Steamworks.NET 的 MIT 许可。公开包不分发该 DLL；运行时仅从用户本地已安装的游戏目录读取，不修改游戏文件。
+Microsoft.Web.WebView2 1.0.2903.40（Microsoft Corporation）：见 save-lab/team-assistant/WebView2-LICENSE.txt 与 WebView2-NOTICE.txt。
+游戏参数、文本和商标不由本项目的 MIT 许可证授权。
