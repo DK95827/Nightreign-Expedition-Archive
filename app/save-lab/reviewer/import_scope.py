@@ -1,7 +1,7 @@
 """Shared import eligibility for manual, recent and automatic archival."""
 import struct
 
-DEFAULT = {'modes': ['deep'], 'playerCounts': [3]}
+DEFAULT = {'modes': ['normal', 'deep'], 'playerCounts': [1, 2, 3]}
 
 def normalize(value=None):
  value=DEFAULT if value is None else value

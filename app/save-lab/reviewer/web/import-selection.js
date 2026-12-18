@@ -95,7 +95,7 @@ function importUpdateSummary(){
  if(importSelectionState.busy&&!importSelectionState.previews.length)return;
  const parts=[];
  if(state.importTargetName)parts.push('导入到：'+state.importTargetName);
-  if(importSelectionState.previews.length)parts.push(`已添加 ${importSelectionState.previews.length} 个存档，共 ${importSelectionState.matches.size} 场${importSelectionState.duplicateFiles?`（已跳过 ${importSelectionState.duplicateFiles} 个内容完全相同的存档）`:''}`);
+  if(importSelectionState.previews.length)parts.push(`实际需读取 ${importSelectionState.previews.length} 个；共 ${importSelectionState.matches.size} 场`);
  else if(importSelectionState.duplicateFiles)parts.push(`已跳过 ${importSelectionState.duplicateFiles} 个内容完全相同的存档`);
  else parts.push('尚未读取存档');
  if(importSelectionState.parseErrors.length)parts.push(`${importSelectionState.parseErrors.length} 份存档读取失败`);
@@ -404,9 +404,8 @@ async function importSelectedMatches(){
    const ids=(preview.matches||[]).map(match=>match.matchId).filter(matchId=>selected.has(matchId));
    if(!ids.length)continue;
    sourceIndex++;
-   const origSaves=importSelectionState.originalSaveCount;
-   const mergedNote=origSaves>totalSources?`原 ${origSaves} 个存档合并为 ${totalSources} 个；`:'';
-   importSetSummary(`${mergedNote}正在导入对局（${sourceIndex}/${totalSources} 个来源存档）…`);
+   const origSaves=Math.max(importSelectionState.originalSaveCount||0,totalSources);
+   importSetSummary(`${origSaves} 个存档实际需读取 ${totalSources} 个；正在导入（${sourceIndex}/${totalSources}）…`);
    for(let start=0;start<ids.length;start+=100){
     const chunk=ids.slice(start,start+100);
     const payload={token:preview.token,matchIds:chunk,includeDeleted:importIncludeDeleted()};
@@ -470,7 +469,7 @@ function importFinishSession(){
  if(imported&&!refreshed)reviewerNavigate(location.href,true,true).catch(error=>toast('导入完成，但自动刷新失败：'+error.message));
 }
 
-async function importSaveFiles(files){
+async function importSaveFiles(files,coverStats=null){
  if(!Array.isArray(files)||!files.length)return;
  if(importIsLocked()){toast('正在读取存档，请稍候');return;}
  if(importSelectionState.imported){toast('本轮导入已结束，请关闭后重新打开');return;}
@@ -478,13 +477,14 @@ async function importSaveFiles(files){
  try{await importEnsureContext();}catch(error){toast(error.message);return;}
  if(starting){importResetSession();$('importSelectionDialog').showModal();importPrepareSteamWorker();}
  if(!importSelectionState.session)importSelectionState.session=importNewSession();
+ const batchTotal=Number(coverStats?.total||files.length);
+ importSelectionState.originalSaveCount+=batchTotal;
  files=[...files].sort((a,b)=>(Number(b.lastModified)||0)-(Number(a.lastModified)||0));
- importSelectionState.busy=true;importSelectionState.reading=true;importSelectionState.autoImportAfterRead=false;importSelectionState.autoSyncRequested=importAutoSteamChecked();
- if($('autoImportAfterRead'))$('autoImportAfterRead').checked=false;
+ importSelectionState.busy=true;importSelectionState.reading=true;importSelectionState.autoSyncRequested=importAutoSteamChecked();
  importUpdateControls();importRenderMatches();
  const total=files.length;
  for(let index=0;index<total;index++){
-  importSetSummary(`正在读取存档 ${index+1}/${total}…`);
+  importSetSummary(`已识别 ${batchTotal} 个存档，实际需读取 ${total} 个；正在读取 ${index+1}/${total}…`);
   try{
    const preview=await importPreviewFile(files[index],state.importTarget);
    if(preview?.duplicate){importSelectionState.duplicateFiles++;continue;}
@@ -666,8 +666,20 @@ $('syncDialog').addEventListener('close',()=>{
  syncAutoStopPolling();syncAutoState.busy=false;syncAutoSetControls(false);
 });
 window.chrome?.webview?.addEventListener('message',({data})=>{
- if(data?.saveCoverStats?.total)importSelectionState.originalSaveCount+=Number(data.saveCoverStats.total)||0;
- if(data?.saveFiles?.length)importSaveFiles(data.saveFiles).catch(error=>toast(error.message));
+ if(typeof data?.saveScanStatus==='string'){
+  if(data.saveScanStatus){
+   if(!$('importSelectionDialog').open){importResetSession();$('importSelectionDialog').showModal();importPrepareSteamWorker();}
+   importSelectionState.busy=true;importSelectionState.reading=true;importUpdateControls();
+   if($('importEmptyGuide'))$('importEmptyGuide').hidden=true;
+   importSetSummary(data.saveScanStatus);
+  }else if(!data?.saveFiles?.length){
+   importSelectionState.busy=false;importSelectionState.reading=false;importSelectionState.autoImportAfterRead=false;importUpdateControls();importUpdateSummary();
+  }
+ }
+ if(data?.saveFiles?.length){
+  importSelectionState.busy=false;
+  importSaveFiles(data.saveFiles,data.saveCoverStats||null).catch(error=>toast(error.message));
+ }
  if(data?.saveFilesMessage)toast(data.saveFilesMessage);
  const pending=importNativePreviews.get(data?.token);if(!pending)return;
  importNativePreviews.delete(data.token);

@@ -1057,7 +1057,7 @@ async function openStatistics(){
 
 async function configureDefaultSave(){
  await flush();const config=await api('/api/import-config');
- $('syncTargetLibrary').innerHTML=(config.libraries||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('syncTargetLibrary').value=config.targetLibrary;for(const box of document.querySelectorAll('[data-import-mode]'))box.checked=(config.scope?.modes||['deep']).includes(box.dataset.importMode);for(const box of document.querySelectorAll('[data-import-count]'))box.checked=(config.scope?.playerCounts||[3]).includes(Number(box.dataset.importCount));
+ $('syncTargetLibrary').innerHTML=(config.libraries||[]).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('syncTargetLibrary').value=config.targetLibrary;for(const box of document.querySelectorAll('[data-import-mode]'))box.checked=(config.scope?.modes||['normal','deep']).includes(box.dataset.importMode);for(const box of document.querySelectorAll('[data-import-count]'))box.checked=(config.scope?.playerCounts||[1,2,3]).includes(Number(box.dataset.importCount));
    $('syncConfigStatus').textContent='';state.importTarget=config.targetLibrary;state.importTargetName=config.targetLibraryName;state.importScope=config.scope;$('syncDialog').showModal();window.syncAutoResume?.();
 }
 $('closeSyncDialog').onclick=()=>$('syncDialog').close();
@@ -1577,8 +1577,16 @@ $('migrateOldData').onclick=async()=>{try{await flush();await api('/api/migrate-
  window.setEquipmentLayout=setEquipmentLayout;
  window.getEquipmentLayout=()=>equipment.dataset.layout||'1';
  try{setEquipmentLayout(localStorage.getItem(layoutKey)==='2'?'2':'1')}catch{setEquipmentLayout('1')}
- const cfg=()=>equipment.dataset.layout==='2'?{key:'nr-equipment-split-2',prop:'--equipment-split-2',min:50,max:82,def:72}:{key:'nr-equipment-split-1',prop:'--equipment-split-1',min:25,max:70,def:44};
- for(const c of [{key:'nr-equipment-split-1',prop:'--equipment-split-1',min:25,max:70},{key:'nr-equipment-split-2',prop:'--equipment-split-2',min:50,max:82}]){
+ const cfg=()=>{
+  if(equipment.dataset.layout==='2')return {key:'nr-equipment-split-2',prop:'--equipment-split-2',min:50,max:82,def:70.5};
+  if(equipment.classList.contains('normal-mode'))return {key:'nr-equipment-split-1-normal',prop:'--equipment-split-1-normal',min:35,max:82,def:62.3};
+  return {key:'nr-equipment-split-1-deep',prop:'--equipment-split-1-deep',min:25,max:70,def:44.1};
+ };
+ for(const c of [
+  {key:'nr-equipment-split-1-deep',prop:'--equipment-split-1-deep',min:25,max:70},
+  {key:'nr-equipment-split-1-normal',prop:'--equipment-split-1-normal',min:35,max:82},
+  {key:'nr-equipment-split-2',prop:'--equipment-split-2',min:50,max:82},
+ ]){
   try{const saved=Number(localStorage.getItem(c.key));if(Number.isFinite(saved)&&saved>=c.min&&saved<=c.max)equipment.style.setProperty(c.prop,saved+'%')}catch{}
  }
  let dragging=false;

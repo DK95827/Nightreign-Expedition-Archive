@@ -35,8 +35,9 @@
 1. 前往 [Npcap 官方下载页](https://npcap.com/#download) 安装 Npcap。
 2. 在 [Releases](https://github.com/DK95827/Nightreign-Expedition-Archive/releases/latest) 下载。
 3. 将压缩包完整解压到**非系统受保护目录**（避免 `C:\Program Files\`），双击目录内的 `黑夜君临·出击档案.exe`。
-4. 导入存档。
-5. 保持 NEA 运行，出击！
+4. 在设置中填写Steam Web API Key。
+5. 导入存档。
+6. 保持 NEA 运行，出击！
 
 ## 致谢与声明
 

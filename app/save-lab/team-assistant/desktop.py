@@ -160,14 +160,13 @@ class Desktop:
         import uuid
         if not paths:
             self.selected_saves={}
-            self.send(saveFiles=[],saveFilesMessage=empty_message)
+            self.send(saveScanStatus='',saveFiles=[],saveFilesMessage=empty_message)
             return
         if len(paths)<=1:
             self.selected_saves={uuid.uuid4().hex:p for p in paths}
-            self.send(saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage='',saveCoverStats={'total':len(paths),'selected':len(paths),'duplicateFiles':0,'coveredFiles':0})
+            self.send(saveScanStatus='',saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage='',saveCoverStats={'total':len(paths),'selected':len(paths),'duplicateFiles':0,'coveredFiles':0})
             return
-        if len(paths)>=10:
-            self.send(saveFilesMessage=f'正在分析 {len(paths)} 份存档，自动跳过重复与被覆盖的存档…')
+        self.send(saveScanStatus=f'已识别 {len(paths)} 个存档，正在筛选覆盖全部对局的最少存档…')
         def worker():
             try:
                 reviewer_dir=str(ROOT.parent/'reviewer')
@@ -176,12 +175,8 @@ class Desktop:
                 picked,stats=select_minimal_saves(paths)
             except Exception:
                 picked,stats=paths,{'total':len(paths),'selected':len(paths),'duplicateFiles':0,'coveredFiles':0}
-            skipped=stats['duplicateFiles']+stats['coveredFiles']
-            msg=''
-            if skipped>0:
-                msg=f'共扫描 {stats["total"]} 份存档，已自动跳过 {skipped} 份重复或被覆盖的存档，仅需读取 {stats["selected"]} 份'
             self.selected_saves={uuid.uuid4().hex:p for p in picked}
-            self.send(saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage=msg,saveCoverStats=stats)
+            self.send(saveScanStatus='',saveFiles=[dict(nativeToken=t,name=p.name) for t,p in self.selected_saves.items()],saveFilesMessage='',saveCoverStats=stats)
         threading.Thread(target=worker,daemon=True).start()
 
     def choose_saves(self,preferred):
@@ -210,17 +205,20 @@ class Desktop:
                 initialdir=save_directory(preferred or self.app.path_var.get(),self.app.auto_switch_save))
         finally:parent.destroy()
         if not folder:return
-        files=[]
-        for root,dirs,names in os.walk(folder):
-            dirs[:] = [d for d in dirs if d not in ('System Volume Information','$RECYCLE.BIN')]
-            for name in names:
-                if name.lower().endswith(('.sl2','.sl2.bak')):
-                    path=Path(root)/name
-                    try:
-                        if path.is_file():files.append(path)
-                    except OSError:pass
-        files.sort(key=lambda path:(-save_mtime(path),str(path).lower()))
-        self._dispatch_selected_saves(files,'所选文件夹及其子文件夹中没有找到 .sl2 或 .sl2.bak 存档')
+        self.send(saveScanStatus='正在扫描文件夹中的存档…')
+        def scan():
+            files=[]
+            for root,dirs,names in os.walk(folder):
+                dirs[:] = [d for d in dirs if d not in ('System Volume Information','$RECYCLE.BIN')]
+                for name in names:
+                    if name.lower().endswith(('.sl2','.sl2.bak')):
+                        path=Path(root)/name
+                        try:
+                            if path.is_file():files.append(path)
+                        except OSError:pass
+            files.sort(key=lambda path:(-save_mtime(path),str(path).lower()))
+            self._dispatch_selected_saves(files,'所选文件夹及其子文件夹中没有找到 .sl2 或 .sl2.bak 存档')
+        threading.Thread(target=scan,daemon=True).start()
 
     def choose_player_library_files(self):
         import tkinter as tk

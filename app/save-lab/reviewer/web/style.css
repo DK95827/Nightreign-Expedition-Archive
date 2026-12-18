@@ -362,7 +362,8 @@ body.no-record .equipment-summary,.connected-review .equipment-summary{display:n
 .equipment[data-view="all"]{--card-gap:8px}
 @media(min-width:1800px){.equipment[data-view="all"]{--card-gap:12px}}
 .equipment[data-view="all"] .card-grid{gap:var(--card-gap)}
-.equipment[data-view="all"][data-layout="1"]{grid-template-columns:minmax(0,var(--equipment-split-1,44%)) var(--card-gap) minmax(0,1fr);gap:0}
+.equipment[data-view="all"][data-layout="1"]{grid-template-columns:minmax(0,var(--equipment-split-1-deep,44.1%)) var(--card-gap) minmax(0,1fr);gap:0}
+.equipment[data-view="all"][data-layout="1"].normal-mode{grid-template-columns:minmax(0,var(--equipment-split-1-normal,62.3%)) var(--card-gap) minmax(0,1fr)}
 .equipment[data-view="all"][data-layout="1"] .equip-group{border:0;padding:0;background:none;border-radius:0}
 .equipment[data-view="all"][data-layout="1"] .weapon-panel{grid-column:1;grid-row:1}
 .equipment[data-view="all"][data-layout="1"] .equipment-splitter{grid-column:2;grid-row:1;width:var(--card-gap)}
@@ -374,7 +375,7 @@ body.no-record .equipment-summary,.connected-review .equipment-summary{display:n
 .equipment[data-view="all"][data-layout="1"] #normalRelicGrid,.equipment[data-view="all"][data-layout="1"] #deepRelicGrid{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr))}
 
 /* Layout 2: exact uniform gap (--card-gap) across all cards and dividers, with 3-row alignment */
-.equipment[data-view="all"][data-layout="2"]{grid-template-columns:minmax(0,var(--equipment-split-2,72%)) var(--card-gap) minmax(0,1fr);grid-template-rows:calc((100% - 2 * var(--card-gap)) * 2 / 3 + var(--card-gap)) var(--card-gap) minmax(0,1fr);gap:0}
+.equipment[data-view="all"][data-layout="2"]{grid-template-columns:minmax(0,var(--equipment-split-2,70.5%)) var(--card-gap) minmax(0,1fr);grid-template-rows:calc((100% - 2 * var(--card-gap)) * 2 / 3 + var(--card-gap)) var(--card-gap) minmax(0,1fr);gap:0}
 .equipment[data-view="all"][data-layout="2"].normal-mode{grid-template-columns:1fr;gap:0}
 .equipment[data-view="all"][data-layout="2"].normal-mode .deep-relic-panel,.equipment[data-view="all"][data-layout="2"].normal-mode .equipment-splitter{display:none}
 .equipment[data-view="all"][data-layout="2"] .relic-side,.equipment[data-view="all"][data-layout="2"] .relic-cols{display:contents}
