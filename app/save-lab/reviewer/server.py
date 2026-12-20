@@ -684,6 +684,9 @@ class Handler(BaseHTTPRequestHandler):
    if self.path=='/api/import-steam-sync/retry':
     from import_steam_sync import retry_worker
     return self.send(200,retry_worker('http://127.0.0.1:'+str(self.server.server_port)))
+   if self.path=='/api/import-steam-sync/stop':
+    from import_steam_sync import stop_worker
+    return self.send(200,stop_worker())
    if self.path=='/api/import-steam-sync/prepare':
     from import_steam_sync import prepare_worker
     return self.send(200,prepare_worker('http://127.0.0.1:'+str(self.server.server_port)))

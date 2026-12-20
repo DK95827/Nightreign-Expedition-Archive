@@ -82,9 +82,9 @@ def identify(new,path):
   old=sibling if (sibling/'package.json').is_file() and user_root(sibling)==source else None
  if not direct and not (old/'package.json').is_file() and (old/'用户数据/layout.json').is_file():
   source=old/'用户数据';old=None
- if old and not (old/'package.json').is_file():raise ValueError('请选择 NEA 目录或用户数据文件夹')
+ if old and not (old/'package.json').is_file():raise ValueError('请选择旧版本软件文件夹或「用户数据」文件夹')
  if old and json.loads((old/'package.json').read_text('utf8')).get('application')!=FORMAT['application']:
-  raise ValueError('请选择出击档案目录或用户数据文件夹')
+  raise ValueError('请选择旧版本软件文件夹或「用户数据」文件夹')
  if not source.exists() or not any(source.iterdir()):
   if not old:raise ValueError('没有找到可导入的数据')
   source=old/'data/workspace'
@@ -239,7 +239,7 @@ def choose_migration_scopes(root,source,dest):
  dialog=tk.Toplevel(root)
  dialog.title('确认导入数据（按项替换）')
  dialog.resizable(False,False)
- dialog.transient(root);dialog.grab_set()
+ dialog.grab_set()
  frame=ttk.Frame(dialog,padding=18);frame.pack(fill='both',expand=True)
  ttk.Label(frame,text=f'数据来源：{source}\n导入目标：{dest}',wraplength=520,justify='left').pack(anchor='w',pady=(0,10))
  ttk.Label(frame,text='勾选需要导入的项目（所选项目将直接替换当前程序对应数据，并非合并；未勾选项目保留当前版本不变）。',wraplength=520,justify='left').pack(anchor='w',pady=(0,8))
@@ -264,26 +264,30 @@ def choose_migration_scopes(root,source,dest):
  ttk.Button(buttons,text='取消',command=dialog.destroy).pack(side='right',padx=(8,0))
  ttk.Button(buttons,text='确认替换导入',command=confirm).pack(side='right')
  dialog.update_idletasks()
- dialog.lift();dialog.focus_force()
+ w,h=dialog.winfo_reqwidth(),dialog.winfo_reqheight()
+ x=max(0,(dialog.winfo_screenwidth()-w)//2);y=max(0,(dialog.winfo_screenheight()-h)//2)
+ dialog.geometry(f'+{x}+{y}')
+ dialog.deiconify();dialog.attributes('-topmost',True);dialog.update();dialog.lift();dialog.focus_force()
+ dialog.attributes('-topmost',False)
  root.wait_window(dialog)
  return chosen['scopes']
 
 
 def create_migration_window(new):
- """Give the chooser a visible, branded owner and raise it on opening."""
+ """Create a hidden owner window; only reveal it when progress needs to be shown."""
  import tkinter as tk
  from tkinter import ttk
  identity_dir=new/'app/save-lab/team-assistant'
  sys.path.insert(0,str(identity_dir))
  from windows_identity import set_process_identity,apply_window_identity
  set_process_identity('Nightreign.ExpeditionArchive.Migration')
- root=tk.Tk();root.title('选择数据来源')
- root.geometry('520x168');root.resizable(False,False)
+ root=tk.Tk();root.title('从其他版本导入数据')
+ root.geometry('420x110');root.resizable(False,False)
  icon=identity_dir/'assets/app-icon.ico'
  apply_window_identity(root,icon,'Nightreign.ExpeditionArchive.Migration')
- label=ttk.Label(root,text='请选择要导入的 NEA 目录或“用户数据”文件夹。\n数据将复制到当前程序，来源数据保持不变。\n当前程序已有的数据将被替换，替换前的副本保留 3 天。',padding=20,wraplength=480)
+ label=ttk.Label(root,text='正在导入数据…',padding=20,wraplength=380)
  label.pack(fill='both',expand=True)
- root.attributes('-topmost',True);root.update();root.lift();root.focus_force()
+ root.withdraw();root.update_idletasks()
  return root,label
 
 
@@ -293,7 +297,9 @@ def main():
  parser=argparse.ArgumentParser();parser.add_argument('--web-url');parser.add_argument('--token');args=parser.parse_args()
  new=locate_package(Path(__file__).resolve().parent);root,label=create_migration_window(new);closing=False
  try:
-  try:folder=filedialog.askdirectory(parent=root,title='选择数据来源')
+  root.attributes('-topmost',True)
+  init_dir=user_root(new).resolve().parent.parent
+  try:folder=filedialog.askdirectory(parent=root,title='选择旧版本软件文件夹或「用户数据」文件夹',initialdir=str(init_dir) if init_dir.is_dir() else None)
   finally:root.attributes('-topmost',False)
   if not folder:return
   old,source,kind=identify(new,folder)
@@ -301,6 +307,7 @@ def main():
    with locked(old):pass
   scopes=choose_migration_scopes(root,source,user_root(new))
   if not scopes:return
+  root.deiconify();root.lift();root.focus_force()
   if args.web_url:
    if not args.web_url.startswith('http://127.0.0.1:'):raise ValueError('导入控制地址无效')
    request=urllib.request.Request(args.web_url+'/api/prepare-migration',data=json.dumps({'token':args.token}).encode(),headers={'Content-Type':'application/json'})
@@ -318,7 +325,9 @@ def main():
    label.configure(text='正在按所选项目替换导入数据…');root.update()
   result=migrate(new,folder,scopes=scopes)
   messagebox.showinfo('导入完成','数据已导入，来源数据保持不变。即将重新打开当前程序。' if closing else '数据已导入当前程序，来源数据保持不变。',parent=root)
- except Exception as error:messagebox.showerror('数据导入未完成',str(error)+'\n来源数据保持不变。',parent=root)
+ except Exception as error:
+  root.deiconify();root.lift()
+  messagebox.showerror('数据导入未完成',str(error)+'\n来源数据保持不变。',parent=root)
  finally:
   if args.web_url:
    marker=new/'data/migration-close.json'

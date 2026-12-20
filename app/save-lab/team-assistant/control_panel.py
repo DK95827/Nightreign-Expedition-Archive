@@ -66,7 +66,7 @@ def app_info():
 
  except (OSError,ValueError):config={}
 
- return {'version':str(config.get('version','1.2.2')),'github':str(config.get('github',''))}
+ return {'version':str(config.get('version','1.2.3')),'github':str(config.get('github',''))}
 
 
 

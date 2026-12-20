@@ -58,7 +58,7 @@
 
 <section id="buildPresetPanel" hidden><p class="hint">只匹配当前角色。整套非官方遗物的全部正面词条须落在同一个预设中，普通、深夜分别核对。负面词条可维护，不作为此条疑似规则的额外条件。预设名称不会自动添加为流派标签。</p><div class="ce-library-actions"><select id="presetRoleFilter" aria-label="筛选角色"></select><input id="presetSearch" type="search" placeholder="搜索预设名称或词条"><button id="newBuildPreset">新建预设</button></div><p id="presetStatus" class="hint"></p><div class="ce-library-layout"><div id="presetList" class="ce-library-list"></div><form id="presetForm" class="ce-relic-form"><h3>编辑角色流派预设</h3><label>名称<input id="presetName" required maxlength="120"></label><label>角色<select id="presetRole"></select></label><label><input id="presetEnabled" type="checkbox" checked>启用</label><div id="presetTerms"></div><button type="submit">保存预设</button></form></div><details><summary>查看预设导入报告</summary><p id="presetImportSummary"></p><div id="presetImportExcluded" class="preset-import-report"></div></details></section></dialog>
 
-<script src="/live-review.js" defer></script><script src="/app.js" defer></script><script src="/ce-policy.js" defer></script><dialog id="syncDialog" class="sync-dialog"><div class="dialog-head"><h2>导入存档</h2><button id="closeSyncDialog">关闭</button></div><label for="syncTargetLibrary">导入库</label><select id="syncTargetLibrary"></select><fieldset class="import-scope-options"><legend>导入模式</legend><label><input type="checkbox" data-import-mode="normal">普通</label><label><input type="checkbox" data-import-mode="deep">深夜</label></fieldset><fieldset class="import-scope-options"><legend>导入对局人数</legend><label><input type="checkbox" data-import-count="1">单人</label><label><input type="checkbox" data-import-count="2">双人</label><label><input type="checkbox" data-import-count="3">三人</label></fieldset><p class="hint">以上库和范围只用于手动导入，不影响设置中的自动录入。</p><div class="sync-actions"><button id="saveDefaultPath" class="primary">保存设置</button><button id="selectImportFiles">导入存档</button><button id="openImportHistory">导入历史</button><button id="autoSteamSyncAll" title="使用当前固定存档，自动补全所有库中缺少队友 SteamID 的对局">自动补全SteamID</button><button id="openSteamSync">半自动补全SteamID</button></div><div id="syncAutoProgress" class="import-steam-progress" hidden role="status" aria-live="polite"><p class="hint import-online-hint">保持游戏联机模式在线，无需额外操作。</p><p id="syncAutoSession" class="import-steam-phase"></p><p id="syncAutoPhase" class="import-steam-phase import-steam-main"></p><p id="syncAutoDetail" class="hint"></p><div id="syncAutoFailures" class="import-steam-failures" hidden></div></div><p id="syncConfigStatus" class="hint"></p></dialog><dialog id="playerLibraryDialog" class="player-library-dialog" aria-labelledby="playerLibraryTitle">
+<script src="/live-review.js" defer></script><script src="/app.js" defer></script><script src="/ce-policy.js" defer></script><dialog id="syncDialog" class="sync-dialog"><div class="dialog-head"><h2>导入存档</h2><button id="closeSyncDialog">关闭</button></div><label for="syncTargetLibrary">导入库</label><select id="syncTargetLibrary"></select><fieldset class="import-scope-options"><legend>导入模式</legend><label><input type="checkbox" data-import-mode="normal">普通</label><label><input type="checkbox" data-import-mode="deep">深夜</label></fieldset><fieldset class="import-scope-options"><legend>导入对局人数</legend><label><input type="checkbox" data-import-count="1">单人</label><label><input type="checkbox" data-import-count="2">双人</label><label><input type="checkbox" data-import-count="3">三人</label></fieldset><p class="hint">以上库和范围只用于手动导入，不影响设置中的自动录入。</p><div class="sync-actions"><details id="syncPickMenu" class="import-add-menu import-empty-menu"><summary>选择存档</summary><div class="import-add-menu-body"><button id="syncPickFiles" type="button" title="可多选 .sl2 / .sl2.bak 存档文件">选择存档文件…</button><button id="syncPickFolder" type="button" title="扫描整个文件夹中的 .sl2 / .sl2.bak 存档文件">选择文件夹…</button></div></details><button id="saveDefaultPath">保存设置</button><button id="openImportHistory">导入历史</button><button id="autoSteamSyncAll" title="使用当前固定存档，自动补全所有库中缺少队友 SteamID 的对局">自动补全SteamID</button><button id="openSteamSync">半自动补全SteamID</button></div><div id="syncAutoProgress" class="import-steam-progress" hidden role="status" aria-live="polite"><p class="hint import-online-hint">保持游戏联机模式在线，无需额外操作。</p><p id="syncAutoSession" class="import-steam-phase"></p><p id="syncAutoPhase" class="import-steam-phase import-steam-main"></p><p id="syncAutoDetail" class="hint"></p><div id="syncAutoFailures" class="import-steam-failures" hidden></div><button id="syncAutoStop" type="button" class="quiet" hidden>停止补全</button></div><p id="syncConfigStatus" class="hint"></p></dialog><dialog id="playerLibraryDialog" class="player-library-dialog" aria-labelledby="playerLibraryTitle">
 
 <div class="dialog-head"><h2 id="playerLibraryTitle">玩家标记库</h2><button id="closePlayerLibrary">关闭</button></div>
 
@@ -89,14 +89,14 @@
 
 <script src="/library-manager.js" defer></script><dialog id="importSelectionDialog" class="save-analysis-dialog import-selection-dialog">
   <div class="dialog-head">
-    <h2>导入存档</h2>
+    <h2>确认导入对局</h2>
     <div class="import-head-actions">
       <button id="finishImportSelection">关闭</button>
     </div>
   </div>
-  <div id="importEmptyGuide" class="import-empty-guide">
+  <div id="importEmptyGuide" class="import-empty-guide" hidden>
     <details id="importEmptyMenu" class="import-add-menu import-empty-menu">
-      <summary>导入存档</summary>
+      <summary>选择存档</summary>
       <div class="import-add-menu-body">
         <button id="importPickFiles" type="button" title="可多选 .sl2 / .sl2.bak 存档文件">选择存档文件…</button>
         <button id="importPickFolder" type="button" title="扫描整个文件夹中的 .sl2 / .sl2.bak 存档文件">选择文件夹…</button>
@@ -128,6 +128,7 @@
     <p id="importSteamPhase" class="import-steam-phase import-steam-main"></p>
     <p id="importSteamDetail" class="hint"></p>
     <div id="importSteamFailures" class="import-steam-failures" hidden></div>
+    <button id="importSteamStop" type="button" class="quiet" hidden>停止补全</button>
     <button id="importSteamRetry" type="button" class="quiet" hidden>重试启动自动补全</button>
   </div>
   <div id="importActionBar" class="save-analysis-toolbar import-action-bar" hidden>

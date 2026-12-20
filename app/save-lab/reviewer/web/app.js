@@ -1083,7 +1083,7 @@ async function saveImportSettings(){
   $('syncConfigStatus').textContent='已保存';state.importTarget=result.targetLibrary;state.importTargetName=result.targetLibraryName;state.importScope=result.scope;return result;
 }
 $('saveDefaultPath').onclick=()=>saveImportSettings().catch(e=>$('syncConfigStatus').textContent=e.message);
-$('selectImportFiles').onclick=async()=>{try{await saveImportSettings();$('syncDialog').close();await window.importOpenSelection?.()}catch(e){$('syncConfigStatus').textContent=e.message}};
+for(const [id,pick] of [['syncPickFiles','files'],['syncPickFolder','folder']]){const btn=$(id);if(btn)btn.onclick=async()=>{const menu=$('syncPickMenu');if(menu)menu.open=false;try{await saveImportSettings();$('syncDialog').close();if(pick==='files')window.importChooseFiles?.();else window.importChooseFolder?.();}catch(e){$('syncConfigStatus').textContent=e.message}};}
 async function openImportHistory(){try{const data=await api('/api/import-history');showDetails('导入历史',importSummary(data.imports)||'<p>尚未导入存档。</p>');}catch(e){toast(e.message)}}
 $('openImportHistory').onclick=()=>{$('syncDialog').close();openImportHistory()};
 
@@ -1575,7 +1575,7 @@ $('closeDataManagement').onclick=()=>$('dataManagementDialog').close();
 document.addEventListener('keydown',e=>{const node=e.target.closest?.('[data-encounter-steam]');if(node&&['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();openEncounters(node.dataset.encounterSteam);}},true);
 
 
-$('migrateOldData').onclick=async()=>{try{await flush();await api('/api/migrate-data',{});$('dataManagementStatus').textContent='请选择要导入的 NEA 目录或“用户数据”文件夹。取消选择不会退出程序。';}catch(e){$('dataManagementStatus').textContent=e.message}};
+$('migrateOldData').onclick=async()=>{try{await flush();$('dataManagementStatus').textContent='';await api('/api/migrate-data',{});}catch(e){$('dataManagementStatus').textContent=e.message}};
 
 
 /* Switchable equipment layout (1 or 2) and draggable column splitter. */

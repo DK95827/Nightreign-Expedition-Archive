@@ -1325,7 +1325,7 @@ class Assistant:
         self.network_log.write(message)
 
         self.bridge_state = message
-        if message.get("slotProof") or self.rounds.candidates:self.rounds.observe(message)
+        self.rounds.observe(message)
 
         self.journal.write('connections', {k:v for k,v in message.items() if k not in ('observedAt','logPosition')})
 

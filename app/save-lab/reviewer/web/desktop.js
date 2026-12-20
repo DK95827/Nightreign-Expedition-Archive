@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    <h4>Steam 主页与 API Key</h4>
    <div class="deskRow"><label>打开 Steam 主页 <select data-pref="profileTarget" aria-label="打开 Steam 主页"><option value="auto">游戏内优先，其次 Steam 客户端、浏览器</option><option value="steam">Steam 客户端优先，其次浏览器</option><option value="browser">始终使用浏览器</option></select></label></div>
    <p>好友关系推测需要填写 Steam Web API Key，未发现关系时不显示。</p>
-   <div class="deskApiRow"><input id="deskApi" type="text" autocomplete="off" maxlength="128"><button id="deskSaveApi">保存并查询</button><button id="deskClearApi">清除</button></div>
+   <div class="deskApiRow"><input id="deskApi" type="text" autocomplete="off" maxlength="128" placeholder="粘贴 Steam Web API Key（自动保存，清空即清除）"></div>
    <h4>Ping 与连接质量说明</h4>
    <p>Ping 是数据发到对方再返回本机所需的时间，单位为毫秒，显示最近一次有效测量值。</p>
    <p>连接质量 = 1 ÷ (1 + 0.01 × √[(10 × ΣPing² − (ΣPing)²) ÷ 100])，使用最近 10 次有效 Ping，以小数显示。</p>
@@ -130,8 +130,16 @@ document.addEventListener('DOMContentLoaded',()=>{
   get('deskEquipLayout').value=typeof getEquipmentLayout==='function'?getEquipmentLayout():'1';
   get('deskEquipLayout').onchange=e=>{if(typeof setEquipmentLayout==='function')setEquipmentLayout(e.target.value)};
   get('deskMode').onclick=()=>send('mode');
-  get('deskSaveApi').onclick=()=>{if(get('deskApi').value.trim())send('key',{value:get('deskApi').value.trim()})};
-  get('deskClearApi').onclick=()=>{if(confirm('清除保存的 Steam Web API Key？')){send('key',{value:''});get('deskApi').value=''}};
+  let apiTimer=0,lastApiSent=null;
+  const commitApi=()=>{
+   clearTimeout(apiTimer);apiTimer=0;
+   const val=get('deskApi').value.trim();
+   if(val===lastApiSent)return;
+   lastApiSent=val;send('key',{value:val});
+  };
+  get('deskApi').oninput=()=>{clearTimeout(apiTimer);apiTimer=setTimeout(commitApi,500);};
+  get('deskApi').onchange=commitApi;
+  get('deskApi').onblur=commitApi;
   get('deskKeys').onclick=()=>{
    const keyboard={},pads={};
    for(const el of content.querySelectorAll('[data-hot]')){
@@ -188,8 +196,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   get('deskConnect').textContent=v.connection;get('deskConnect').disabled=v.busy;
   get('deskToggle').textContent=v.visible?'隐藏浮窗':'显示浮窗';
   get('deskMode').textContent=v.allFields?'仅显示已选':'显示全部';
-  const apiInput=get('deskApi');apiInput.placeholder=v.hasKey?'已保存，可直接复制或修改':'尚未填写';
-  if(document.activeElement!==apiInput&&typeof v.apiKey==='string')apiInput.value=v.apiKey;
+  const apiInput=get('deskApi');apiInput.placeholder=v.hasKey?'已保存，可直接修改或清空清除':'尚未填写，粘贴后自动保存';
+  if(document.activeElement!==apiInput&&typeof v.apiKey==='string'){apiInput.value=v.apiKey;lastApiSent=v.apiKey.trim();}
   for(const el of content.querySelectorAll('[data-status]')){const k=el.dataset.status;el.textContent=k==='path_var'?(v[k]?'当前存档：'+v[k]:''):v[k];}
   for(const el of content.querySelectorAll('[data-pref]')){
    const k=el.dataset.pref;

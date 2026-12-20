@@ -201,8 +201,10 @@ class Desktop:
         try:
             parent.geometry('1x1');parent.attributes('-alpha',0.01)
             parent.attributes('-topmost',True);parent.update();parent.lift();parent.focus_force()
-            folder=filedialog.askdirectory(parent=parent,title='选择上层文件夹（递归扫描所有 .sl2 和 .sl2.bak 文件）',
-                initialdir=save_directory(preferred or self.app.path_var.get(),self.app.auto_switch_save))
+            base_dir=save_directory(preferred or self.app.path_var.get(),self.app.auto_switch_save)
+            parent_dir=str(Path(base_dir).resolve().parent) if base_dir and Path(base_dir).exists() else base_dir
+            folder=filedialog.askdirectory(parent=parent,title='选择存档文件夹（扫描其中的 .sl2 和 .sl2.bak 文件）',
+                initialdir=parent_dir)
         finally:parent.destroy()
         if not folder:return
         self.send(saveScanStatus='正在扫描文件夹中的存档…')

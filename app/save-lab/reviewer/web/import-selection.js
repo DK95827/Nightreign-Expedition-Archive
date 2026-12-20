@@ -84,6 +84,9 @@ function importCompletedSummary(){
  if(importSelectionState.failedChunks){
   return {state:'warn',text:`导入已完成，但有 ${importSelectionState.failedChunks} 个批次失败${detailText}；详细记录可在“导入历史”查看。`};
  }
+ if(importSelectionState.awaitingSteam){
+  return {state:'progress',text:`对局已导入到：${target}${detailText}，正在补全队友 SteamID（请保持游戏联机在线）…`};
+ }
  return {state:'done',text:`✓ 导入成功！已导入到：${target}${detailText}；详细记录可在“导入历史”查看。`};
 }
 function importUpdateSummary(){
@@ -129,12 +132,13 @@ function importUpdateGuide(){
 }
 function importUpdateControls(){
  const locked=importIsLocked(),disabled=locked||importSelectionState.imported;
-  const finish=$('finishImportSelection'),closeAllowed=!locked||importSelectionState.imported;
-  if(finish){finish.disabled=!closeAllowed;finish.title=closeAllowed?(locked&&importSelectionState.imported?'导入已完成；自动补全仍在后台继续，关闭后可在导入存档中查看进度':''):'正在导入或补全 SteamID，完成后才能关闭';}
+ const optionsLocked=(locked&&!importSelectionState.reading)||importSelectionState.imported;
+ const finish=$('finishImportSelection'),closeAllowed=!locked||importSelectionState.imported;
+ if(finish){finish.disabled=!closeAllowed;finish.title=closeAllowed?(locked&&importSelectionState.imported?'导入已完成；自动补全仍在后台继续，关闭后可在导入存档中查看进度':''):'正在导入或补全 SteamID，完成后才能关闭';}
  const menu=$('addMoreSavesMenu');
  if(menu){menu.hidden=disabled;if(disabled)menu.open=false;}
-  const auto=$('autoImportSteamSync');if(auto)auto.disabled=disabled;
-  const excludeDeleted=$('importExcludeDeleted');if(excludeDeleted)excludeDeleted.disabled=disabled;
+ const auto=$('autoImportSteamSync');if(auto)auto.disabled=optionsLocked;
+ const excludeDeleted=$('importExcludeDeleted');if(excludeDeleted)excludeDeleted.disabled=optionsLocked;
  const autoRead=$('autoImportAfterRead'),autoReadOption=$('autoImportAfterReadOption');
  if(autoReadOption)autoReadOption.hidden=!importSelectionState.reading;
  if(autoRead){autoRead.disabled=!importSelectionState.reading||importSelectionState.imported;autoRead.checked=Boolean(importSelectionState.autoImportAfterRead);}
@@ -304,9 +308,10 @@ function importSetProgress(session,phase,detail='',stateName='active',failures=n
  $('importSessionPhase').textContent=session||'';$('importSessionPhase').hidden=!session;
  $('importSteamPhase').textContent=phase||'';
  $('importSteamDetail').textContent=detail||'';
+ const stop=$('importSteamStop');if(stop){stop.hidden=stateName!=='active';stop.disabled=false;}
  steamSyncRenderFailures('importSteamFailures',failures,failureTotal);
 }
-function importHideProgress(){const box=$('importSteamProgress');if(box)box.hidden=true;const retry=$('importSteamRetry');if(retry)retry.hidden=true;steamSyncRenderFailures('importSteamFailures',[]);}
+function importHideProgress(){const box=$('importSteamProgress');if(box)box.hidden=true;const retry=$('importSteamRetry');if(retry)retry.hidden=true;const stop=$('importSteamStop');if(stop)stop.hidden=true;steamSyncRenderFailures('importSteamFailures',[]);}
 function importShowCompleted(detail='',session=''){
  importSetProgress(session,'SteamID 补全：已全部完成',detail,'done');
  const retry=$('importSteamRetry');if(retry)retry.hidden=true;
@@ -325,6 +330,7 @@ async function importFinishWork(){
  importSelectionState.awaitingSteam=false;
  await importRefreshMain();
  importSelectionState.busy=false;
+ importUpdateSummary();
  importUpdateControls();
 }
 async function importAfterCommits(){
@@ -527,23 +533,32 @@ $('importMatchChecklist').addEventListener('change',event=>{
  importUpdateSelectionCount();importUpdateControls();
 });
 $('autoImportSteamSync').addEventListener('change',()=>{
- if(importIsLocked()||importSelectionState.imported)return;
+ if((importIsLocked()&&!importSelectionState.reading)||importSelectionState.imported)return;
  const auto=importAutoSteamChecked();
  for(const row of importSelectionState.matches.values()){
   if(!importRowSelectable(row))importSelectionState.selected.delete(row.matchId);
   else if(auto&&row.needsSteamSync)importSelectionState.selected.add(row.matchId);
  }
- importRenderMatches();
+ if(!importSelectionState.reading)importRenderMatches();
 });
 $('importExcludeDeleted').addEventListener('change',()=>{
- if(importIsLocked()||importSelectionState.imported)return;
+ if((importIsLocked()&&!importSelectionState.reading)||importSelectionState.imported)return;
  for(const row of importSelectionState.matches.values()){
   if(!importRowSelectable(row))importSelectionState.selected.delete(row.matchId);
  }
- importRenderMatches();
+ if(!importSelectionState.reading)importRenderMatches();
 });
+async function importStopSteam(){
+ const stop=$('importSteamStop');if(stop)stop.disabled=true;
+ clearTimeout(importSteamTimer);importSteamTimer=0;importSteamGeneration++;
+ try{await api('/api/import-steam-sync/stop',{});}catch(_){}
+ importSetProgress('','SteamID 补全：已手动停止','已导入的对局和已补全的 SteamID 均已保留；后续可在“导入存档 → 自动补全SteamID”继续补全。','done');
+ importSelectionState.syncResultText='SteamID 补全：已手动停止';
+ await importFinishWork();
+}
 $('confirmSelectedImport').onclick=()=>importSelectedMatches();
 $('importSteamRetry').onclick=importRetrySteam;
+if($('importSteamStop'))$('importSteamStop').onclick=importStopSteam;
 for(const id of ['addMoreSavesFiles','addMoreSavesFolder','importPickFiles','importPickFolder']){
  const button=$(id);if(!button)continue;
  button.onclick=()=>{for(const mid of ['addMoreSavesMenu','importEmptyMenu']){const m=$(mid);if(m)m.open=false;}((id==='addMoreSavesFiles'||id==='importPickFiles')?importChooseFiles:importChooseFolder)();};
@@ -556,15 +571,24 @@ function syncAutoSetControls(running){
  if(auto)auto.disabled=running;
  if(semi)semi.disabled=running;
 }
-function syncAutoHideProgress(){const box=$('syncAutoProgress');if(box)box.hidden=true;steamSyncRenderFailures('syncAutoFailures',[]);}
+function syncAutoHideProgress(){const box=$('syncAutoProgress');if(box)box.hidden=true;const stop=$('syncAutoStop');if(stop)stop.hidden=true;steamSyncRenderFailures('syncAutoFailures',[]);}
 function syncAutoSetProgress(session,phase,detail,stateName='active',failures=null,failureTotal=0){
  const box=$('syncAutoProgress');if(!box)return;
  box.hidden=false;box.dataset.state=stateName;
  $('syncAutoSession').textContent=session||'';$('syncAutoSession').hidden=!session;
  $('syncAutoPhase').textContent=phase||'';
  $('syncAutoDetail').textContent=detail||'';
+ const stop=$('syncAutoStop');if(stop){stop.hidden=stateName!=='active';stop.disabled=false;}
  steamSyncRenderFailures('syncAutoFailures',failures,failureTotal);
 }
+if($('syncAutoStop'))$('syncAutoStop').onclick=async()=>{
+ const stop=$('syncAutoStop');if(stop)stop.disabled=true;
+ syncAutoStopPolling();
+ try{await api('/api/import-steam-sync/stop',{});}catch(_){}
+ syncAutoSetProgress('','SteamID 补全：已手动停止','已补全的 SteamID 均已保留；可随时再次点击“自动补全SteamID”继续。','done');
+ syncAutoState.busy=false;syncAutoSetControls(false);
+ reviewerNavigate(location.href,true,true).catch(()=>{});
+};
 function syncAutoInitialFromResponse(result){
  if(!result?.queued)return;
  syncAutoState.initialMatches=Number(result.pendingMatches||0);

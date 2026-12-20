@@ -255,6 +255,7 @@ def ensure_worker(base_url):
             return {'state': 'running'}
         try:
             (state / WORKER_STATUS).unlink(missing_ok=True)
+            (state / 'stop.flag').unlink(missing_ok=True)
         except OSError:
             pass
         if str(TEAM) not in sys.path:
@@ -303,6 +304,33 @@ def retry_worker(base_url):
     if not pending:
         return {'requested': False, 'pendingJobs': 0, 'message': '没有待处理的 SteamID 自动补全任务'}
     return {'requested': True, 'pendingJobs': pending, 'worker': ensure_worker(base_url)}
+
+
+def stop_worker():
+    state = state_dir()
+    cleared = 0
+    for folder in ('pending', 'working'):
+        directory = state / folder
+        if not directory.is_dir():
+            continue
+        for item in directory.glob('*.json'):
+            try:
+                item.unlink(missing_ok=True)
+                cleared += 1
+            except OSError:
+                pass
+    try:
+        (state / 'stop.flag').write_text(str(time.time()), encoding='utf-8')
+    except OSError:
+        pass
+    worker = read_json(state / WORKER_STATUS, {})
+    if isinstance(worker, dict):
+        worker = {**worker, 'state': 'stopped', 'lastError': ''}
+        try:
+            atomic(state / WORKER_STATUS, worker)
+        except OSError:
+            pass
+    return {'stopped': True, 'clearedJobs': cleared}
 
 
 def _ensure_lookup_table(conn):
