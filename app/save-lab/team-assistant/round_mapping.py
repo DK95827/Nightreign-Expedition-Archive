@@ -13,7 +13,8 @@ def valid_id(value):
 
 SLOT_SOURCE = 'network_player_slot'
 NICKNAME_SOURCE = 'network_player_nickname'
-OUTCOME_LABELS = {'slot': '直接编号', 'nickname': '昵称对应', 'manual': '人工确认', 'unconfirmed': '未确认'}
+DUO_SOURCE = 'duo_unique_peer'
+OUTCOME_LABELS = {'slot': '直接编号', 'nickname': '昵称对应', 'duo': '双人唯一队友', 'manual': '人工确认', 'unconfirmed': '未确认'}
 
 
 def usable_nickname(value):
@@ -148,6 +149,8 @@ def method_for_source(source):
         return 'slot'
     if source == NICKNAME_SOURCE:
         return 'nickname'
+    if source == DUO_SOURCE:
+        return 'duo'
     if source in ('manual', 'manual_swap', 'user_confirmed_profile_order'):
         return 'manual'
     return 'unconfirmed'
@@ -159,7 +162,7 @@ def compact_player(player):
 
 class RoundMappings:
     def __init__(self, path):
-        self.path = Path(path); self.candidates = {}; self.game_pid = None; self.own_id = None
+        self.path = Path(path); self.candidates = {}; self.duo_candidate = None; self.game_pid = None; self.own_id = None
         try: self.saved = json.loads(self.path.read_text('utf8'))
         except FileNotFoundError: self.saved = {'schemaVersion': 1, 'rounds': {}}
         if self.saved.get('schemaVersion') != 1 or not isinstance(self.saved.get('rounds'), dict):
@@ -292,11 +295,32 @@ class RoundMappings:
     def observe(self, message):
         pid = message.get('gamePid')
         if pid != self.game_pid:
-            self.candidates.clear(); self.game_pid = pid
+            self.candidates.clear(); self.duo_candidate = None; self.game_pid = pid
         owner = message.get('ownSteamId')
         if valid_id(owner): self.own_id = str(owner)
         now = time.time()
         self.candidates.clear()
+        self.duo_candidate = None
+        if pid and valid_id(owner) and 'peers' in message:
+            verified = [p for p in message.get('peers', [])
+                        if p.get('connectionVerified') and valid_id(p.get('steamId')) and str(p['steamId']) != str(owner)]
+            if len(verified) == 1:
+                peer = verified[0]; peer_id = str(peer['steamId'])
+                for lobby in message.get('lobbies', []):
+                    members = lobby.get('members', [])
+                    if len(members) != 2 or lobby.get('memberCount') != 2: continue
+                    ids = {str(m.get('steamId', '')) for m in members}
+                    if ids == {str(owner), peer_id}:
+                        peer_member = next((m for m in members if str(m.get('steamId', '')) == peer_id), {})
+                        self.duo_candidate = {
+                            'ownSteamId': str(owner),
+                            'peerSteamId': peer_id,
+                            'peerSteamName': str(peer.get('steamName') or peer_member.get('steamName') or ''),
+                            'lobbyId': str(lobby.get('lobbyId', '')),
+                            'observedAt': lobby.get('observedAt'),
+                            'lastSeen': now,
+                        }
+                        break
         proof = message.get('slotProof') or {}
         if not proof.get('token') or not pid or 'peers' not in message:
             return
@@ -352,8 +376,30 @@ class RoundMappings:
         if not key or result.get('scope') != 'pending_expedition_snapshot':
             self.reason = '最近一局只读取已保存对应，不套用当前连接的新队友'; return None
         players = result.get('players', [])
+        if len(players) == 2:
+            own = [p for p in players if p.get('identity') == '本人']
+            teammates = [p for p in players if p.get('identity') == '队友']
+            roster_ids = {p.get('rosterId') for p in players}
+            if len(own) != 1 or len(teammates) != 1 or len(roster_ids) != 2 or not roster_ids <= {1, 2, 3}:
+                self.reason = '双人存档成员信息不完整，未自动对应'; return None
+            self.reason = '等待本场双人队友连接'
+            cand = self.duo_candidate
+            if (not result.get('isCurrentSession') or not cand or cand.get('ownSteamId') != owner
+                    or time.time() - cand.get('lastSeen', 0) > 5
+                    or not valid_id(cand.get('peerSteamId')) or cand['peerSteamId'] == owner):
+                return None
+            rows = [{**compact_player(p),
+                     'steamId': owner if p.get('identity') == '本人' else cand['peerSteamId'],
+                     'steamName': '' if p.get('identity') == '本人' else cand.get('peerSteamName', '')}
+                    for p in players]
+            mapping = {'recordId': result['record']['id'], 'ownerSteamId': owner, 'lobbyId': cand.get('lobbyId', ''),
+                       'source': DUO_SOURCE, 'lockedAt': time.time(),
+                       'openingSnapshotAt': cand.get('observedAt'), 'rows': rows}
+            self.saved['rounds'][key] = mapping; self.persist()
+            self.record_outcome_from_source(payload, DUO_SOURCE)
+            self.reason = ''; return mapping
         if len(players) != 3 or {p.get('rosterId') for p in players} != {1, 2, 3}:
-            self.reason = '存档不是完整三人，未自动对应'; return None
+            self.reason = '存档不是完整双人或三人，未自动对应'; return None
         own = [p for p in players if p.get('identity') == '本人']
         if len(own) != 1: self.reason = '无法唯一识别本人编号'; return None
         self.reason = '等待本场队员编号或昵称，未按连接顺序推断账号'

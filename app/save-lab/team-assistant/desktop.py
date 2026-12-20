@@ -243,6 +243,25 @@ class Desktop:
             self.send(playerLibraryFilesError=str(exc));return
         self.send(playerLibraryFiles=items)
 
+    def choose_json_file(self,title='选择 JSON 文件'):
+        import tkinter as tk
+        from tkinter import filedialog
+        parent=tk.Toplevel(self.app.root)
+        try:
+            parent.geometry('1x1');parent.attributes('-alpha',0.01)
+            parent.attributes('-topmost',True);parent.update();parent.lift();parent.focus_force()
+            raw=filedialog.askopenfilename(parent=parent,title=str(title or '选择 JSON 文件'),
+                filetypes=[('JSON 文件','*.json'),('所有文件','*.*')])
+        finally:parent.destroy()
+        if not raw:
+            self.send(jsonFileCancelled=True);return
+        try:
+            p=Path(raw)
+            if p.stat().st_size>20_000_000:raise ValueError(f'{p.name}：文件超过20MB')
+            self.send(jsonFile={'name':p.name,'text':p.read_text(encoding='utf-8-sig')})
+        except Exception as exc:
+            self.send(jsonFileError=str(exc))
+
     def preview_save(self,token,path,target,session=''):
         import urllib.request, urllib.parse, urllib.error, re
         try:
@@ -277,6 +296,7 @@ class Desktop:
             elif action=='chooseSaves':self.choose_saves(m.get('preferred',''))
             elif action=='chooseSavesFolder':self.choose_saves_folder(m.get('preferred',''))
             elif action=='choosePlayerLibraryFiles':self.choose_player_library_files()
+            elif action=='chooseJsonFile':self.choose_json_file(m.get('title','选择 JSON 文件'))
             elif action=='previewSave':
                 token=m.get('token','')
                 path=getattr(self,'selected_saves',{}).pop(token,None)

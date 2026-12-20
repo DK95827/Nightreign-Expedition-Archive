@@ -144,7 +144,7 @@ def recover(db, title, confirm=ask):
 def startup(app,users=None):
     base=Path(app)/'save-lab'
     root=users/'战果数据库/现有库/reviews.sqlite' if users else base/'reviewer/data/reviews.sqlite'
-    recover(root,'主库')
+    recover(root,'默认库')
     deleted=set()
     custom=[]
     names={}

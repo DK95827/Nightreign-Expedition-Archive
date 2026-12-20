@@ -106,7 +106,7 @@ def build_report(records):
    '统计范围：跟随主页面所选库（多库合并且同记录只计一次），仅统计已导入的深夜模式记录；时间沿用存档原值。',
    '计数方式：总览与流派表按人员出场人次计（多流派各计一次，不可直接相加作总场次；未填流派归为“未分类”）；夜王表按对局编号去重计数。',
    'CE 与去 CE 胜率：CE 率＝CE 人次 ÷ 总人次，无标记保留在分母中（无标记不代表已核实非 CE）。角色／流派／总览的去 CE 胜率仅剔除 CE 玩家本人；夜王表若同局任一已保留人员为 CE，则整场排除出无 CE 对局。',
-   '深度与汇总：按深度 1～5 分层；“全部”为跨深度汇总，“全部角色”为跨角色汇总，均不可与明细行相加。分深度 CE 表仅统计队友，无样本时比例留空。',
+   '深度与汇总：按深度 1～5 分层；“全部”为跨深度汇总，不可与明细行相加。魔法／祷告名录内的流派另按角色合并为“法*／祷*”汇总行（同条记录去重计一次）。分深度 CE 表仅统计队友，无样本时比例留空。',
    '排序与颜色：默认降序（胜率表按非 CE 胜率／无 CE 对局胜率，CE 表按 CE 率，重复队友按同场次数；同值样本大者优先）。颜色按存档原位次：1 蓝、2 绿、3 红。',
    '重复队友：按不同对局计，仅列同场 ≥ 2 次；优先按 SteamID 合并，无 ID 时按完全相同昵称归为候选（同名不保证同一账号）。'],
   'sheets':sort_tables(sheets),'tables':sort_tables(consolidated_tables(records,strict))}
@@ -130,6 +130,9 @@ def sort_tables(tables):
 
 def consolidated_tables(records,strict):
  """One filterable table per subject; all depths and identities share columns."""
+ import rule_store
+ catalog=rule_store.style_catalog()
+ magic_set=set(catalog.get('magic') or ());incant_set=set(catalog.get('incantation') or ())
  totals=[];styles=[];bosses=[];ce=[];roles=[];style_ce=[]
  for depth in ['全部',1,2,3,4,5]:
   subset=records if depth=='全部' else [r for r in records if r['depth']==depth]
@@ -141,12 +144,16 @@ def consolidated_tables(records,strict):
     if rr:roles.append([depth,identity,role]+metrics(rr))
    grouped=collections.defaultdict(list)
    for r in rows:
-    plain_seen=set()
-    for tag in set(r['tags']) or {'未分类'+r['alias']}:
+    has_magic=False;has_incant=False
+    alias=r['alias']
+    for tag in set(r['tags']) or {'未分类'+alias}:
      grouped[(r['role'],tag)].append(r)
-     plain=tag[:-len(r['alias'])] if tag.endswith(r['alias']) else tag
-     if plain not in plain_seen:grouped[('全部角色',plain)].append(r);plain_seen.add(plain)
-   for (role,tag),rs in sorted(grouped.items(),key=lambda x:(x[0][0]!='全部角色',-len(x[1]),x[0])):
+     plain=tag[:-len(alias)] if alias and tag.endswith(alias) else tag
+     if plain in magic_set:has_magic=True
+     if plain in incant_set:has_incant=True
+    if has_magic and ('法'+alias) not in set(r['tags']):grouped[(r['role'],'法'+alias)].append(r)
+    if has_incant and ('祷'+alias) not in set(r['tags']):grouped[(r['role'],'祷'+alias)].append(r)
+   for (role,tag),rs in sorted(grouped.items(),key=lambda x:(-len(x[1]),x[0])):
     styles.append([depth,identity,role,tag]+metrics(rs))
     style_ce.append([depth,identity,role,tag]+ce_metrics(rs))
   by_match={}

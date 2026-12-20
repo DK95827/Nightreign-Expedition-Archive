@@ -220,16 +220,23 @@ document.addEventListener('DOMContentLoaded',()=>{
  get('deskConnect').onclick=()=>send('connect');get('deskToggle').onclick=()=>send('toggle');
  get('deskHome').onclick=()=>navigate('/?library=all');
  function navigate(path){
-  if(get('ruleEditorDialog').open&&!confirm('离开当前规则编辑页面？未保存的修改会丢失。'))return;
   routes=routes.then(async()=>{await reviewerReady;while(state.navigating||reviewerBusy||updating)await new Promise(r=>setTimeout(r,80));await reviewerNavigate(path)}).catch(e=>toast(e.message))
  }
+ let pendingJsonFile=null;
+ window.desktopChooseJsonFile=(title='选择 JSON 文件')=>new Promise((resolve,reject)=>{
+  if(pendingJsonFile){pendingJsonFile.resolve(null);pendingJsonFile=null;}
+  pendingJsonFile={resolve,reject};
+  send('chooseJsonFile',{title});
+ });
  bridge.addEventListener('message',async({data:m})=>{
+  if(m.jsonFile&&pendingJsonFile){const p=pendingJsonFile;pendingJsonFile=null;p.resolve(m.jsonFile)}
+  if(m.jsonFileCancelled&&pendingJsonFile){const p=pendingJsonFile;pendingJsonFile=null;p.resolve(null)}
+  if(m.jsonFileError&&pendingJsonFile){const p=pendingJsonFile;pendingJsonFile=null;p.reject(new Error(m.jsonFileError))}
   if(m.config)build(m.config);
   if(m.status&&config)update(m.status);
   if(m.path)navigate(m.path);
   if(m.message){if(m.message==='已保存本场队友对应')toast(m.message);if(m.message==='已应用快捷键')keysModified=false;note(m.message)}
   if(m.quit){
-   if(get('ruleEditorDialog').open&&!confirm('退出将放弃尚未保存的规则修改，继续退出？'))return;
    try{await flush();send('exit')}catch(e){note(e.message)}
   }
  });

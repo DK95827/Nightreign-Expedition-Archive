@@ -31,7 +31,7 @@ $('renameLibraryDialog').addEventListener('close',()=>{
 async function loadLibraryCatalogue(checked=selectedLibraryIds()){
  const data=await api('/api/libraries');libraryManagerState.libraries=data.libraries;
  $('libraryChecklist').innerHTML=data.libraries.map(l=>{
-  const disabled=l.deletable===false?' disabled title="主库不可删除"':'';
+  const disabled=l.deletable===false?' disabled title="默认库不可删除"':'';
   return `<div class="library-manager-row"><label class="library-choice"><input type="checkbox" value="${esc(l.id)}" ${checked.includes(l.id)?'checked':''}><span>${esc(l.name)}<small>${Number(l.people)}条人员记录 · ${Number(l.matches)}场</small></span></label><button type="button" data-manage-library="${esc(l.id)}">对局管理</button><button type="button" data-rename-library="${esc(l.id)}">改名</button><button type="button" class="danger" data-delete-library="${esc(l.id)}"${disabled}>删除库</button></div>`;
  }).join('');
  return data.libraries;
@@ -91,20 +91,20 @@ function openDeleteMatchesDialog(){
  const shared=rows.length-unique;
  libraryManagerState.matchDelete={ids,unique,shared};
  $('deleteMatchesStatus').textContent='';
- $('deleteMatchesTitle').textContent=library==='current'?(unique?'从主库删除对局':'从主库移出对局'):'删除对局';
+ $('deleteMatchesTitle').textContent=library==='current'?(unique?'从默认库删除对局':'从默认库移出对局'):'删除对局';
  if(library==='current'){
   $('deleteMatchesUniqueOptions').hidden=true;
   $('confirmDeleteMatches').textContent=unique?'确认删除':'确认移出';
   let summary=unique
-   ?`选中的 ${ids.length} 场对局中，有 ${unique} 场只属于主库，确认后会删除这些对局的本地数据库记录，仅保留对局编号用于识别；导入时默认跳过。删除前会自动备份。`
-   :`选中的 ${ids.length} 场对局都还在其他库中，确认后只会从主库移出，其他库保留，不会删除数据。`;
-  if(unique&&shared)summary+=` 其余 ${shared} 场仍在其他库中，只会从主库移出，其他库保留。`;
+   ?`选中的 ${ids.length} 场对局中，有 ${unique} 场只属于默认库，确认后会删除这些对局的本地数据库记录，仅保留对局编号用于识别；导入时默认跳过。删除前会自动备份。`
+   :`选中的 ${ids.length} 场对局都还在其他库中，确认后只会从默认库移出，其他库保留，不会删除数据。`;
+  if(unique&&shared)summary+=` 其余 ${shared} 场仍在其他库中，只会从默认库移出，其他库保留。`;
   $('deleteMatchesSummary').textContent=summary;
  }else if(unique){
   $('deleteMatchesUniqueOptions').hidden=false;
   $('confirmDeleteMatches').textContent='确认删除';
   document.querySelector('input[name="deleteMatchesUniqueAction"][value="move"]').checked=true;
-  let summary=`选中的 ${ids.length} 场对局中，有 ${unique} 场只属于“${sourceName}”；请选择将它们放入主库，或直接删除这些对局的本地数据库记录。`;
+  let summary=`选中的 ${ids.length} 场对局中，有 ${unique} 场只属于“${sourceName}”；请选择将它们放入默认库，或直接删除这些对局的本地数据库记录。`;
   if(shared)summary+=` 其余 ${shared} 场仍在其他库中，确认后只从“${sourceName}”移出。`;
   $('deleteMatchesSummary').textContent=summary;
  }else{
@@ -136,7 +136,7 @@ async function runLibraryMatchOperation(operation,options={}){
   try{await reloadAfterLibraryOperation(state.current?.id,adjacentMatch())}catch(error){$('matchActionStatus').textContent='对局已处理，但主列表刷新失败：'+error.message;return true}
   const action=operation==='delete'
    ?(result.deletedUniqueMatches?`已删除 ${result.deletedUniqueMatches} 场对局的本地数据库数据（仅保留对局编号），并从“${sourceName}”移出 ${result.processedMatches} 场`
-    :result.movedUniqueMatches?`已将 ${result.movedUniqueMatches} 场对局放入主库，并从“${sourceName}”移出 ${result.processedMatches} 场`
+    :result.movedUniqueMatches?`已将 ${result.movedUniqueMatches} 场对局放入默认库，并从“${sourceName}”移出 ${result.processedMatches} 场`
     :`已从“${sourceName}”移出 ${result.processedMatches} 场对局`)
    :operation==='copy'?`已复制 ${ids.length} 场对局到“${targetName}”`:`已移动 ${ids.length} 场对局到“${targetName}”`;
   $('matchActionStatus').textContent=action;toast(action);

@@ -10,7 +10,7 @@ function effectiveOptions(values,selected,all){return (all?`<option value="*">${
 function effectiveTerms(){const q=keywordText(effectiveUI.query);return effectiveUI.data.effects.filter(e=>!q||keywordText([e.name,e.id].join(' ')).includes(q));}
 function effectiveOrigin(rows,role,style){const hits=rows.filter(c=>c.allow&&(c.role==='*'||c.role===role)&&(c.style==='*'||c.style===style));return [...new Set(hits.map(c=>c.role==='*'?(c.style==='*'?'全部角色公共':'流派共用'):c.style==='*'?'角色公共':'角色＋流派'))].join('／');}
 function effectiveStyleGroups(values=[]){
- const catalog=effectiveUI.data.styleCatalog||{},magic=new Set(catalog.magic||[]),weapon=new Set(catalog.weapon||[]);
+ const catalog=effectiveUI.data.styleCatalog||{},magic=new Set([...(catalog.magic||[]),...(catalog.incantation||[])]),weapon=new Set(catalog.weapon||[]);
  const groups=[[],[],[]];for(const value of values)groups[magic.has(value)?0:weapon.has(value)?1:2].push(value);
  return groups.filter(group=>group.length);
 }
@@ -20,7 +20,7 @@ function effectiveOrderedTerms(terms,role,style){
  return rows.filter(row=>row.on).concat(rows.filter(row=>!row.on));
 }
 function renderEffectiveAutoControls(){
- renderCePolicyControls('effectiveAutoControls',['perfect','suspected'],$('effectiveBody'));
+ renderCePolicyControls('effectiveAutoControls',['perfect','suspected'],$('effectiveAutoControlsAnchor')||$('effectiveBody'));
  const box=$('effectiveAutoControls');if(!box)return;
  box.insertAdjacentHTML('beforeend','<label><input id="effectiveExcludeNormalMode" type="checkbox">普通模式不参与完美／疑似CE判断</label>');
  const input=$('effectiveExcludeNormalMode');input.checked=effectiveUI.config.settings.excludeNormalMode!==false;
@@ -44,9 +44,12 @@ function renderEffectiveAutoControls(){
  };
 }
 function renderEffective(){
- const u=effectiveUI;if(!u.config)return;renderEffectiveAutoControls();$('effectiveSearch').disabled=!['term','role','style'].includes(u.tab);const terms=effectiveTerms(),styles=effectiveStyleGroups(u.data.styles).flat(),roles=u.data.roles;
+ const u=effectiveUI;if(!u.config)return;renderEffectiveAutoControls();const showSearch=['term','role','style'].includes(u.tab);$('effectiveSearch').disabled=!showSearch;$('effectiveSearch').hidden=!showSearch;const terms=effectiveTerms(),styles=effectiveStyleGroups(u.data.styles).flat(),roles=u.data.roles;
  $('effectiveMissing').value=u.config.settings.suspectedMissing??1;$('effectiveMinFullRelics').value=u.config.settings.suspectedMinFullRelics??0;
  document.querySelectorAll('[data-effective-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.effectiveTab===u.tab));
+ const settingsPane=$('effectiveSettingsPane');if(settingsPane)settingsPane.hidden=u.tab!=='settings';
+ $('effectiveBody').hidden=u.tab==='settings';
+ if(u.tab==='settings')return;
  let html='';
  if(u.tab==='conditional'){renderConditionalGrants();return;}
  if(u.tab==='term'){
@@ -59,15 +62,15 @@ function renderEffective(){
    html+=`<div class="effective-scope"><h3>本词条已有规则</h3>${rows.map(c=>`<div class="effective-cell"><span>${esc(c.role==='*'?'所有角色':c.role)} ／ ${esc(c.style==='*'?'全部流派':c.style)} ／ ${c.allow?'有效':'排除'}</span><button data-effective-remove="${u.config.cells.indexOf(c)}">删除这项规则</button></div>`).join('')||'<p>尚未设置</p>'}</div>`;
   }
  }else if(u.tab==='role'||u.tab==='style'){
-  const role=u.tab==='role'?u.role:u.styleRole,style=u.tab==='style'?u.style:u.roleStyle;
-  html+=u.tab==='role'?`<div class="effective-toolbar"><label>角色<select id="effectiveRoleSelect">${effectiveOptions(roles,u.role)}</select></label><label>范围<select id="effectiveRoleStyle">${effectiveOptions(styles,u.roleStyle,'角色公共（全部流派）')}</select></label></div>`:`<div class="effective-toolbar"><label>流派<select id="effectiveStyleSelect">${effectiveOptions(styles,u.style)}</select></label><label>角色<select id="effectiveStyleRole">${effectiveOptions(roles,u.styleRole,'流派共用（全部角色）')}</select></label></div>`;
-  html+='<div class="effective-term-grid">'+effectiveOrderedTerms(terms,role,style).map(({effect:e,rules:rows,on})=>{return `<label class="effective-term-row"><input type="checkbox" data-effective-cell="${e.id}" ${effectiveScopeAllowed(e.id,role,style)?'':'disabled'} ${on?'checked':''}><span>${esc(e.name)}<small>${esc(effectiveOrigin(rows,role,style))}</small></span></label>`}).join('')+'</div>';
+  const role=u.tab==='role'?u.role:'*',style=u.tab==='style'?u.style:'*';
+  html+=u.tab==='role'?`<div class="effective-toolbar"><label>角色<select id="effectiveRoleSelect">${effectiveOptions(roles,u.role)}</select></label></div>`:`<div class="effective-toolbar"><label>流派<select id="effectiveStyleSelect">${effectiveOptions(styles,u.style)}</select></label></div>`;
+  html+='<div class="effective-term-grid">'+effectiveOrderedTerms(terms,role,style).map(({effect:e,rules:rows,on})=>{const inheritedGlobal=rows.some(c=>c.allow&&c.role==='*'&&c.style==='*')&&!rows.some(c=>c.allow&&c.role===role&&c.style===style);return `<label class="effective-term-row"><input type="checkbox" data-effective-cell="${e.id}" ${effectiveScopeAllowed(e.id,role,style)?'':'disabled'} ${on?'checked':''}><span>${esc(e.name)}${inheritedGlobal?'<small>全局通用</small>':''}</span></label>`}).join('')+'</div>';
  }
 
  $('effectiveBody').innerHTML=html;$('effectiveStyleChoices').innerHTML=styles.map(s=>`<option value="${esc(s)}"></option>`).join('');
  const bind=(id,fn)=>{const e=$(id);if(e)e.onchange=fn;};
  bind('effectiveTermSelect',e=>{u.effect=Number(e.target.value);renderEffective()});
- for(const [id,key] of [['effectiveRoleSelect','role'],['effectiveRoleStyle','roleStyle'],['effectiveStyleSelect','style'],['effectiveStyleRole','styleRole']])bind(id,e=>{u[key]=e.target.value;renderEffective()});
+ for(const [id,key] of [['effectiveRoleSelect','role'],['effectiveStyleSelect','style']])bind(id,e=>{u[key]=e.target.value;renderEffective()});
  for(const [id,allow] of [['effectivePairAllow',true],['effectivePairDeny',false]])if($(id))$(id).onclick=()=>{const style=$('effectivePairStyle').value.trim();if(!style)return;effectiveSet(u.effect,$('effectivePairRole').value,style,allow);if(!styles.includes(style))styles.push(style);renderEffective()};
 }
 function effectivePreviewHtml(r){return `<h3>${esc(r.name)} · ${esc(r.role)} · ${esc(r.tags.join('、'))}</h3><p>${r.perfect?'完美遗物':r.suspected?'疑似CE':'未命中完美／疑似CE'}：${esc(r.reason)}</p>`+[...new Set(r.occurrences.map(o=>o.slot))].map(slot=>`<section><h4>遗物 ${slot}</h4>${r.occurrences.filter(o=>o.slot===slot).map(o=>`<p class="${o.effective?'':'negative'}">${o.official?'官方 · ':''}${o.effective?'✓':'×'} ${esc(o.name)}${o.matchedStyles.length?' · '+esc(o.matchedStyles.join('、')):''}${o.matchedConditions?.length?' · 搭配：'+esc(o.matchedConditions.join('、')):''}${o.reasons.length?' · '+esc(o.reasons.join('；')):''}</p>`).join('')}</section>`).join('');}
@@ -81,8 +84,8 @@ async function openEffectiveEditor(){
 
 document.querySelectorAll('[data-effective-tab]').forEach(b=>b.onclick=()=>{try{if(effectiveUI.tab==='conditional')collectConditionalGrants();}catch(e){return toast(e.message)}effectiveUI.tab=b.dataset.effectiveTab;renderEffective()});
 $('effectiveSearch').oninput=e=>{effectiveUI.query=e.target.value;renderEffective()};
-$('effectiveBody').onchange=e=>{const t=e.target;if(t.dataset.effectiveRole!==undefined)effectiveSet(effectiveUI.effect,t.dataset.effectiveRole,'*',t.checked);if(t.dataset.effectiveStyle!==undefined)effectiveSet(effectiveUI.effect,'*',t.dataset.effectiveStyle,t.checked);if(t.dataset.effectiveCell!==undefined)effectiveSet(Number(t.dataset.effectiveCell),effectiveUI.tab==='role'?effectiveUI.role:effectiveUI.styleRole,effectiveUI.tab==='role'?effectiveUI.roleStyle:effectiveUI.style,t.checked);};
-$('effectiveBody').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.effectiveRemove!==undefined){effectiveUI.config.cells.splice(Number(b.dataset.effectiveRemove),1);effectiveMark();renderEffective()}};
+$('effectiveBody').onchange=e=>{const t=e.target;if(t.dataset.effectiveGlobal!==undefined)effectiveSet(Number(t.dataset.effectiveGlobal),'*','*',t.checked);if(t.dataset.effectiveRole!==undefined)effectiveSet(effectiveUI.effect,t.dataset.effectiveRole,'*',t.checked);if(t.dataset.effectiveStyle!==undefined)effectiveSet(effectiveUI.effect,'*',t.dataset.effectiveStyle,t.checked);if(t.dataset.effectiveCell!==undefined)effectiveSet(Number(t.dataset.effectiveCell),effectiveUI.tab==='role'?effectiveUI.role:'*',effectiveUI.tab==='style'?effectiveUI.style:'*',t.checked);};
+$('effectiveBody').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.effectiveRemove!==undefined){if(effectiveUI.tab==='conditional'){try{collectConditionalGrants();}catch(_){}}effectiveUI.config.cells.splice(Number(b.dataset.effectiveRemove),1);effectiveMark();renderEffective()}};
 $('effectiveSave').onclick=async()=>{
  if(effectiveUI.saving)return;
  if(effectiveUI.settingSaving)return toast('设置正在保存，请稍候');
@@ -100,9 +103,23 @@ $('effectiveSave').onclick=async()=>{
  finally{effectiveUI.saving=false;$('effectiveSave').disabled=false;}
 };
 
-$('effectivePreview').onclick=async()=>{try{if(effectiveUI.tab==='conditional')collectConditionalGrants();const r=await api('/api/effective-rules/preview',{recordId:state.current?.id,config:effectiveUI.config});$('effectivePreviewResult').innerHTML=effectivePreviewHtml(r)}catch(e){$('effectivePreviewResult').textContent=e.message}};
+$('effectivePreview').onclick=async()=>{try{if(effectiveUI.tab==='conditional')collectConditionalGrants();const r=await api('/api/effective-rules/preview',{recordId:state.current?.id,config:effectiveUI.config});showRulePreviewModal('有效词条试算结果',effectivePreviewHtml(r));}catch(e){toast(e.message);$('effectiveStatus').textContent='试算失败：'+e.message;}};
 $('effectiveExport').onclick=()=>{if(effectiveUI.tab==='conditional'){try{collectConditionalGrants()}catch(e){return toast(e.message)}}const blob=new Blob([JSON.stringify(effectiveUI.config,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='有效词条规则.json';a.click();URL.revokeObjectURL(url)};
-$('effectiveImport').onclick=()=>$('effectiveImportFile').click();$('effectiveImportFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text());if(data.schemaVersion!==1||!Array.isArray(data.cells))throw Error('不是有效词条规则文件');data.enabled=true;effectiveUI.config=data;effectiveMark();renderEffective()}catch(e){toast(e.message)}};
+function applyImportedEffectiveJson(text,name=''){
+ const data=JSON.parse(text);
+ if(data.schemaVersion!==1||!Array.isArray(data.cells))throw Error('不是有效词条规则文件');
+ data.enabled=true;effectiveUI.config=data;effectiveMark();renderEffective();
+ $('effectiveStatus').textContent=`已载入${name?' '+name+' ':'规则文件'}（共 ${data.cells.length} 条），请点击“保存规则”使其生效。`;
+}
+$('effectiveImport').onclick=async()=>{
+ if(typeof window.desktopChooseJsonFile==='function'){
+  try{const picked=await window.desktopChooseJsonFile('选择有效词条规则 JSON 文件');if(!picked)return;applyImportedEffectiveJson(picked.text,picked.name);}
+  catch(err){$('effectiveStatus').textContent='导入失败：'+err.message;toast(err.message);}
+  return;
+ }
+ $('effectiveImportFile').value='';$('effectiveImportFile').click();
+};
+$('effectiveImportFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;applyImportedEffectiveJson(await file.text(),file.name);}catch(err){$('effectiveStatus').textContent='导入失败：'+err.message;toast(err.message);}finally{e.target.value='';}};
 
 $('effectiveMissing').onchange=()=>{const n=Number($('effectiveMissing').value);if(!Number.isInteger(n)||n<0||n>18)return toast('请输入0～18的整数');effectiveUI.config.settings.suspectedMissing=n;effectiveMark();};
 

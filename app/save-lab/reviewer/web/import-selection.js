@@ -123,8 +123,9 @@ function importUpdateSelectionCount(){
   if(confirm)confirm.disabled=importIsLocked()||importSelectionState.imported||!selected.length;
 }
 function importUpdateGuide(){
- const guide=$('importEmptyGuide');if(!guide)return;
- guide.hidden=Boolean(importSelectionState.previews.length||importSelectionState.busy||importSelectionState.imported);
+ const hasActivity=Boolean(importSelectionState.previews.length||importSelectionState.busy||importSelectionState.imported);
+ const guide=$('importEmptyGuide');if(guide)guide.hidden=hasActivity;
+ const bar=$('importActionBar');if(bar)bar.hidden=!hasActivity;
 }
 function importUpdateControls(){
  const locked=importIsLocked(),disabled=locked||importSelectionState.imported;
@@ -138,7 +139,8 @@ function importUpdateControls(){
  if(autoReadOption)autoReadOption.hidden=!importSelectionState.reading;
  if(autoRead){autoRead.disabled=!importSelectionState.reading||importSelectionState.imported;autoRead.checked=Boolean(importSelectionState.autoImportAfterRead);}
  for(const id of ['selectAllImportMatches','clearImportMatches'])if($(id))$(id).disabled=disabled;
- for(const id of ['addMoreSavesFiles','addMoreSavesFolder'])if($(id))$(id).disabled=disabled;
+ for(const id of ['addMoreSavesFiles','addMoreSavesFolder','importPickFiles','importPickFolder'])if($(id))$(id).disabled=disabled;
+ importUpdateGuide();
  const confirm=$('confirmSelectedImport');if(confirm)confirm.disabled=disabled||!importSelectionState.selected.size;
  for(const input of $('importMatchChecklist')?.querySelectorAll('input[type=checkbox]')||[]){
   const row=importSelectionState.matches.get(input.dataset.match);
@@ -167,6 +169,7 @@ function importResetSession(){
  if($('importSteamProgress'))$('importSteamProgress').hidden=true;
  if($('importSteamRetry'))$('importSteamRetry').hidden=true;
  const menu=$('addMoreSavesMenu');if(menu)menu.open=false;
+ const emptyMenu=$('importEmptyMenu');if(emptyMenu)emptyMenu.open=false;
  importUpdateGuide();
  importUpdateScope();importUpdateSummary();importUpdateStatusCounts();importUpdateControls();
 }
@@ -541,9 +544,9 @@ $('importExcludeDeleted').addEventListener('change',()=>{
 });
 $('confirmSelectedImport').onclick=()=>importSelectedMatches();
 $('importSteamRetry').onclick=importRetrySteam;
-for(const id of ['addMoreSavesFiles','addMoreSavesFolder']){
+for(const id of ['addMoreSavesFiles','addMoreSavesFolder','importPickFiles','importPickFolder']){
  const button=$(id);if(!button)continue;
- button.onclick=()=>{const menu=$('addMoreSavesMenu');if(menu)menu.open=false;(id==='addMoreSavesFiles'?importChooseFiles:importChooseFolder)();};
+ button.onclick=()=>{for(const mid of ['addMoreSavesMenu','importEmptyMenu']){const m=$(mid);if(m)m.open=false;}((id==='addMoreSavesFiles'||id==='importPickFiles')?importChooseFiles:importChooseFolder)();};
 }
 
 const syncAutoState={timer:0,generation:0,busy:false,initialMatches:0,initialPlayers:0};

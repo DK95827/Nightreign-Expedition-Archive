@@ -46,7 +46,7 @@ def classify(record,config=None):
   if checks and not (all(checks) if branch['join']=='all' else any(checks)):continue
   tag=label+alias
   if tag not in labels:labels.append(tag)
-  condition_text='；'.join(f'{name}≥{minimum}（命中{len(ts)}）' for name,ts,minimum in parts)
+  condition_text='；'.join((f'{name}≥{minimum}（命中{len(ts)}）' if minimum>1 else (name if len(ts)==1 else f'{name}（命中{len(ts)}）')) for name,ts,minimum in parts)
   found=next((c.get('foundType','') for c,(_,ts,_) in zip(conditions,parts) if c.get('kind')=='found' and ts),'')
   values=dict(conditions=condition_text,boss=record.get('boss',''),role=role,alias=alias,label=label,found=found)
   for i,((name,ts,minimum),c) in enumerate(zip(parts,conditions),1):values.update({f'minimum{i}':minimum,f'count{i}':len(ts),f'keywords{i}':'、'.join(c.get('words',[]))})

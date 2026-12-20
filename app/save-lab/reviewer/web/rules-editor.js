@@ -1,5 +1,5 @@
 /* Structured rules editor. No code evaluation; previews operate on copies. */
-const RULE_CATEGORIES=[['magic','魔法与祷告'],['weapon','武器'],['other','其他']];
+const RULE_CATEGORIES=[['magic','魔法'],['incantation','祷告'],['weapon','武器'],['other','其他']];
 const ruleEditor={config:null,etag:'',selected:'',tab:'styles',busy:false,foundTypes:[],jobChangeTerms:{}};
 const ruleLines=value=>String(value||'').split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
 function ruleSelect(options,value,cls){return `<select class="${cls}">${options.map(([id,label])=>`<option value="${esc(id)}" ${value===id?'selected':''}>${esc(label)}</option>`).join('')}</select>`;}
@@ -16,7 +16,7 @@ function keywordOnlyConditions(config){
 }
 function styleCategoryOf(label){
  const catalog=ruleEditor.config?.styleCatalog||{};
- return (catalog.magic||[]).includes(label)?'magic':(catalog.weapon||[]).includes(label)?'weapon':'other';
+ return (catalog.magic||[]).includes(label)?'magic':(catalog.incantation||[]).includes(label)?'incantation':(catalog.weapon||[]).includes(label)?'weapon':'other';
 }
 function compareKeys(a,b){for(let i=0;i<Math.max(a.length,b.length);i++){const d=(Number(a[i])||0)-(Number(b[i])||0);if(d)return d;}return 0;}
 function branchSortKey(branch,index=0){return [branch.onlyEmpty?1:0,Number(branch.order)||0,index];}
@@ -25,12 +25,13 @@ function orderedStyleGroups(){
  return Object.values(ruleEditor.config.styles||{}).sort((a,b)=>RULE_CATEGORIES.findIndex(([key])=>key===styleCategoryOf(a.label))-RULE_CATEGORIES.findIndex(([key])=>key===styleCategoryOf(b.label))||compareKeys(styleSortKey(a),styleSortKey(b))||a.label.localeCompare(b.label,'zh-CN')||a.id.localeCompare(b.id));
 }
 function styleRowsHtml(){
- const groups=orderedStyleGroups(),byCategory={magic:[],weapon:[],other:[]};for(const group of groups)byCategory[styleCategoryOf(group.label)].push(group);
+ const groups=orderedStyleGroups(),byCategory={magic:[],incantation:[],weapon:[],other:[]};for(const group of groups)byCategory[styleCategoryOf(group.label)].push(group);
+ const sections=[[...byCategory.magic,...byCategory.incantation],byCategory.weapon,byCategory.other];
  let html='';
- for(const [key] of RULE_CATEGORIES){
-  if(!byCategory[key].length)continue;
+ for(const list of sections){
+  if(!list.length)continue;
   html+='<div class="rule-display-group">';
-  for(const group of byCategory[key]){
+  for(const group of list){
    const branches=group.branches||[],enabled=branches.some(branch=>branch.enabled);
    html+=`<button class="rule-list-row ${group.id===ruleEditor.selected?'selected':''}" data-rule-id="${esc(group.id)}"><span>${enabled?'●':'○'} ${esc(group.id)}</span><strong>${esc(group.label)}</strong><small>${branches.length} 个判定分支</small></button>`;
   }
@@ -93,7 +94,9 @@ function renderRuleEditor(){
  renderCePolicyControls('ruleAutoControls',ruleEditor.tab==='styles'?['styles']:[],layout);
  $('ruleRecalculate').hidden=ruleEditor.tab!=='styles';
  $('ruleAdd').hidden=ruleEditor.tab!=='styles';$('ruleDelete').hidden=ruleEditor.tab!=='styles';
- $('styleCatalogMagic').value=((config.styleCatalog||{}).magic||[]).join('\n');$('styleCatalogWeapon').value=((config.styleCatalog||{}).weapon||[]).join('\n');
+ $('styleCatalogMagic').value=((config.styleCatalog||{}).magic||[]).join('\n');
+ $('styleCatalogIncantation').value=((config.styleCatalog||{}).incantation||[]).join('\n');
+ $('styleCatalogWeapon').value=((config.styleCatalog||{}).weapon||[]).join('\n');
  if(!config.styles?.[ruleEditor.selected])ruleEditor.selected=orderedStyleGroups()[0]?.id||'';
  $('ruleRows').innerHTML=styleRowsHtml();const row=config.styles?.[ruleEditor.selected];if(!row){$('ruleForm').innerHTML='暂无流派';return;}
  $('ruleForm').innerHTML=styleFormHtml(row);
@@ -102,8 +105,8 @@ function collectRuleForm(){
  if(!ruleEditor.config||ruleEditor.tab==='effective')return;
  if(ruleEditor.tab!=='styles')return;
  const row=ruleEditor.config.styles?.[ruleEditor.selected];if(!row)return;
- const styleCatalog=ruleEditor.config.styleCatalog||(ruleEditor.config.styleCatalog={magic:[],weapon:[]});
- styleCatalog.magic=ruleLines($('styleCatalogMagic').value);styleCatalog.weapon=ruleLines($('styleCatalogWeapon').value);
+ const styleCatalog=ruleEditor.config.styleCatalog||(ruleEditor.config.styleCatalog={magic:[],incantation:[],weapon:[]});
+ styleCatalog.magic=ruleLines($('styleCatalogMagic').value);styleCatalog.incantation=ruleLines($('styleCatalogIncantation').value);styleCatalog.weapon=ruleLines($('styleCatalogWeapon').value);
  const nextId=$('ruleId').value.trim();if(!/^[A-Za-z0-9_-]{1,50}$/.test(nextId))throw Error('编号限1～50位字母、数字、下划线或短横线');
  if(nextId!==row.id){if(ruleEditor.config.styles[nextId])throw Error('流派编号已存在');delete ruleEditor.config.styles[row.id];row.id=nextId;ruleEditor.config.styles[nextId]=row;ruleEditor.selected=nextId;}
  row.label=$('ruleLabel').value.trim();
@@ -123,15 +126,52 @@ function collectRuleForm(){
 async function openRuleEditor(tab='styles'){const dialog=$('ruleEditorDialog');if(!dialog.open){$('ruleEditorStatus').textContent='正在读取规则…';dialog.showModal();}await flush();await refreshCePolicy();const data=await api('/api/rules');Object.assign(ruleEditor,{config:keywordOnlyConditions(data.config),etag:data.etag,roles:data.roles,foundTypes:data.foundTypes||[],jobChangeTerms:data.jobChangeTerms||{},tab:['styles','effective'].includes(tab)?tab:'styles',selected:''});renderRuleEditor();$('ruleEditorStatus').textContent='保存后用于新导入和局内检测；已有人工标签及CE判断不自动覆盖。';if(!dialog.open)dialog.showModal();if(ruleEditor.tab==='effective')await openEffectiveEditor();}
 $('openRules').onclick=()=>openRuleEditor().catch(e=>toast(e.message));
 $('ruleRows').onclick=e=>{const button=e.target.closest('[data-rule-id]');if(!button)return;try{collectRuleForm();ruleEditor.selected=button.dataset.ruleId;renderRuleEditor()}catch(err){$('ruleEditorStatus').textContent=err.message}};
-for(const button of document.querySelectorAll('[data-rule-tab]'))button.onclick=async()=>{try{if(ruleEditor.tab==='effective'&&effectiveUI.dirty&&!confirm('放弃尚未保存的有效词条规则修改？'))return;collectRuleForm();ruleEditor.tab=button.dataset.ruleTab;ruleEditor.selected='';renderRuleEditor();if(ruleEditor.tab==='effective')await openEffectiveEditor()}catch(err){$('ruleEditorStatus').textContent=err.message}};
+for(const button of document.querySelectorAll('[data-rule-tab]'))button.onclick=async()=>{try{collectRuleForm();ruleEditor.tab=button.dataset.ruleTab;ruleEditor.selected='';renderRuleEditor();if(ruleEditor.tab==='effective')await openEffectiveEditor()}catch(err){$('ruleEditorStatus').textContent=err.message}};
 $('ruleAdd').onclick=()=>{try{collectRuleForm();const id=newStyleId();ruleEditor.config.styles[id]={id,label:uniqueStyleLabel(),branches:[defaultBranch()]};ruleEditor.selected=id;renderRuleEditor();$('ruleRows').querySelector('.selected')?.scrollIntoView({block:'nearest'});$('ruleLabel').focus()}catch(err){$('ruleEditorStatus').textContent=err.message}};
 $('ruleDelete').onclick=()=>{try{collectRuleForm();const ids=Object.keys(ruleEditor.config.styles||{});if(ids.length<=1)throw Error('至少保留一个流派');delete ruleEditor.config.styles[ruleEditor.selected];ruleEditor.selected=orderedStyleGroups()[0]?.id||'';renderRuleEditor()}catch(err){$('ruleEditorStatus').textContent=err.message}};
- $('ruleSave').onclick=async()=>{try{collectRuleForm();$('ruleSave').disabled=true;const data=await api('/api/rules/save',{config:ruleEditor.config,etag:ruleEditor.etag});Object.assign(ruleEditor,{config:keywordOnlyConditions(data.config),etag:data.etag,foundTypes:data.foundTypes||ruleEditor.foundTypes,jobChangeTerms:data.jobChangeTerms||ruleEditor.jobChangeTerms});renderRuleEditor();$('ruleEditorStatus').textContent='规则已保存；新导入和局内检测自动使用。更新已有系统初始判定请点对应按钮。';recordCache.clear();}catch(err){$('ruleEditorStatus').textContent='未保存：'+err.message}finally{$('ruleSave').disabled=false}};
-$('rulePreview').onclick=async()=>{try{collectRuleForm();$('rulePreview').disabled=true;const result=await api('/api/rules/preview',{config:ruleEditor.config,recordId:state.current?.id});$('rulePreviewResult').innerHTML=`<h3>${esc(result.name)} · ${esc(result.role)} · ${esc(result.tags.join('、')||'未匹配流派')}</h3>${result.evidence.map(e=>`<p><strong>${esc(e.tag)}</strong> ${esc(e.rule)}</p><pre>${esc(e.text)}</pre>`).join('')}${relicEvidenceHtml(result)}`;}catch(err){$('ruleEditorStatus').textContent=err.message}finally{$('rulePreview').disabled=false}};
-$('ruleRecalculate').onclick=async()=>{try{collectRuleForm();if(JSON.stringify(ruleEditor.config)!==JSON.stringify((await api('/api/rules')).config))throw Error('请先保存规则，再更新系统初始判定');$('ruleRecalculate').disabled=true;$('ruleEditorStatus').textContent='正在更新各库系统初始判定…';const result=await api('/api/rules/recalculate',{etag:ruleEditor.etag});$('ruleEditorStatus').textContent=`已处理 ${result.records} 条，${result.changed} 条初始流派改变；人工标签与CE判断未改动。`;recordCache.clear();await refreshCeLibraryRecords();}catch(err){$('ruleEditorStatus').textContent=err.message}finally{$('ruleRecalculate').disabled=false}};
+ $('ruleSave').onclick=async()=>{try{collectRuleForm();$('ruleSave').disabled=true;const data=await api('/api/rules/save',{config:ruleEditor.config,etag:ruleEditor.etag});Object.assign(ruleEditor,{config:keywordOnlyConditions(data.config),etag:data.etag,foundTypes:data.foundTypes||ruleEditor.foundTypes,jobChangeTerms:data.jobChangeTerms||ruleEditor.jobChangeTerms});if(data.config?.styleCatalog){state.styleCatalog=data.config.styleCatalog;state.renderedFilterKey='';if(typeof renderStyleFilter==='function')renderStyleFilter();}renderRuleEditor();$('ruleEditorStatus').textContent='规则已保存；新导入和局内检测自动使用。更新已有系统初始判定请点对应按钮。';recordCache.clear();}catch(err){$('ruleEditorStatus').textContent='未保存：'+err.message}finally{$('ruleSave').disabled=false}};
+function showRulePreviewModal(title,html){const d=$('rulePreviewDialog');if(!d){$('rulePreviewResult').innerHTML=html;return;}$('rulePreviewTitle').textContent=title;$('rulePreviewBody').innerHTML=html;$('rulePreviewBody').scrollTop=0;if(!d.open)d.showModal();}
+if($('closeRulePreview'))$('closeRulePreview').onclick=()=>$('rulePreviewDialog').close();
+$('rulePreview').onclick=async()=>{try{collectRuleForm();$('rulePreview').disabled=true;const result=await api('/api/rules/preview',{config:ruleEditor.config,recordId:state.current?.id});showRulePreviewModal('流派判别试算结果',`<h3>${esc(result.name)} · ${esc(result.role)} · ${esc(result.tags.join('、')||'未匹配流派')}</h3>${result.evidence.map(e=>`<p><strong>${esc(e.tag)}</strong> ${esc(e.rule)}</p><pre>${esc(e.text)}</pre>`).join('')||'<p class="hint">当前配装未命中任何流派规则。</p>'}`);}catch(err){$('ruleEditorStatus').textContent=err.message}finally{$('rulePreview').disabled=false}};
+let ruleRecalcBusy=false;
+if($('ruleRecalcDialog'))$('ruleRecalcDialog').addEventListener('cancel',e=>{if(ruleRecalcBusy)e.preventDefault();});
+if($('closeRuleRecalc'))$('closeRuleRecalc').onclick=()=>{if(!ruleRecalcBusy)$('ruleRecalcDialog').close();};
+$('ruleRecalculate').onclick=async()=>{try{collectRuleForm();if(JSON.stringify(ruleEditor.config)!==JSON.stringify((await api('/api/rules')).config))throw Error('请先保存规则，再更新已有判定');const d=$('ruleRecalcDialog');if(d){const first=d.querySelector('input[name="ruleRecalcMode"][value="initials"]');if(first)first.checked=true;d.querySelectorAll('input[name="ruleRecalcMode"]').forEach(el=>el.disabled=false);$('closeRuleRecalc').disabled=false;$('closeRuleRecalc').textContent='取消';$('confirmRuleRecalc').disabled=false;$('confirmRuleRecalc').hidden=false;$('ruleRecalcProgress').textContent='';d.showModal();return;}}catch(err){$('ruleEditorStatus').textContent=err.message}};
+if($('confirmRuleRecalc'))$('confirmRuleRecalc').onclick=async()=>{
+ const d=$('ruleRecalcDialog'),prog=$('ruleRecalcProgress'),closeBtn=$('closeRuleRecalc'),confirmBtn=$('confirmRuleRecalc');
+ const overwrite=d?.querySelector('input[name="ruleRecalcMode"]:checked')?.value==='overwrite';
+ ruleRecalcBusy=true;
+ d?.querySelectorAll('input[name="ruleRecalcMode"]').forEach(el=>el.disabled=true);
+ closeBtn.disabled=true;confirmBtn.disabled=true;$('ruleRecalculate').disabled=true;
+ prog.textContent='正在重新计算流派判定…';
+ try{
+  const started=await api('/api/rules/recalculate/start',{etag:ruleEditor.etag,overwriteTags:overwrite});
+  let st=started;
+  while(st.status==='running'){
+   if(st.phase==='writing')prog.textContent='正在备份并写入数据库…';
+   else prog.textContent=`正在重新计算流派判定（${st.done||0} / ${st.total||0} 条）…`;
+   await new Promise(r=>setTimeout(r,150));
+   st=await api('/api/rules/recalculate/status',{jobId:started.jobId});
+  }
+  if(st.status==='error')throw Error(st.error||'更新失败');
+  prog.textContent='正在刷新当前页面记录…';
+  recordCache.clear();await refreshCeLibraryRecords();if(state.current?.id)await openRecord(state.current.id);
+  const doneMsg=overwrite?`已完成：共处理 ${st.records} 条，其中 ${st.changed} 条流派标签已更新。`:`已完成：共处理 ${st.records} 条，其中 ${st.changed} 条系统初始判定变化。`;
+  prog.textContent=doneMsg;$('ruleEditorStatus').textContent=doneMsg;
+  confirmBtn.hidden=true;closeBtn.textContent='关闭';closeBtn.disabled=false;
+ }catch(err){
+  const errMsg=`更新失败：${err.message}（数据库未改动）`;
+  prog.textContent=errMsg;$('ruleEditorStatus').textContent=errMsg;
+  d?.querySelectorAll('input[name="ruleRecalcMode"]').forEach(el=>el.disabled=false);
+  closeBtn.disabled=false;confirmBtn.disabled=false;confirmBtn.hidden=false;
+ }finally{
+  ruleRecalcBusy=false;$('ruleRecalculate').disabled=false;
+ }
+};
 $('ruleExport').onclick=()=>{try{collectRuleForm();const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(ruleEditor.config,null,2)],{type:'application/json'}));link.download='黑夜君临判别规则.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}catch(err){$('ruleEditorStatus').textContent=err.message}};
-$('ruleImport').onclick=()=>$('ruleImportFile').click();$('ruleImportFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;const config=JSON.parse(await file.text());if(config.schemaVersion!==2)throw Error('规则文件格式不正确');ruleEditor.config=keywordOnlyConditions(config);ruleEditor.selected='';renderRuleEditor();$('ruleEditorStatus').textContent='已载入文件，试算核对后保存才会生效。'}catch(err){$('ruleEditorStatus').textContent=err.message}finally{e.target.value=''}};
-$('closeRuleEditor').onclick=()=>{if(ruleEditor.tab==='effective'&&effectiveUI.dirty&&!confirm('放弃尚未保存的有效词条规则修改？'))return;$('ruleEditorDialog').close()};
+function applyImportedRuleJson(text,name=''){const config=JSON.parse(text);if(config.schemaVersion!==2)throw Error('规则文件格式不正确');ruleEditor.config=keywordOnlyConditions(config);ruleEditor.selected='';renderRuleEditor();$('ruleEditorStatus').textContent=`已载入${name?' '+name+' ':'规则文件'}，试算核对后保存才会生效。`;}
+$('ruleImport').onclick=async()=>{if(typeof window.desktopChooseJsonFile==='function'){try{const picked=await window.desktopChooseJsonFile('选择流派判别规则 JSON 文件');if(!picked)return;applyImportedRuleJson(picked.text,picked.name);}catch(err){$('ruleEditorStatus').textContent='导入失败：'+err.message;}return;}$('ruleImportFile').value='';$('ruleImportFile').click();};$('ruleImportFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;applyImportedRuleJson(await file.text(),file.name);}catch(err){$('ruleEditorStatus').textContent='导入失败：'+err.message}finally{e.target.value=''}};
+$('closeRuleEditor').onclick=()=>$('ruleEditorDialog').close();
 $('ruleForm').addEventListener('click',e=>{
  try{
   if(e.target.closest('#ruleAddBranch')){collectRuleForm();const row=ruleEditor.config.styles?.[ruleEditor.selected];if(!row)return;row.branches.push(defaultBranch());renderRuleEditor();return;}

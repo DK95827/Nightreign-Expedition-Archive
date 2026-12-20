@@ -6,7 +6,7 @@ def payload(module):
  from drawable_catalog import effects
  from libraries import contexts
  import rule_store
- styleCatalog=rule_store.load().get('styleCatalog',{'magic':[],'weapon':[]})
+ styleCatalog=rule_store.style_catalog()
  config=copy.deepcopy(rules.load());styles={c['style'] for c in config['cells'] if c['style']!='*'}
  for target in contexts(module):
   edits=target.edits()

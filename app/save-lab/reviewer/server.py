@@ -5,7 +5,7 @@ from urllib.parse import urlsplit,parse_qs,unquote,urlencode
 import time
 import argparse,json,sqlite3,datetime,hashlib,io,csv,socket,threading,webbrowser,urllib.request,sys,traceback,contextlib,importlib.util,copy
 ROOT=Path(__file__).resolve().parent
-LIBRARY_KIND='current';LIBRARY_TITLE='主库';OTHER_LIBRARY=None;PARENT_LIBRARY=None
+LIBRARY_KIND='current';LIBRARY_TITLE='默认库';OTHER_LIBRARY=None;PARENT_LIBRARY=None
 import os
 DEFAULT_DATA=Path(os.environ.get('NIGHTREIGN_MAIN_DATA',ROOT/'data'))
 LEGACY_ROOT=Path(os.environ.get('NIGHTREIGN_LEGACY_ROOT',ROOT.parent/'legacy-library'))
@@ -536,7 +536,8 @@ class Handler(BaseHTTPRequestHandler):
     return self.send(200,{'parameterSha256':MANIFEST['sha256'],'relics':list(OFFICIAL.values())})
    if p.path=='/api/bootstrap':
     limit=queue_limit(q);records=DATA[:limit] if limit else DATA
-    return self.send(200,{'dataset':SHA,'records':queue_rows(records),'roles':list(dict.fromkeys(r['role'] for r in records)),'library':LIBRARY_KIND,'libraryTitle':LIBRARY_TITLE,'libraries':library_options(),'selectedLibraryIds':[LIBRARY_KIND],'recordCount':len(DATA)})
+    import rule_store
+    return self.send(200,{'dataset':SHA,'records':queue_rows(records),'roles':list(dict.fromkeys(r['role'] for r in records)),'library':LIBRARY_KIND,'libraryTitle':LIBRARY_TITLE,'libraries':library_options(),'selectedLibraryIds':[LIBRARY_KIND],'recordCount':len(DATA),'styleCatalog':rule_store.style_catalog()})
    if p.path=='/api/ce-conflicts':
     e=edits();return self.send(200,ce_conflicts(list_views(DATA,e),dismissed_groups()))
    if p.path in ('/api/statistics-report','/api/statistics-bundle','/api/statistics-workbook'):

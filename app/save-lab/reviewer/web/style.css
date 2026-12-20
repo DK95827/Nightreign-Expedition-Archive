@@ -111,7 +111,19 @@ body.portable-readonly .editor,body.portable-readonly #next,body.portable-readon
 
 /* Editors: keep whole checkbox labels on a line, and bound grid tracks explicitly. */
 .rule-editor-dialog,.effective-dialog{max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
-.rule-editor-layout{height:60dvh;max-height:none;grid-template-rows:minmax(0,1fr)}
+dialog[open].rule-editor-dialog{height:92dvh;display:flex;flex-direction:column;overflow:hidden}
+dialog[open].rule-editor-dialog>*{flex:none}
+dialog[open].rule-editor-dialog>.rule-editor-layout{flex:1 1 auto;min-height:0;height:auto;max-height:none;grid-template-rows:minmax(0,1fr)}
+dialog[open].rule-editor-dialog>#effectivePanel:not([hidden]){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#effectivePanel>*{flex:none}
+#effectivePanel>#effectiveBody,#effectivePanel>#effectiveSettingsPane{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding-right:4px}
+.rule-preview-dialog{width:min(860px,92vw);max-height:86dvh}
+dialog[open].rule-preview-dialog{display:flex;flex-direction:column;overflow:hidden}
+.rule-preview-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}
+.rule-preview-body pre{white-space:pre-wrap;line-height:1.7}
+.rule-preview-body h3{color:var(--gold);margin-top:0}
+.rule-preview-body section{border-top:1px solid var(--line);margin:12px 0}
+.rule-preview-body p{margin:4px 0}
 .rule-editor-layout>section{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .rule-display-group{display:flex;flex-direction:column;gap:5px;flex:none}
 .rule-display-group+.rule-display-group{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
@@ -345,6 +357,11 @@ body.full-data-loading #position{color:var(--gold)}
 .detail-section h3{overflow-wrap:anywhere}
 .import-auto-read-option{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:.85rem;color:var(--muted)}
 .import-auto-read-option[hidden]{display:none}
+.import-empty-guide{margin:6px 0 10px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.import-empty-menu summary{background:var(--gold);border-color:var(--gold);color:#141920;font-weight:600;padding:.55rem 1.1rem}
+.import-empty-menu summary:hover,.import-empty-menu[open] summary{background:#edd29d;border-color:#edd29d;color:#141920}
+.import-empty-menu summary::after{content:none}
+.import-empty-menu .import-add-menu-body{right:auto;left:0}
 .save-analysis-toolbar .import-auto-read-option input{flex:none;min-width:0;width:auto;padding:0;accent-color:var(--gold)}
 
 /* Switchable Layout 1 (classic unframed weapons | relics) and Layout 2 (3 framed blocks: weapons + normal | deep). */

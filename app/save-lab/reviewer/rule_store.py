@@ -19,7 +19,7 @@ JOB_CHANGE_TERMS={
  '守护者':('【守护者】提升力气、灵巧，但降低生命力','【守护者】提升集中力、信仰，但降低生命力'),
  '铁之眼':('【铁之眼】提升感应，但降低灵巧','【铁之眼】提升生命力、力气，但降低灵巧'),
 }
-CATEGORIES=('magic','weapon','other')
+CATEGORIES=('magic','incantation','weapon','other')
 @functools.lru_cache(maxsize=1)
 def _internal_defaults():
  data=json.loads(SEED.read_text('utf8'));return data['internal']
@@ -42,6 +42,14 @@ def upgrade_internal(data):
  data['internal']=final
  data.pop('visibilityPolicyVersion',None)
  return data
+def normalize_catalog(data):
+ if isinstance(data,dict) and isinstance(data.get('styleCatalog'),dict):
+  cat=data['styleCatalog']
+  if 'incantation' not in cat:cat['incantation']=[]
+ return data
+def style_catalog():
+ cat=load().get('styleCatalog') or {}
+ return {k:list(cat.get(k) or []) for k in ('magic','incantation','weapon')}
 def load():
  if _preview.get() is not None:return _preview.get()
  p=path()
@@ -53,6 +61,7 @@ def load():
    if isinstance(data,dict) and data.get('schemaVersion')==1:
     from migrate_style_groups_v2 import migrate
     data,_=migrate(data)
+   normalize_catalog(data)
    validate(data);_cache.clear();_cache[key]=data
   return _cache[key]
 @contextlib.contextmanager
@@ -81,15 +90,17 @@ def validate(data):
  if 'policy' in data:raise ValueError('规则配置已移除旧版标签策略字段')
  if 'foundTypes' in data:raise ValueError('找到类武器类别已改为内部固定名录，规则文件不应包含 foundTypes')
  catalog=data.get('styleCatalog')
- if not isinstance(catalog,dict) or set(catalog)!={'magic','weapon'}:raise ValueError('流派分类名录格式无效')
- for key in ('magic','weapon'):
+ if not isinstance(catalog,dict) or not set(catalog)<={'magic','incantation','weapon'} or not {'magic','weapon'}<=set(catalog):raise ValueError('流派分类名录格式无效')
+ catalog.setdefault('incantation',[])
+ for key in ('magic','incantation','weapon'):
   names=catalog.get(key)
   if not isinstance(names,list) or len(names)>1000:raise ValueError('流派分类名录无效')
   for name in names:
    text(name,39)
    if not name.strip():raise ValueError('流派分类名录不能有空项')
   if len(set(names))!=len(names):raise ValueError('流派分类名录不能重复')
- if set(catalog['magic'])&set(catalog['weapon']):raise ValueError('同一流派名不能同时归入魔法与祷告和武器')
+ if (set(catalog['magic'])&set(catalog['incantation'])) or (set(catalog['magic'])&set(catalog['weapon'])) or (set(catalog['incantation'])&set(catalog['weapon'])):
+  raise ValueError('同一流派名不能同时归入多个分类名录')
  if not isinstance(data.get('styles'),dict) or not 1<=len(data['styles'])<=800:raise ValueError('流派数量应为1～800')
  labels=set()
  for key,group in data['styles'].items():

@@ -198,23 +198,7 @@ def evaluate(record,audit=None,tags=None,config=None):
  styles=plain_tags(tags,role);(rules,rule_version)=prepare(config);items={q.get('slot'):q for q in (audit or {}).get('items',[])}
  profiles=activation()['effects'];seen={};occurrences=[];complete=True;stones=0;nonofficial=0;slots=set()
  mode=record.get('mode',2 if record.get('depth',0)>0 else 1);deep_mode=mode==2
- def active_relic(stone):
-  slot=stone.get('slot')
-  return deep_mode or (type(slot) is int and 1<=slot<=3)
- present=set()
- for stone in record.get('relics',[]):
-  if stone.get('empty') or stone.get('unavailable') or not active_relic(stone):continue
-  present.update(positive_ids(stone,preserve_order=True,require_three=False) or [])
-  present.update(eid for eid in stone.get('negativeEffectIds',[]) if type(eid) is int)
- grants={}
- for row in config.get('conditionalGrants',[]):
-  if not row.get('enabled'):continue
-  checks=[eid in present for eid in row.get('requireEffectIds',[])]
-  if 'found' in row.get('requireEffectGroups',[]):checks.append(bool(present & all_found_effects()))
-  if row.get('roles') and role not in row['roles']:continue
-  matches=all(checks) if row['mode']=='all' else not any(checks) if row['mode']=='none' else any(checks)
-  if matches:
-   for target in grant_targets(row):grants.setdefault(target,[]).append(row.get('name') or '词条搭配')
+ present=set();staged=[]
  for q in sorted(record.get('relics',[]),key=lambda q:q.get('slot',99)):
   slot=q.get('slot')
   if not deep_mode and type(slot) is int and slot>3:continue
@@ -224,17 +208,19 @@ def evaluate(record,audit=None,tags=None,config=None):
   if q.get('empty'):
    if slot<=3:
     nonofficial+=3
-    for order in range(1,4):occurrences.append({'slot':slot,'order':order,'effectId':None,'name':'空缺正面词条','official':False,'effective':False,'matchedStyles':[],'reasons':['普通遗物槽为空'],'conflictWith':None,'evidence':[]})
+    staged.append(('empty',slot,q,False,None,[]))
    continue
+  present.update(eid for eid in q.get('negativeEffectIds',[]) if type(eid) is int)
   official=is_official(q,items.get(slot));ids=positive_ids(q,preserve_order=True,require_three=False)
   if ids is None:
    complete=False
    if not official:stones+=1;nonofficial+=3
-   for order,name in enumerate(q.get('positive',[]),1):occurrences.append({'slot':slot,'order':order,'effectId':None,'name':name,'official':official,'effective':False,'matchedStyles':[],'reasons':['效果ID无法唯一核实'],'conflictWith':None,'evidence':[]})
+   staged.append(('unknown_ids',slot,q,official,None,[]))
    continue
   if not official:
    stones+=1;nonofficial+=3
    if len(ids)>3:complete=False
+  entries=[]
   for order,eid in enumerate(ids,1):
    profile=profiles.get(str(eid),{});groups=list(profile.get('groups',[]));known=profile.get('known',False)
    override=config.get('stackOverrides',{}).get(str(eid),{})
@@ -249,6 +235,27 @@ def evaluate(record,audit=None,tags=None,config=None):
    participates=not official or config['settings']['officialConflicts']
    if compatible and not conflict and participates:
     for group in groups:seen[group]={'slot':slot,'order':order,'effectId':eid}
+   if compatible and not conflict:
+    present.add(eid)
+   entries.append((order,eid,profile,known,compatible,conflict,participates))
+  staged.append(('relic',slot,q,official,ids,entries))
+ grants={}
+ for row in config.get('conditionalGrants',[]):
+  if not row.get('enabled'):continue
+  checks=[eid in present for eid in row.get('requireEffectIds',[])]
+  if 'found' in row.get('requireEffectGroups',[]):checks.append(bool(present & all_found_effects()))
+  if row.get('roles') and role not in row['roles']:continue
+  matches=all(checks) if row['mode']=='all' else not any(checks) if row['mode']=='none' else any(checks)
+  if matches:
+   for target in grant_targets(row):grants.setdefault(target,[]).append(row.get('name') or '词条搭配')
+ for kind,slot,q,official,ids,entries in staged:
+  if kind=='empty':
+   for order in range(1,4):occurrences.append({'slot':slot,'order':order,'effectId':None,'name':'空缺正面词条','official':False,'effective':False,'matchedStyles':[],'reasons':['普通遗物槽为空'],'conflictWith':None,'evidence':[]})
+   continue
+  if kind=='unknown_ids':
+   for order,name in enumerate(q.get('positive',[]),1):occurrences.append({'slot':slot,'order':order,'effectId':None,'name':name,'official':official,'effective':False,'matchedStyles':[],'reasons':['效果ID无法唯一核实'],'conflictWith':None,'evidence':[]})
+   continue
+  for order,eid,profile,known,compatible,conflict,participates in entries:
    if styles:matched=[s for s in styles if found_scope_allowed(eid,role,s,config) and cell_allowed(rules.get((eid,'all'),[]),role,s)]
    else:matched=['通用／角色'] if cell_allowed(rules.get((eid,'all'),[]),role,'*') else []
    reasons=[]

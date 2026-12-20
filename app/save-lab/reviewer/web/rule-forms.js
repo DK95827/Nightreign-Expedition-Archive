@@ -15,7 +15,35 @@ function conditionalRow(r={enabled:true,name:'',targetEffectIds:[],requireEffect
  return `<fieldset class="conditional-grant"><div class="simple-rule-line"><label class="compact-rule-check"><input type="checkbox" class="grant-enabled" ${r.enabled?'checked':''}>启用</label><label>规则名称<input class="grant-name" value="${esc(r.name||'')}"></label><button type="button" data-grant-delete>删除规则</button></div><label>适用角色${ruleSelect([['all','全部角色'],['selected','指定角色']],roles.length?'selected':'all','grant-role-scope')}</label><div class="effective-checks grant-roles" ${roles.length?'':'hidden'}>${effectiveUI.data.roles.map(role=>`<label><input type="checkbox" class="grant-role" value="${esc(role)}" ${roles.includes(role)?'checked':''}>${esc(role)}</label>`).join('')}</div><label>下列词条判为有效</label><div class="grant-targets">${(targets.length?targets:[null]).map(id=>conditionalEffectLine(id)).join('')}</div><button type="button" data-grant-target-add>添加有效词条</button><label>需要搭配${ruleSelect([['all','以下词条全部存在'],['any','以下词条任意存在'],['none','以下词条全部不存在']],r.mode,'grant-mode')}</label><div class="grant-triggers">${(triggers.length?triggers:[null]).map(id=>conditionalEffectLine(id,true)).join('')}</div><button type="button" data-grant-trigger-add>添加触发词条</button></fieldset>`;
 }
 function renderConditionalGrants(){
- const data=effectiveUI.data;$('effectiveBody').innerHTML=`<section class="simple-rule-section"><h3>词条搭配生效</h3><p class="hint">检查已装备遗物（包括官方遗物）中的正面、负面词条；角色和搭配条件满足时，下列正面词条可以计为有效。同一词条命中任意一条规则即可；重复、互斥和角色专属限制仍然生效。</p><datalist id="grantTargetChoices">${data.effects.map(e=>`<option value="${esc(e.name+' ['+e.id+']')}"></option>`).join('')}</datalist><datalist id="grantTriggerChoices"><option value="${esc(foundTriggerName)}"></option>${(data.triggerEffects||data.effects).map(e=>`<option value="${esc(e.name+' ['+e.id+']')}"></option>`).join('')}</datalist><div id="conditionalGrantRows">${(effectiveUI.config.conditionalGrants||[]).map(conditionalRow).join('')}</div><button id="addConditionalGrant" type="button">新增搭配规则</button></section>`;
+ const data=effectiveUI.data,styles=effectiveStyleGroups(data.styles).flat(),roles=data.roles;
+ const effectNameById=new Map(data.effects.map(e=>[e.id,e.name]));
+ const globalCells=effectiveUI.config.cells.map((c,idx)=>({c,idx})).filter(({c})=>c.role==='*'&&c.style==='*'&&c.allow);
+ const globalRows=globalCells.map(({c,idx})=>`<div class="effective-cell"><span>${esc(effectNameById.get(c.effectId)||('#'+c.effectId))} [${c.effectId}]</span><button type="button" data-effective-remove="${idx}">删除</button></div>`).join('')||'<p class="hint">暂无全局通用有效词条</p>';
+ const pairCells=effectiveUI.config.cells.map((c,idx)=>({c,idx})).filter(({c})=>c.role!=='*'&&c.style!=='*');
+ const pairRows=pairCells.map(({c,idx})=>`<div class="effective-cell"><span>${esc(c.role)} ／ ${esc(c.style)} ／ ${esc(effectNameById.get(c.effectId)||('#'+c.effectId))} ／ ${c.allow?'有效':'排除'}</span><button type="button" data-effective-remove="${idx}">删除</button></div>`).join('')||'<p class="hint">暂无特定角色＋流派规则</p>';
+ $('effectiveBody').innerHTML=`<datalist id="grantTargetChoices">${data.effects.map(e=>`<option value="${esc(e.name+' ['+e.id+']')}"></option>`).join('')}</datalist><datalist id="grantTriggerChoices"><option value="${esc(foundTriggerName)}"></option>${(data.triggerEffects||data.effects).map(e=>`<option value="${esc(e.name+' ['+e.id+']')}"></option>`).join('')}</datalist><section class="effective-scope"><h3>全局通用有效词条（${globalCells.length} 条）</h3><p class="hint">对所有角色、所有流派均生效。</p><div class="effective-toolbar"><input id="specialGlobalEffect" placeholder="输入词条名称选择" list="grantTargetChoices"><button type="button" id="specialGlobalAdd">添加</button></div>${globalRows}</section><section class="effective-scope"><h3>特定角色＋流派规则（${pairCells.length} 条）</h3><div class="effective-toolbar"><select id="specialPairRole">${effectiveOptions(roles,effectiveUI.role)}</select><input id="specialPairStyle" placeholder="流派，不带角色简称" list="effectiveStyleChoices"><input id="specialPairEffect" placeholder="输入词条名称选择" list="grantTargetChoices"><button type="button" id="specialPairAllow">设为有效</button><button type="button" id="specialPairDeny">设为排除</button></div>${pairRows}</section><section class="effective-scope"><h3>词条搭配生效</h3><p class="hint">检查已装备且实际生效的遗物词条（含官方遗物）；角色和搭配条件满足时，下列正面词条可以计为有效。同一词条命中任意一条规则即可；重复、互斥和角色专属限制仍然生效。</p><div id="conditionalGrantRows">${(effectiveUI.config.conditionalGrants||[]).map(conditionalRow).join('')}</div><button id="addConditionalGrant" type="button">新增搭配规则</button></section>`;
+ $('effectiveStyleChoices').innerHTML=styles.map(s=>`<option value="${esc(s)}"></option>`).join('');
+ const pickEffect=raw=>{
+  const text=String(raw||'').trim();if(!text)throw Error('请输入或选择词条');
+  const suffix=text.match(/\[(\d+)\]$/),matches=data.effects.filter(e=>suffix?e.id===Number(suffix[1]):e.name===text);
+  if(matches.length!==1)throw Error('请从词条列表选择：'+text);
+  return matches[0];
+ };
+ $('specialGlobalAdd').onclick=()=>{
+  try{collectConditionalGrants();const eff=pickEffect($('specialGlobalEffect').value);effectiveSet(eff.id,'*','*',true);renderEffective();}
+  catch(err){toast(err.message);}
+ };
+ const addPair=allow=>{
+  try{
+   collectConditionalGrants();
+   const style=$('specialPairStyle').value.trim();if(!style)throw Error('请输入或选择流派');
+   const eff=pickEffect($('specialPairEffect').value);
+   effectiveSet(eff.id,$('specialPairRole').value,style,allow);
+   renderEffective();
+  }catch(err){toast(err.message);}
+ };
+ $('specialPairAllow').onclick=()=>addPair(true);
+ $('specialPairDeny').onclick=()=>addPair(false);
  $('addConditionalGrant').onclick=()=>{$('conditionalGrantRows').insertAdjacentHTML('beforeend',conditionalRow());effectiveMark();};
  $('conditionalGrantRows').onclick=e=>{const row=e.target.closest('.conditional-grant');if(!row)return;if(e.target.matches('[data-grant-delete]'))row.remove();for(const kind of ['target','trigger']){if(e.target.matches(`[data-grant-${kind}-delete]`))e.target.closest('.simple-rule-line').remove();if(e.target.matches(`[data-grant-${kind}-add]`))row.querySelector(kind==='target'?'.grant-targets':'.grant-triggers').insertAdjacentHTML('beforeend',conditionalEffectLine(null,kind==='trigger'));}effectiveMark();};
  $('conditionalGrantRows').oninput=effectiveMark;$('conditionalGrantRows').onchange=e=>{if(e.target.matches('.grant-role-scope'))e.target.closest('.conditional-grant').querySelector('.grant-roles').hidden=e.target.value==='all';effectiveMark();};

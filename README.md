@@ -2,7 +2,7 @@
 
 黑夜君临 · 出击档案（Nightreign Expedition Archive）是为《艾尔登法环 黑夜君临》玩家制作的 Windows 战果记录、配装分析、玩家标注与游戏内队友浮窗工具。
 
-本工具：[下载 v1.2.1 Windows x64](https://github.com/DK95827/Nightreign-Expedition-Archive/releases/download/v1.2.1/Nightreign-Expedition-Archive-v1.2.1-windows-x64.zip) · 必要依赖：[安装 Npcap](https://npcap.com/#download)
+本工具：[下载 v1.2.2 Windows x64](https://github.com/DK95827/Nightreign-Expedition-Archive/releases/download/v1.2.2/Nightreign-Expedition-Archive-v1.2.2-windows-x64.zip) · 必要依赖：[安装 Npcap](https://npcap.com/#download)
 
 ## 游戏内浮窗
 

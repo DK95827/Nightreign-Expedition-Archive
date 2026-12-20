@@ -1,23 +1,27 @@
 {
   "schemaVersion": 2,
-  "revision": 106,
+  "revision": 137,
   "styleCatalog": {
     "magic": [
-      "兽爪",
-      "巨人火",
       "挖石",
       "爆散",
-      "狩猎神祇",
-      "癫火",
       "荆棘",
       "辉剑",
       "迅剑",
       "重力",
-      "野兽",
       "隐形",
+      "通用法"
+    ],
+    "incantation": [
+      "兽爪",
+      "巨人火",
+      "狩猎神祇",
+      "癫火",
+      "野兽",
       "雷枪",
       "黄金律法",
-      "龙飨"
+      "龙飨",
+      "通用祷"
     ],
     "weapon": [
       "短剑",
@@ -49,15 +53,763 @@
       "弩炮",
       "小盾",
       "中盾",
-      "大盾",
-      "火把",
-      "通用法",
-      "通用祷"
+      "大盾"
     ]
   },
   "styles": {
-    "M01": {
-      "id": "M01",
+    "O04": {
+      "id": "O04",
+      "label": "蓝泪",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 610,
+          "roles": [],
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "血量偏低时，能提升减伤率",
+              "minimum": 2,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "血量偏低时能提升减伤率"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O07": {
+      "id": "O07",
+      "label": "美甲",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 790,
+          "roles": [
+            "复仇者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·出击炎击／决心／属性附魔",
+              "minimum": 1,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "武器战技改为炎击",
+                "武器战技改为决心",
+                "出击时的武器附加魔力属性攻击力",
+                "出击时的武器附加火属性攻击力",
+                "出击时的武器附加雷属性攻击力",
+                "出击时的武器附加圣属性攻击力"
+              ]
+            },
+            {
+              "kind": "terms",
+              "name": "遗物·属性／魔力攻击力",
+              "minimum": 2,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "提升属性",
+                "提升魔力"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 790,
+          "roles": [
+            "复仇者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·出击炎击／决心／属性附魔",
+              "minimum": 1,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "武器战技改为炎击",
+                "武器战技改为决心",
+                "出击时的武器附加魔力属性攻击力",
+                "出击时的武器附加火属性攻击力",
+                "出击时的武器附加雷属性攻击力",
+                "出击时的武器附加圣属性攻击力"
+              ]
+            },
+            {
+              "kind": "terms",
+              "name": "【复仇者】提升生命力、耐力，但降低集中力",
+              "minimum": 1,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "【复仇者】提升生命力"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O08": {
+      "id": "O08",
+      "label": "跑攻",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 800,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "强化冲刺攻击",
+              "minimum": 2,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "冲刺攻击"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O09": {
+      "id": "O09",
+      "label": "蓄力",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 805,
+          "roles": [
+            "无赖"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "强化蓄力攻击／蓄力攻击命中词条",
+              "minimum": 1,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "强化蓄力",
+                "蓄力攻击命中时"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 940,
+          "roles": [
+            "无赖"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到拳头",
+              "minimum": 1,
+              "foundType": "拳头"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O12": {
+      "id": "O12",
+      "label": "防反",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 830,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·强化防御反击",
+              "minimum": 2,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "强化防御反击"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O13": {
+      "id": "O13",
+      "label": "致命一击",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 840,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·强化致命一击",
+              "minimum": 2,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "强化致命一击"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O14": {
+      "id": "O14",
+      "label": "太奶",
+      "branches": [
+        {
+          "enabled": false,
+          "onlyEmpty": false,
+          "order": 885,
+          "roles": [
+            "执行者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "【执行者】发动能力词条",
+              "minimum": 1,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "【执行者】发动能力"
+              ]
+            },
+            {
+              "kind": "terms",
+              "name": "周围陷入异常状态时提升攻击力",
+              "minimum": 1,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "周围陷入"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O01": {
+      "id": "O01",
+      "label": "杀人书",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 500,
+          "roles": [
+            "女爵"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "在绝招发动期间打倒敌人时，能提升攻击力",
+              "minimum": 1,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "在绝招发动期间打倒敌人时能提升攻击力"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O02": {
+      "id": "O02",
+      "label": "垃圾王",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 510,
+          "roles": [],
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "垃圾王遗物",
+              "minimum": 1,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "缓慢提升"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O03": {
+      "id": "O03",
+      "label": "红泪",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 600,
+          "roles": [],
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "血量偏低时，能提升攻击力",
+              "minimum": 2,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "血量偏低时能提升攻击力"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O05": {
+      "id": "O05",
+      "label": "战技",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 700,
+          "roles": [
+            "复仇者",
+            "隐士",
+            "执行者",
+            "追踪者",
+            "女爵",
+            "学者",
+            "送葬者",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "拳套修"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·提升战技攻击力",
+              "minimum": 1,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "战技攻击力"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 700,
+          "roles": [
+            "无赖"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "提升战技攻击力",
+              "minimum": 2,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "战技攻击力"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": true,
+          "order": 955,
+          "roles": [
+            "复仇者",
+            "隐士",
+            "执行者",
+            "追踪者",
+            "女爵",
+            "学者",
+            "送葬者",
+            "无赖",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "无赖": [
+              "【无赖】提升集中力、智力，但降低生命力、耐力"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "提升战技攻击力",
+              "minimum": 1,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "战技攻击力"
+              ]
+            },
+            {
+              "kind": "terms",
+              "name": "武器·战技／近战／攻击力词条",
+              "minimum": 2,
+              "source": "武器",
+              "mode": "total",
+              "words": [
+                "战技攻击力",
+                "近战攻击力",
+                "提升攻击力"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O06": {
+      "id": "O06",
+      "label": "壶",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 710,
+          "roles": [
+            "女爵",
+            "学者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "提升投掷壶的攻击力",
+              "minimum": 2,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "投掷壶的攻击力"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O10": {
+      "id": "O10",
+      "label": "跳劈",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 810,
+          "roles": [
+            "追踪者",
+            "无赖"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "强化跳跃攻击",
+              "minimum": 1,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "跳跃攻击"
+              ]
+            },
+            {
+              "kind": "terms",
+              "name": "强化跳跃攻击／双手各持／近战攻击力",
+              "minimum": 2,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "跳跃攻击",
+                "提升双手各持时的攻击力",
+                "近战攻击力"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": true,
+          "order": 960,
+          "roles": [
+            "追踪者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "战技追"
+          ],
+          "join": "any",
+          "conditions": [
+            {
+              "kind": "weapon",
+              "name": "装备武器·双大剑",
+              "minimum": 2,
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "大剑"
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 810,
+          "roles": [
+            "追踪者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "战技追"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "weapon",
+              "name": "装备武器·双小曲",
+              "minimum": 2,
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "曲剑"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O11": {
+      "id": "O11",
+      "label": "轻击",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 820,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "强化轻攻击的第一记攻击",
+              "minimum": 3,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "强化轻攻击的第一记攻击"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O17": {
+      "id": "O17",
+      "label": "肉",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 900,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·血量上限／持续回血／物理减伤+2",
+              "minimum": 3,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "持续恢复血量",
+                "提升血量上限",
+                "物理减伤率+2"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 900,
+          "roles": [
+            "复仇者",
+            "隐士",
+            "执行者",
+            "女爵",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升生命力、耐力，但降低集中力"
+            ],
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "执行者": [
+              "【执行者】提升生命力、耐力，但降低感应"
+            ],
+            "女爵": [
+              "【女爵】提升生命力、力气，但降低集中力"
+            ],
+            "铁之眼": [
+              "【铁之眼】提升生命力、力气，但降低灵巧"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·血量上限／物理减伤+2",
+              "minimum": 2,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "提升血量上限",
+                "物理减伤率+2"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "O16": {
+      "id": "O16",
+      "label": "防御",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 888,
+          "roles": [
+            "学者",
+            "守护者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "防反"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·防御相关词条",
+              "minimum": 2,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "防御"
+              ]
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "S01": {
+      "id": "S01",
       "label": "辉剑",
       "branches": [
         {
@@ -71,7 +823,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化辉剑",
+              "name": "强化辉剑的魔法",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -84,8 +836,8 @@
         }
       ]
     },
-    "M02": {
-      "id": "M02",
+    "S02": {
+      "id": "S02",
       "label": "挖石",
       "branches": [
         {
@@ -99,7 +851,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化挖石",
+              "name": "强化挖石的魔法",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -112,8 +864,8 @@
         }
       ]
     },
-    "M03": {
-      "id": "M03",
+    "S03": {
+      "id": "S03",
       "label": "迅剑",
       "branches": [
         {
@@ -127,7 +879,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化卡利亚",
+              "name": "强化卡利亚剑的魔法",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -140,8 +892,8 @@
         }
       ]
     },
-    "M04": {
-      "id": "M04",
+    "S04": {
+      "id": "S04",
       "label": "隐形",
       "branches": [
         {
@@ -155,7 +907,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化隐形",
+              "name": "强化隐形的魔法",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -168,8 +920,8 @@
         }
       ]
     },
-    "M05": {
-      "id": "M05",
+    "S05": {
+      "id": "S05",
       "label": "爆散",
       "branches": [
         {
@@ -183,7 +935,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化结晶人",
+              "name": "强化结晶人的魔法",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -196,8 +948,8 @@
         }
       ]
     },
-    "M06": {
-      "id": "M06",
+    "S06": {
+      "id": "S06",
       "label": "重力",
       "branches": [
         {
@@ -211,7 +963,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化重力",
+              "name": "强化重力的魔法",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -224,89 +976,230 @@
         }
       ]
     },
-    "M07": {
-      "id": "M07",
+    "S07": {
+      "id": "S07",
       "label": "荆棘",
       "branches": [
         {
           "enabled": true,
-          "order": 70,
           "onlyEmpty": false,
+          "order": 70,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
             {
               "kind": "terms",
+              "name": "强化荆棘的魔法",
+              "minimum": 2,
               "source": "全部",
+              "mode": "total",
               "words": [
                 "强化荆棘"
-              ],
-              "minimum": 2,
-              "mode": "total",
-              "name": "强化荆棘"
+              ]
             }
           ],
           "description": ""
         }
       ]
     },
-    "M08": {
-      "id": "M08",
+    "A13": {
+      "id": "A13",
+      "label": "小槌",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 275,
+          "roles": [
+            "复仇者",
+            "追踪者",
+            "女爵",
+            "送葬者",
+            "无赖",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "女爵": [
+              "【女爵】提升生命力、力气，但降低集中力"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ],
+            "铁之眼": [
+              "【铁之眼】提升生命力、力气，但降低灵巧"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到槌",
+              "minimum": 1,
+              "foundType": "槌"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "I01": {
+      "id": "I01",
       "label": "黄金律法",
       "branches": [
         {
           "enabled": true,
-          "order": 80,
           "onlyEmpty": false,
+          "order": 80,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
             {
               "kind": "terms",
+              "name": "强化黄金律法基本主义的祷告",
+              "minimum": 2,
               "source": "全部",
+              "mode": "total",
               "words": [
                 "强化黄金律法"
-              ],
-              "minimum": 2,
-              "mode": "total",
-              "name": "强化黄金律法"
+              ]
             }
           ],
           "description": ""
         }
       ]
     },
-    "M09": {
-      "id": "M09",
+    "S08": {
+      "id": "S08",
+      "label": "通用法",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 75,
+          "roles": [
+            "复仇者",
+            "追踪者",
+            "女爵",
+            "学者",
+            "无赖"
+          ],
+          "jobChangeRequirements": {
+            "追踪者": [
+              "【追踪者】提升智力、信仰，但降低力气、灵巧"
+            ],
+            "无赖": [
+              "【无赖】提升集中力、智力，但降低生命力、耐力"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到手杖",
+              "minimum": 1,
+              "foundType": "手杖"
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 890,
+          "roles": [
+            "隐士"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "挖石",
+            "爆散",
+            "荆棘",
+            "辉剑",
+            "迅剑",
+            "重力",
+            "隐形"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·魔法／魔力／属性攻击力",
+              "minimum": 3,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "强化魔法",
+                "提升属性",
+                "提升魔力"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": true,
+          "order": 895,
+          "roles": [
+            "隐士"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "weapon",
+              "name": "装备武器·手杖",
+              "minimum": 1,
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "手杖"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "I02": {
+      "id": "I02",
       "label": "雷枪",
       "branches": [
         {
           "enabled": true,
-          "order": 90,
           "onlyEmpty": false,
+          "order": 90,
           "roles": [],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
             {
               "kind": "terms",
+              "name": "强化王城古龙信仰的祷告",
+              "minimum": 2,
               "source": "全部",
+              "mode": "total",
               "words": [
                 "强化王城"
-              ],
-              "minimum": 2,
-              "mode": "total",
-              "name": "强化王城"
+              ]
             }
           ],
           "description": ""
         }
       ]
     },
-    "M10": {
-      "id": "M10",
+    "I03": {
+      "id": "I03",
       "label": "巨人火",
       "branches": [
         {
@@ -320,7 +1213,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化巨人",
+              "name": "强化巨人火焰的祷告",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -333,14 +1226,14 @@
         }
       ]
     },
-    "M11": {
-      "id": "M11",
+    "I04": {
+      "id": "I04",
       "label": "狩猎神祇",
       "branches": [
         {
           "enabled": true,
-          "order": 110,
           "onlyEmpty": false,
+          "order": 110,
           "roles": [
             "复仇者",
             "隐士",
@@ -348,12 +1241,13 @@
             "送葬者",
             "守护者"
           ],
+          "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化狩猎神祇",
+              "name": "强化狩猎神祇的祷告",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -366,8 +1260,8 @@
         }
       ]
     },
-    "M12": {
-      "id": "M12",
+    "I05": {
+      "id": "I05",
       "label": "兽爪",
       "branches": [
         {
@@ -383,9 +1277,9 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化野兽",
+              "name": "强化野兽的祷告",
               "minimum": 1,
-              "source": "遗物",
+              "source": "全部",
               "mode": "total",
               "words": [
                 "强化野兽"
@@ -393,7 +1287,7 @@
             },
             {
               "kind": "terms",
-              "name": "出击兽爪",
+              "name": "出击时武器祷告改为“兽爪”",
               "minimum": 1,
               "source": "遗物",
               "mode": "total",
@@ -406,8 +1300,8 @@
         }
       ]
     },
-    "M12-1": {
-      "id": "M12-1",
+    "I06": {
+      "id": "I06",
       "label": "野兽",
       "branches": [
         {
@@ -430,7 +1324,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化野兽",
+              "name": "强化野兽的祷告",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -443,8 +1337,8 @@
         }
       ]
     },
-    "M13": {
-      "id": "M13",
+    "I07": {
+      "id": "I07",
       "label": "癫火",
       "branches": [
         {
@@ -458,7 +1352,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化癫火",
+              "name": "强化癫火的祷告",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -471,8 +1365,8 @@
         }
       ]
     },
-    "M14": {
-      "id": "M14",
+    "I08": {
+      "id": "I08",
       "label": "龙飨",
       "branches": [
         {
@@ -486,7 +1380,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "强化龙飨或咆哮与吐息",
+              "name": "强化龙飨的祷告／强化咆哮与吐息",
               "minimum": 2,
               "source": "全部",
               "mode": "total",
@@ -497,11 +1391,138 @@
             }
           ],
           "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 150,
+          "roles": [
+            "复仇者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·强化龙飨的祷告／强化咆哮与吐息",
+              "minimum": 1,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "强化龙飨",
+                "咆哮与吐息"
+              ]
+            },
+            {
+              "kind": "terms",
+              "name": "出击时武器祷告改为“龙焰”",
+              "minimum": 1,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "龙焰"
+              ]
+            }
+          ],
+          "description": ""
         }
       ]
     },
-    "W01": {
-      "id": "W01",
+    "I09": {
+      "id": "I09",
+      "label": "通用祷",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 400,
+          "roles": [
+            "隐士",
+            "女爵",
+            "送葬者",
+            "守护者"
+          ],
+          "jobChangeRequirements": {
+            "送葬者": [
+              "【送葬者】提升集中力、信仰，但降低力气"
+            ],
+            "守护者": [
+              "【守护者】提升集中力、信仰，但降低生命力"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到圣印记",
+              "minimum": 1,
+              "foundType": "圣印记"
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 890,
+          "roles": [
+            "复仇者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "兽爪",
+            "巨人火",
+            "狩猎神祇",
+            "癫火",
+            "野兽",
+            "雷枪",
+            "黄金律法",
+            "龙飨"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "遗物·祷告／属性攻击力",
+              "minimum": 3,
+              "source": "遗物",
+              "mode": "total",
+              "words": [
+                "强化祷告",
+                "提升属性"
+              ]
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": true,
+          "order": 895,
+          "roles": [
+            "复仇者"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "weapon",
+              "name": "装备武器·圣印记",
+              "minimum": 1,
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "圣印记"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A01": {
+      "id": "A01",
       "label": "短剑",
       "branches": [
         {
@@ -517,7 +1538,7 @@
           "conditions": [
             {
               "kind": "terms",
-              "name": "短剑攻击",
+              "name": "遗物·短剑攻击力／攻击命中恢复精力",
               "minimum": 1,
               "source": "遗物",
               "mode": "total",
@@ -580,807 +1601,14 @@
         }
       ]
     },
-    "W27": {
-      "id": "W27",
-      "label": "通用祷",
+    "A02": {
+      "id": "A02",
+      "label": "直剑",
       "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 400,
-          "roles": [
-            "隐士",
-            "女爵",
-            "送葬者",
-            "守护者"
-          ],
-          "jobChangeRequirements": {
-            "送葬者": [
-              "【送葬者】提升集中力、信仰，但降低力气"
-            ],
-            "守护者": [
-              "【守护者】提升集中力、信仰，但降低生命力"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到圣印记",
-              "minimum": 1,
-              "foundType": "圣印记"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W26": {
-      "id": "W26",
-      "label": "通用法",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 390,
-          "roles": [
-            "复仇者",
-            "追踪者",
-            "女爵",
-            "学者",
-            "无赖"
-          ],
-          "jobChangeRequirements": {
-            "追踪者": [
-              "【追踪者】提升智力、信仰，但降低力气、灵巧"
-            ],
-            "无赖": [
-              "【无赖】提升集中力、智力，但降低生命力、耐力"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗",
-            "辉剑爵",
-            "挖石爵",
-            "迅剑爵",
-            "隐形爵",
-            "爆散爵",
-            "重力爵",
-            "荆棘爵"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到手杖",
-              "minimum": 1,
-              "foundType": "手杖"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W25": {
-      "id": "W25",
-      "label": "大盾",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 380,
-          "roles": [
-            "学者",
-            "守护者"
-          ],
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到大盾",
-              "minimum": 1,
-              "foundType": "大盾"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W24": {
-      "id": "W24",
-      "label": "小盾",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 370,
-          "roles": [],
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到小盾",
-              "minimum": 1,
-              "foundType": "小盾"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W23": {
-      "id": "W23",
-      "label": "大弓",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 365,
-          "roles": [
-            "复仇者",
-            "追踪者",
-            "送葬者",
-            "无赖",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "复仇者": [
-              "【复仇者】提升力气，但降低信仰"
-            ],
-            "追踪者": [
-              "【追踪者】提升集中力，但降低生命力"
-            ],
-            "送葬者": [
-              "【送葬者】提升集中力、信仰，但降低力气"
-            ]
-          },
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到大弓",
-              "minimum": 1,
-              "foundType": "大弓"
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 910,
-          "roles": [
-            "追踪者",
-            "送葬者",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "weapon",
-              "name": "大弓箭雨",
-              "minimum": 1,
-              "nameContains": "",
-              "skill": "箭雨",
-              "weaponType": "大弓"
-            },
-            {
-              "kind": "terms",
-              "name": "攻击力词条",
-              "minimum": 1,
-              "source": "武器",
-              "mode": "total",
-              "words": [
-                "战技攻击力",
-                "强化射击"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 920,
-          "roles": [
-            "复仇者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "攻击力词条",
-              "minimum": 1,
-              "source": "武器",
-              "mode": "total",
-              "words": [
-                "战技攻击力",
-                "强化射击",
-                "提升攻击力"
-              ]
-            },
-            {
-              "kind": "weapon",
-              "name": "大弓箭雨",
-              "minimum": 1,
-              "nameContains": "大弓",
-              "skill": "箭雨",
-              "weaponType": ""
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W22": {
-      "id": "W22",
-      "label": "弓",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 360,
-          "roles": [
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [
-            "短剑眼",
-            "直剑眼",
-            "大剑眼",
-            "特大剑眼",
-            "小曲眼",
-            "大曲眼",
-            "刀眼",
-            "双头剑眼",
-            "刺剑眼",
-            "重刺剑眼",
-            "小槌眼",
-            "大槌眼",
-            "连枷眼",
-            "矛眼",
-            "大矛眼",
-            "戟眼",
-            "镰刀眼",
-            "拳套眼",
-            "钩爪眼",
-            "软鞭眼",
-            "特大眼",
-            "大弓眼",
-            "弩眼",
-            "弩炮眼",
-            "小盾眼",
-            "中盾眼",
-            "大盾眼",
-            "法眼",
-            "祷眼",
-            "火把眼"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "射击词条",
-              "minimum": 1,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "射击"
-              ]
-            },
-            {
-              "kind": "weapon",
-              "name": "",
-              "minimum": 1,
-              "nameContains": "",
-              "skill": "",
-              "weaponType": "弓"
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": true,
-          "order": 930,
-          "roles": [
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "weapon",
-              "name": "弓",
-              "minimum": 1,
-              "nameContains": "",
-              "skill": "",
-              "weaponType": "弓"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W21": {
-      "id": "W21",
-      "label": "钩爪",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 350,
-          "roles": [
-            "隐士",
-            "执行者",
-            "追踪者",
-            "女爵",
-            "学者",
-            "送葬者",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "隐士": [
-              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
-            ],
-            "学者": [
-              "【学者】提升耐力、灵巧，但降低智力、感应"
-            ],
-            "送葬者": [
-              "【送葬者】提升灵巧，但降低生命力、信仰"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到钩爪",
-              "minimum": 1,
-              "foundType": "钩爪"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W20": {
-      "id": "W20",
-      "label": "拳套",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 340,
-          "roles": [
-            "复仇者",
-            "追踪者",
-            "女爵",
-            "送葬者",
-            "无赖",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "复仇者": [
-              "【复仇者】提升力气，但降低信仰"
-            ],
-            "女爵": [
-              "【女爵】提升生命力、力气，但降低集中力"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ],
-            "铁之眼": [
-              "【铁之眼】提升生命力、力气，但降低灵巧"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到拳头",
-              "minimum": 1,
-              "foundType": "拳头"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W17": {
-      "id": "W17",
-      "label": "矛",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 310,
-          "roles": [
-            "隐士",
-            "执行者",
-            "追踪者",
-            "女爵",
-            "学者",
-            "送葬者",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "隐士": [
-              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
-            ],
-            "学者": [
-              "【学者】提升耐力、灵巧，但降低智力、感应"
-            ],
-            "送葬者": [
-              "【送葬者】提升灵巧，但降低生命力、信仰"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到矛",
-              "minimum": 1,
-              "foundType": "矛"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W18": {
-      "id": "W18",
-      "label": "大矛",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 320,
-          "roles": [
-            "复仇者",
-            "追踪者",
-            "女爵",
-            "送葬者",
-            "无赖",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "复仇者": [
-              "【复仇者】提升力气，但降低信仰"
-            ],
-            "女爵": [
-              "【女爵】提升生命力、力气，但降低集中力"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ],
-            "铁之眼": [
-              "【铁之眼】提升生命力、力气，但降低灵巧"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到大矛",
-              "minimum": 1,
-              "foundType": "大矛"
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 440,
-          "roles": [
-            "复仇者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到大矛",
-              "minimum": 1,
-              "foundType": "大矛"
-            },
-            {
-              "kind": "terms",
-              "name": "复仇者力气转职",
-              "minimum": 1,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "【复仇者】提升力气"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W19": {
-      "id": "W19",
-      "label": "镰刀",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 330,
-          "roles": [
-            "隐士",
-            "执行者",
-            "追踪者",
-            "学者",
-            "送葬者",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "隐士": [
-              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
-            ],
-            "学者": [
-              "【学者】提升耐力、灵巧，但降低智力、感应"
-            ],
-            "送葬者": [
-              "【送葬者】提升灵巧，但降低生命力、信仰",
-              "【送葬者】提升集中力、信仰，但降低力气"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力",
-              "【守护者】提升集中力、信仰，但降低生命力"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到镰刀",
-              "minimum": 1,
-              "foundType": "镰刀"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W16": {
-      "id": "W16",
-      "label": "特大",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 300,
-          "roles": [
-            "复仇者",
-            "追踪者",
-            "女爵",
-            "送葬者",
-            "无赖",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "复仇者": [
-              "【复仇者】提升力气，但降低信仰"
-            ],
-            "女爵": [
-              "【女爵】提升生命力、力气，但降低集中力"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ],
-            "铁之眼": [
-              "【铁之眼】提升生命力、力气，但降低灵巧"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到特大武器",
-              "minimum": 1,
-              "foundType": "特大武器"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W15": {
-      "id": "W15",
-      "label": "连枷",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 290,
-          "roles": [
-            "隐士",
-            "追踪者",
-            "女爵",
-            "学者",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "隐士": [
-              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
-            ],
-            "学者": [
-              "【学者】提升耐力、灵巧，但降低智力、感应",
-              "【学者】提升集中力，但降低生命力"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力",
-              "【守护者】提升集中力、信仰，但降低生命力"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到连枷",
-              "minimum": 1,
-              "foundType": "连枷"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W14": {
-      "id": "W14",
-      "label": "大槌",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 280,
-          "roles": [
-            "复仇者",
-            "追踪者",
-            "女爵",
-            "送葬者",
-            "无赖",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "复仇者": [
-              "【复仇者】提升力气，但降低信仰"
-            ],
-            "女爵": [
-              "【女爵】提升生命力、力气，但降低集中力"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ],
-            "铁之眼": [
-              "【铁之眼】提升生命力、力气，但降低灵巧"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到大槌",
-              "minimum": 1,
-              "foundType": "大槌"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W13": {
-      "id": "W13",
-      "label": "大斧",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 270,
-          "roles": [
-            "复仇者",
-            "追踪者",
-            "女爵",
-            "送葬者",
-            "无赖",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "复仇者": [
-              "【复仇者】提升力气，但降低信仰"
-            ],
-            "女爵": [
-              "【女爵】提升生命力、力气，但降低集中力"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ],
-            "铁之眼": [
-              "【铁之眼】提升生命力、力气，但降低灵巧"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到大斧",
-              "minimum": 1,
-              "foundType": "大斧"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W12": {
-      "id": "W12",
-      "label": "小斧",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 260,
+          "order": 170,
           "roles": [],
           "jobChangeRequirements": {},
           "excludeTags": [
@@ -1390,117 +1618,28 @@
           "conditions": [
             {
               "kind": "found",
-              "name": "找到斧",
+              "name": "找到直剑",
               "minimum": 1,
-              "foundType": "斧"
+              "foundType": "直剑"
             }
           ],
           "description": ""
         }
       ]
     },
-    "W11": {
-      "id": "W11",
-      "label": "双头剑",
+    "A03": {
+      "id": "A03",
+      "label": "大剑",
       "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 250,
-          "roles": [
-            "隐士",
-            "执行者",
-            "追踪者",
-            "女爵",
-            "学者",
-            "送葬者",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "隐士": [
-              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
-            ],
-            "送葬者": [
-              "【送葬者】提升灵巧，但降低生命力、信仰"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到双头剑",
-              "minimum": 1,
-              "foundType": "双头剑"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W10": {
-      "id": "W10",
-      "label": "刀",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 240,
-          "roles": [
-            "隐士",
-            "追踪者",
-            "女爵",
-            "学者",
-            "送葬者",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "隐士": [
-              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
-            ],
-            "送葬者": [
-              "【送葬者】提升灵巧，但降低生命力、信仰"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ]
-          },
-          "excludeTags": [
-            "兽爪蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "找到刀",
-              "minimum": 1,
-              "foundType": "刀"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "W09": {
-      "id": "W09",
-      "label": "大曲",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 230,
+          "order": 180,
           "roles": [
             "复仇者",
-            "追踪者",
             "女爵",
             "送葬者",
+            "无赖",
             "守护者",
             "铁之眼"
           ],
@@ -1525,17 +1664,134 @@
           "conditions": [
             {
               "kind": "found",
-              "name": "找到大曲剑",
+              "name": "找到大剑",
               "minimum": 1,
-              "foundType": "大曲剑"
+              "foundType": "大剑"
             }
           ],
           "description": ""
         }
       ]
     },
-    "W08": {
-      "id": "W08",
+    "A04": {
+      "id": "A04",
+      "label": "特大剑",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 190,
+          "roles": [
+            "复仇者",
+            "追踪者",
+            "女爵",
+            "送葬者",
+            "无赖",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "女爵": [
+              "【女爵】提升生命力、力气，但降低集中力"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ],
+            "铁之眼": [
+              "【铁之眼】提升生命力、力气，但降低灵巧"
+            ]
+          },
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到特大剑",
+              "minimum": 1,
+              "foundType": "特大剑"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A05": {
+      "id": "A05",
+      "label": "刺剑",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 200,
+          "roles": [
+            "隐士",
+            "执行者",
+            "追踪者",
+            "女爵",
+            "送葬者",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "送葬者": [
+              "【送葬者】提升灵巧，但降低生命力、信仰"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ]
+          },
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到刺剑",
+              "minimum": 1,
+              "foundType": "刺剑"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A06": {
+      "id": "A06",
+      "label": "重刺剑",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 210,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到重刺剑",
+              "minimum": 1,
+              "foundType": "重刺剑"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A07": {
+      "id": "A07",
       "label": "小曲",
       "branches": [
         {
@@ -1582,16 +1838,36 @@
         }
       ]
     },
-    "W07": {
-      "id": "W07",
-      "label": "重刺剑",
+    "A08": {
+      "id": "A08",
+      "label": "大曲",
       "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 210,
-          "roles": [],
-          "jobChangeRequirements": {},
+          "order": 230,
+          "roles": [
+            "复仇者",
+            "追踪者",
+            "女爵",
+            "送葬者",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "女爵": [
+              "【女爵】提升生命力、力气，但降低集中力"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ],
+            "铁之眼": [
+              "【铁之眼】提升生命力、力气，但降低灵巧"
+            ]
+          },
           "excludeTags": [
             "兽爪蜗"
           ],
@@ -1599,28 +1875,28 @@
           "conditions": [
             {
               "kind": "found",
-              "name": "找到重刺剑",
+              "name": "找到大曲剑",
               "minimum": 1,
-              "foundType": "重刺剑"
+              "foundType": "大曲剑"
             }
           ],
           "description": ""
         }
       ]
     },
-    "W06": {
-      "id": "W06",
-      "label": "刺剑",
+    "A09": {
+      "id": "A09",
+      "label": "刀",
       "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 200,
+          "order": 240,
           "roles": [
             "隐士",
-            "执行者",
             "追踪者",
             "女爵",
+            "学者",
             "送葬者",
             "守护者",
             "铁之眼"
@@ -1643,23 +1919,94 @@
           "conditions": [
             {
               "kind": "found",
-              "name": "找到刺剑",
+              "name": "找到刀",
               "minimum": 1,
-              "foundType": "刺剑"
+              "foundType": "刀"
             }
           ],
           "description": ""
         }
       ]
     },
-    "W05": {
-      "id": "W05",
-      "label": "特大剑",
+    "A10": {
+      "id": "A10",
+      "label": "双头剑",
       "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 190,
+          "order": 250,
+          "roles": [
+            "隐士",
+            "执行者",
+            "追踪者",
+            "女爵",
+            "学者",
+            "送葬者",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "送葬者": [
+              "【送葬者】提升灵巧，但降低生命力、信仰"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ]
+          },
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到双头剑",
+              "minimum": 1,
+              "foundType": "双头剑"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A11": {
+      "id": "A11",
+      "label": "小斧",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 260,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到斧",
+              "minimum": 1,
+              "foundType": "斧"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A12": {
+      "id": "A12",
+      "label": "大斧",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 270,
           "roles": [
             "复仇者",
             "追踪者",
@@ -1690,25 +2037,26 @@
           "conditions": [
             {
               "kind": "found",
-              "name": "找到特大剑",
+              "name": "找到大斧",
               "minimum": 1,
-              "foundType": "特大剑"
+              "foundType": "大斧"
             }
           ],
           "description": ""
         }
       ]
     },
-    "W04": {
-      "id": "W04",
-      "label": "大剑",
+    "A14": {
+      "id": "A14",
+      "label": "大槌",
       "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 180,
+          "order": 280,
           "roles": [
             "复仇者",
+            "追踪者",
             "女爵",
             "送葬者",
             "无赖",
@@ -1736,24 +2084,44 @@
           "conditions": [
             {
               "kind": "found",
-              "name": "找到大剑",
+              "name": "找到大槌",
               "minimum": 1,
-              "foundType": "大剑"
+              "foundType": "大槌"
             }
           ],
           "description": ""
         }
       ]
     },
-    "W03": {
-      "id": "W03",
-      "label": "直剑",
+    "A15": {
+      "id": "A15",
+      "label": "连枷",
       "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 170,
-          "roles": [],
+          "order": 290,
+          "roles": [
+            "隐士",
+            "追踪者",
+            "女爵",
+            "学者",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "学者": [
+              "【学者】提升耐力、灵巧，但降低智力、感应",
+              "【学者】提升集中力，但降低生命力"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力",
+              "【守护者】提升集中力、信仰，但降低生命力"
+            ]
+          },
           "excludeTags": [
             "兽爪蜗"
           ],
@@ -1761,200 +2129,220 @@
           "conditions": [
             {
               "kind": "found",
-              "name": "找到直剑",
+              "name": "找到连枷",
               "minimum": 1,
-              "foundType": "直剑"
+              "foundType": "连枷"
             }
           ],
           "description": ""
         }
       ]
     },
-    "O04": {
-      "id": "O04",
-      "label": "蓝泪",
+    "A16": {
+      "id": "A16",
+      "label": "特大",
       "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 610,
-          "roles": [],
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "仅遗物；血量偏低时能提升减伤率",
-              "minimum": 2,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "血量偏低时能提升减伤率"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O07": {
-      "id": "O07",
-      "label": "美甲",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 790,
+          "order": 300,
           "roles": [
-            "复仇者"
+            "复仇者",
+            "追踪者",
+            "女爵",
+            "送葬者",
+            "无赖",
+            "守护者",
+            "铁之眼"
           ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "开局炎击/决心/属性攻击附加",
-              "minimum": 1,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "武器战技改为炎击",
-                "武器战技改为决心",
-                "出击时的武器附加魔力属性攻击力",
-                "出击时的武器附加火属性攻击力",
-                "出击时的武器附加雷属性攻击力",
-                "出击时的武器附加圣属性攻击力"
-              ]
-            },
-            {
-              "kind": "terms",
-              "name": "美甲攻击力",
-              "minimum": 2,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "提升属性",
-                "提升魔力"
-              ]
-            }
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "女爵": [
+              "【女爵】提升生命力、力气，但降低集中力"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ],
+            "铁之眼": [
+              "【铁之眼】提升生命力、力气，但降低灵巧"
+            ]
+          },
+          "excludeTags": [
+            "兽爪蜗"
           ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 790,
-          "roles": [
-            "复仇者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "开局炎击/决心/属性攻击附加",
-              "minimum": 1,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "武器战技改为炎击",
-                "武器战技改为决心",
-                "出击时的武器附加魔力属性攻击力",
-                "出击时的武器附加火属性攻击力",
-                "出击时的武器附加雷属性攻击力",
-                "出击时的武器附加圣属性攻击力"
-              ]
-            },
-            {
-              "kind": "terms",
-              "name": "【复仇者】生命转职",
-              "minimum": 1,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "【复仇者】提升生命力"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O08": {
-      "id": "O08",
-      "label": "跑攻",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 800,
-          "roles": [],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "武器词条冲刺攻击",
-              "minimum": 2,
-              "source": "武器",
-              "mode": "total",
-              "words": [
-                "冲刺攻击"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O09": {
-      "id": "O09",
-      "label": "蓄力",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 805,
-          "roles": [
-            "无赖"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "蓄力词条",
-              "minimum": 1,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "强化蓄力",
-                "蓄力攻击命中时"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 940,
-          "roles": [
-            "无赖"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
           "join": "all",
           "conditions": [
             {
               "kind": "found",
-              "name": "",
+              "name": "找到特大武器",
               "minimum": 1,
-              "foundType": "拳头"
+              "foundType": "特大武器"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A17": {
+      "id": "A17",
+      "label": "矛",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 310,
+          "roles": [
+            "隐士",
+            "执行者",
+            "追踪者",
+            "女爵",
+            "学者",
+            "送葬者",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "学者": [
+              "【学者】提升耐力、灵巧，但降低智力、感应"
+            ],
+            "送葬者": [
+              "【送葬者】提升灵巧，但降低生命力、信仰"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ]
+          },
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到矛",
+              "minimum": 1,
+              "foundType": "矛"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A18": {
+      "id": "A18",
+      "label": "大矛",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 320,
+          "roles": [
+            "复仇者",
+            "追踪者",
+            "女爵",
+            "送葬者",
+            "无赖",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "女爵": [
+              "【女爵】提升生命力、力气，但降低集中力"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ],
+            "铁之眼": [
+              "【铁之眼】提升生命力、力气，但降低灵巧"
+            ]
+          },
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到大矛",
+              "minimum": 1,
+              "foundType": "大矛"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "R01": {
+      "id": "R01",
+      "label": "弓",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 360,
+          "roles": [
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "短剑眼",
+            "直剑眼",
+            "大剑眼",
+            "特大剑眼",
+            "小曲眼",
+            "大曲眼",
+            "刀眼",
+            "双头剑眼",
+            "刺剑眼",
+            "重刺剑眼",
+            "小槌眼",
+            "大槌眼",
+            "连枷眼",
+            "矛眼",
+            "大矛眼",
+            "戟眼",
+            "镰刀眼",
+            "拳套眼",
+            "钩爪眼",
+            "软鞭眼",
+            "特大眼",
+            "大弓眼",
+            "弩眼",
+            "弩炮眼",
+            "小盾眼",
+            "中盾眼",
+            "大盾眼",
+            "法眼",
+            "祷眼",
+            "火把眼"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "terms",
+              "name": "强化射击词条",
+              "minimum": 1,
+              "source": "全部",
+              "mode": "total",
+              "words": [
+                "射击"
+              ]
+            },
+            {
+              "kind": "weapon",
+              "name": "装备武器·弓",
+              "minimum": 1,
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "弓"
             }
           ],
           "description": ""
@@ -1962,200 +2350,106 @@
         {
           "enabled": true,
           "onlyEmpty": true,
-          "order": 970,
+          "order": 930,
           "roles": [
-            "无赖"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [],
-          "description": ""
-        }
-      ]
-    },
-    "O12": {
-      "id": "O12",
-      "label": "防反",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 830,
-          "roles": [],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "仅遗物；强化防御反击",
-              "minimum": 2,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "强化防御反击"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O13": {
-      "id": "O13",
-      "label": "致命一击",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 840,
-          "roles": [],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "仅遗物；强化致命一击",
-              "minimum": 2,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "强化致命一击"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O14": {
-      "id": "O14",
-      "label": "太奶",
-      "branches": [
-        {
-          "enabled": false,
-          "onlyEmpty": false,
-          "order": 885,
-          "roles": [
-            "执行者"
+            "铁之眼"
           ],
           "jobChangeRequirements": {},
           "excludeTags": [],
           "join": "all",
           "conditions": [
             {
-              "kind": "terms",
-              "name": "【执行者】发动能力",
+              "kind": "weapon",
+              "name": "装备武器·弓",
               "minimum": 1,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "【执行者】发动能力"
-              ]
+              "nameContains": "",
+              "skill": "",
+              "weaponType": "弓"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "R02": {
+      "id": "R02",
+      "label": "大弓",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 365,
+          "roles": [
+            "复仇者",
+            "追踪者",
+            "送葬者",
+            "无赖",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "追踪者": [
+              "【追踪者】提升集中力，但降低生命力"
+            ],
+            "送葬者": [
+              "【送葬者】提升集中力、信仰，但降低力气"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到大弓",
+              "minimum": 1,
+              "foundType": "大弓"
+            }
+          ],
+          "description": ""
+        },
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 910,
+          "roles": [
+            "复仇者",
+            "追踪者",
+            "送葬者",
+            "无赖",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "weapon",
+              "name": "装备武器·大弓（箭雨）",
+              "minimum": 1,
+              "nameContains": "",
+              "skill": "箭雨",
+              "weaponType": "大弓"
             },
             {
               "kind": "terms",
-              "name": "周围陷入",
-              "minimum": 1,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "周围陷入"
-              ]
-            },
-            {
-              "kind": "terms",
-              "name": "时提升攻击力",
-              "minimum": 1,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "时提升攻击力"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O01": {
-      "id": "O01",
-      "label": "杀人书",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 500,
-          "roles": [
-            "女爵"
-          ],
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "在绝招发动期间打倒敌人时能提升攻击力",
-              "minimum": 1,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "在绝招发动期间打倒敌人时能提升攻击力"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O02": {
-      "id": "O02",
-      "label": "垃圾王",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 510,
-          "roles": [],
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "垃圾王遗物",
-              "minimum": 1,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "缓慢提升"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O03": {
-      "id": "O03",
-      "label": "红泪",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 600,
-          "roles": [],
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "血量偏低时能提升攻击力",
+              "name": "武器·战技／射击／满血攻击力",
               "minimum": 2,
-              "source": "全部",
+              "source": "武器",
               "mode": "total",
               "words": [
-                "血量偏低时能提升攻击力"
+                "战技攻击力",
+                "强化射击",
+                "血量全满时，提升攻击力"
               ]
             }
           ],
@@ -2163,18 +2457,308 @@
         }
       ]
     },
-    "O05": {
-      "id": "O05",
-      "label": "战技",
+    "R03": {
+      "id": "R03",
+      "label": "弩",
       "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 700,
+          "order": 366,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到弩",
+              "minimum": 1,
+              "foundType": "弩"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "R04": {
+      "id": "R04",
+      "label": "弩炮",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 367,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到弩炮",
+              "minimum": 1,
+              "foundType": "弩炮"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "D01": {
+      "id": "D01",
+      "label": "小盾",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 370,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到小盾",
+              "minimum": 1,
+              "foundType": "小盾"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "D02": {
+      "id": "D02",
+      "label": "中盾",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 375,
+          "roles": [],
+          "jobChangeRequirements": {},
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到中盾",
+              "minimum": 1,
+              "foundType": "中盾"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "D03": {
+      "id": "D03",
+      "label": "大盾",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 380,
           "roles": [
-            "女爵"
+            "学者",
+            "守护者"
           ],
           "jobChangeRequirements": {},
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到大盾",
+              "minimum": 1,
+              "foundType": "大盾"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A23": {
+      "id": "A23",
+      "label": "钩爪",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 350,
+          "roles": [
+            "隐士",
+            "执行者",
+            "追踪者",
+            "女爵",
+            "学者",
+            "送葬者",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "学者": [
+              "【学者】提升耐力、灵巧，但降低智力、感应"
+            ],
+            "送葬者": [
+              "【送葬者】提升灵巧，但降低生命力、信仰"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ]
+          },
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到钩爪",
+              "minimum": 1,
+              "foundType": "钩爪"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A22": {
+      "id": "A22",
+      "label": "拳套",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 340,
+          "roles": [
+            "复仇者",
+            "追踪者",
+            "女爵",
+            "送葬者",
+            "无赖",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "复仇者": [
+              "【复仇者】提升力气，但降低信仰"
+            ],
+            "女爵": [
+              "【女爵】提升生命力、力气，但降低集中力"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ],
+            "铁之眼": [
+              "【铁之眼】提升生命力、力气，但降低灵巧"
+            ]
+          },
+          "excludeTags": [
+            "兽爪蜗"
+          ],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到拳头",
+              "minimum": 1,
+              "foundType": "拳头"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A21": {
+      "id": "A21",
+      "label": "软鞭",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 335,
+          "roles": [
+            "隐士",
+            "执行者",
+            "追踪者",
+            "女爵",
+            "学者",
+            "送葬者",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "学者": [
+              "【学者】提升耐力、灵巧，但降低智力、感应"
+            ],
+            "送葬者": [
+              "【送葬者】提升灵巧，但降低生命力、信仰"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力"
+            ]
+          },
+          "excludeTags": [],
+          "join": "all",
+          "conditions": [
+            {
+              "kind": "found",
+              "name": "找到软鞭",
+              "minimum": 1,
+              "foundType": "软鞭"
+            }
+          ],
+          "description": ""
+        }
+      ]
+    },
+    "A20": {
+      "id": "A20",
+      "label": "镰刀",
+      "branches": [
+        {
+          "enabled": true,
+          "onlyEmpty": false,
+          "order": 330,
+          "roles": [
+            "隐士",
+            "执行者",
+            "追踪者",
+            "女爵",
+            "学者",
+            "送葬者",
+            "守护者",
+            "铁之眼"
+          ],
+          "jobChangeRequirements": {
+            "隐士": [
+              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
+            ],
+            "学者": [
+              "【学者】提升耐力、灵巧，但降低智力、感应"
+            ],
+            "送葬者": [
+              "【送葬者】提升灵巧，但降低生命力、信仰",
+              "【送葬者】提升集中力、信仰，但降低力气"
+            ],
+            "守护者": [
+              "【守护者】提升力气、灵巧，但降低生命力",
+              "【守护者】提升集中力、信仰，但降低生命力"
+            ]
+          },
           "excludeTags": [
             "兽爪蜗"
           ],
@@ -2187,322 +2771,29 @@
               "foundType": "镰刀"
             }
           ],
-          "description": "女爵遗物“找到镰刀”，为战技爵"
-        },
+          "description": ""
+        }
+      ]
+    },
+    "A19": {
+      "id": "A19",
+      "label": "戟",
+      "branches": [
         {
           "enabled": true,
           "onlyEmpty": false,
-          "order": 700,
+          "order": 325,
           "roles": [
             "复仇者",
-            "隐士",
-            "执行者",
             "追踪者",
             "女爵",
-            "学者",
-            "送葬者",
-            "守护者",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [
-            "拳套修"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "遗物战技攻击力",
-              "minimum": 1,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "战技攻击力"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 700,
-          "roles": [
-            "无赖"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "战技攻击力",
-              "minimum": 2,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "战技攻击力"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": true,
-          "order": 955,
-          "roles": [
-            "复仇者",
-            "隐士",
-            "执行者",
-            "追踪者",
-            "女爵",
-            "学者",
             "送葬者",
             "无赖",
-            "守护者",
             "铁之眼"
           ],
           "jobChangeRequirements": {
             "复仇者": [
               "【复仇者】提升力气，但降低信仰"
-            ],
-            "隐士": [
-              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
-            ],
-            "无赖": [
-              "【无赖】提升集中力、智力，但降低生命力、耐力"
-            ],
-            "守护者": [
-              "【守护者】提升力气、灵巧，但降低生命力"
-            ]
-          },
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "战技攻击力",
-              "minimum": 1,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "战技攻击力"
-              ]
-            },
-            {
-              "kind": "terms",
-              "name": "攻击力",
-              "minimum": 2,
-              "source": "武器",
-              "mode": "total",
-              "words": [
-                "战技攻击力",
-                "近战攻击力",
-                "提升攻击力"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O06": {
-      "id": "O06",
-      "label": "壶",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 710,
-          "roles": [
-            "女爵",
-            "学者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "投掷壶的攻击力",
-              "minimum": 3,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "投掷壶的攻击力"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O10": {
-      "id": "O10",
-      "label": "跳劈",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 810,
-          "roles": [
-            "追踪者",
-            "无赖"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "跳跃攻击",
-              "minimum": 1,
-              "source": "武器",
-              "mode": "total",
-              "words": [
-                "跳跃攻击"
-              ]
-            },
-            {
-              "kind": "terms",
-              "name": "跳跃攻击及各持/近战攻击力合计",
-              "minimum": 2,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "跳跃攻击",
-                "提升双手各持时的攻击力",
-                "近战攻击力"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": true,
-          "order": 960,
-          "roles": [
-            "追踪者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [
-            "战技追"
-          ],
-          "join": "any",
-          "conditions": [
-            {
-              "kind": "weapon",
-              "name": "大剑",
-              "minimum": 2,
-              "nameContains": "",
-              "skill": "",
-              "weaponType": "大剑"
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 810,
-          "roles": [
-            "追踪者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [
-            "战技追"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "found",
-              "name": "",
-              "minimum": 1,
-              "foundType": "曲剑"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O11": {
-      "id": "O11",
-      "label": "轻击",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 820,
-          "roles": [],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "强化轻攻击的第一击/第一记攻击",
-              "minimum": 3,
-              "source": "全部",
-              "mode": "total",
-              "words": [
-                "强化轻攻击的第一记攻击"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O17": {
-      "id": "O17",
-      "label": "肉",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 900,
-          "roles": [],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "遗物生存词条",
-              "minimum": 3,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "持续恢复血量",
-                "提升血量上限",
-                "物理减伤率+2"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 900,
-          "roles": [
-            "复仇者",
-            "隐士",
-            "执行者",
-            "女爵",
-            "铁之眼"
-          ],
-          "jobChangeRequirements": {
-            "复仇者": [
-              "【复仇者】提升生命力、耐力，但降低集中力"
-            ],
-            "隐士": [
-              "【隐士】提升生命力、耐力、灵巧，但降低智力、信仰"
-            ],
-            "执行者": [
-              "【执行者】提升生命力、耐力，但降低感应"
             ],
             "女爵": [
               "【女爵】提升生命力、力气，但降低集中力"
@@ -2515,163 +2806,10 @@
           "join": "all",
           "conditions": [
             {
-              "kind": "terms",
-              "name": "生存词条",
-              "minimum": 2,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "提升血量上限",
-                "物理减伤率+2"
-              ]
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O15": {
-      "id": "O15",
-      "label": "通用",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 890,
-          "roles": [
-            "复仇者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [
-            "兽爪蜗",
-            "黄金律法蜗",
-            "雷枪蜗",
-            "巨人火蜗",
-            "狩猎神祇蜗",
-            "癫火蜗",
-            "龙飨蜗"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "",
-              "minimum": 3,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "强化祷告",
-                "提升属性"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 890,
-          "roles": [
-            "隐士"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [
-            "辉剑隐",
-            "挖石隐",
-            "迅剑隐",
-            "隐形隐",
-            "爆散隐",
-            "重力隐",
-            "荆棘隐"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "",
-              "minimum": 3,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "强化魔法",
-                "提升属性",
-                "提升魔力"
-              ]
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": true,
-          "order": 960,
-          "roles": [
-            "复仇者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "weapon",
-              "name": "圣印记",
+              "kind": "found",
+              "name": "找到戟",
               "minimum": 1,
-              "nameContains": "",
-              "skill": "",
-              "weaponType": "圣印记"
-            }
-          ],
-          "description": ""
-        },
-        {
-          "enabled": true,
-          "onlyEmpty": true,
-          "order": 980,
-          "roles": [],
-          "jobChangeRequirements": {},
-          "excludeTags": [],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "weapon",
-              "name": "手杖",
-              "minimum": 1,
-              "nameContains": "",
-              "skill": "",
-              "weaponType": "手杖"
-            }
-          ],
-          "description": ""
-        }
-      ]
-    },
-    "O16": {
-      "id": "O16",
-      "label": "防御",
-      "branches": [
-        {
-          "enabled": true,
-          "onlyEmpty": false,
-          "order": 888,
-          "roles": [
-            "学者",
-            "守护者"
-          ],
-          "jobChangeRequirements": {},
-          "excludeTags": [
-            "防反"
-          ],
-          "join": "all",
-          "conditions": [
-            {
-              "kind": "terms",
-              "name": "防御词条",
-              "minimum": 2,
-              "source": "遗物",
-              "mode": "total",
-              "words": [
-                "防御"
-              ]
+              "foundType": "戟"
             }
           ],
           "description": ""

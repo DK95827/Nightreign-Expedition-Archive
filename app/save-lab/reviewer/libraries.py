@@ -136,7 +136,7 @@ def selected(module,query):return selection(module,query.get('libraries',query.g
 
 def delete_library(module,library,name,unique_action=None,target_library=None):
  root=main(module)
- if library=='current':raise ValueError('主库不能删除')
+ if library=='current':raise ValueError('默认库不能删除')
  with root.LOCK:
   descriptor=next((d for d in definitions(root) if d['id']==library),None)
   if descriptor is None:raise ValueError('数据库不存在或已删除')
@@ -259,10 +259,10 @@ def match_operation(module,library,operation,match_ids,target_library=None,uniqu
    unique=[mid for mid in wanted if set(memberships.get(mid,[]))=={library}]
    shared=[mid for mid in wanted if mid not in set(unique)]
    if unique_action not in (None,'delete','move'):raise ValueError('请选择只属于该库的对局如何处理')
-   if library!='current' and unique and unique_action is None:raise ValueError('选中的对局中有只属于该库的对局，请选择删除数据或归入主库')
-   if library=='current' and unique_action=='move':raise ValueError('主库中的对局不能归入主库')
+   if library!='current' and unique and unique_action is None:raise ValueError('选中的对局中有只属于该库的对局，请选择删除数据或归入默认库')
+   if library=='current' and unique_action=='move':raise ValueError('默认库中的对局不能归入默认库')
    if unique_action=='move':
-    if library=='current':raise ValueError('主库中的对局不能归入主库')
+    if library=='current':raise ValueError('默认库中的对局不能归入默认库')
     unique_target='current'
    elif library=='current':unique_action='delete'
   with root.connect() as c:
@@ -525,7 +525,8 @@ def combined_get(handler,module,p,q,ids):
  if p.path=='/api/bootstrap':
   limit=module.queue_limit(q);rows,total=combined_queue(root,ids,limit) if limit else (combined_records(root,ids=ids,queue=True),None)
   if total is None:total=len(rows)
-  return handler.send(200,{'dataset':hashlib.sha256(''.join(i.SHA+i.LIBRARY_KIND for i in instances).encode()).hexdigest(),'records':rows,'roles':list(dict.fromkeys(r['role'] for r in rows)),'library':'all' if len(ids)==len(definitions(root)) else 'selection','libraryTitle':'＋'.join(i.LIBRARY_TITLE for i in instances),'libraries':options(root),'selectedLibraryIds':ids,'recordCount':total})
+  import rule_store
+  return handler.send(200,{'dataset':hashlib.sha256(''.join(i.SHA+i.LIBRARY_KIND for i in instances).encode()).hexdigest(),'records':rows,'roles':list(dict.fromkeys(r['role'] for r in rows)),'library':'all' if len(ids)==len(definitions(root)) else 'selection','libraryTitle':'＋'.join(i.LIBRARY_TITLE for i in instances),'libraries':options(root),'selectedLibraryIds':ids,'recordCount':total,'styleCatalog':rule_store.style_catalog()})
  if p.path=='/api/health':return handler.send(200,{'application':root.APP,'dataset':root.SHA,'records':len(combined_records(root,ids=ids))})
  if p.path=='/api/ce-conflicts':
   dismissed={}

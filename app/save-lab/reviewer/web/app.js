@@ -164,7 +164,22 @@ function syncDraftReview(){
 
 }
 
-function filtered(ignoreStyle=false,ignoreExcluded=false,ignoreReviewStatus=false){const f=state.filters,q=f.search.trim().toLowerCase(),relic=keywordText(f.relicKeyword),equipment=keywordText(f.equipmentKeyword),weapon=keywordText(f.weaponKeyword);return state.records.filter(r=>(f.identity==='all'||r.identity===f.identity)&&(f.role==='all'||r.role===f.role)&&(ignoreReviewStatus||reviewMatches(r))&&ceMatches(r)&&(!f.encounterFilter||f.encounterFilter==='all'||r.identity!=='本人'&&Boolean(r.steamId)&&Number(r.encounterCount??r.matchCount)>1)&&modeMatches(r)&&depthMatches(r)&&resultMatches(r)&&conflictMatches(r)&&(!f.tagCount||f.tagCount==='all'||f.tagCount==='modified'&&r.modified||f.tagCount==='unmodified'&&!r.modified||f.tagCount==='multiple'&&new Set(r.tags).size>2||f.tagCount==='two'&&new Set(r.tags).size===2||f.tagCount==='single'&&new Set(r.tags).size===1)&&(ignoreStyle||!f.style||f.style==='all'||(f.style==='__none__'?r.tags.length===0:r.tags.includes(f.style)))&&(ignoreExcluded||!f.excludeStyle||f.excludeStyle==='all'||!r.tags.includes(f.excludeStyle))&&matchesKeyword(r,'relicSearch',relic,f.relicMode)&&matchesKeyword(r,'equipmentSearch',equipment,f.equipmentMode)&&matchesKeyword(r,'weaponSearch',weapon,f.weaponMode)&&(!q||(/^7656119\d{10}$/.test(q)?String(r.steamId)===q:[r.name,r.steamId,r.steamName,r.role,r.date,r.boss,r.approvalId,...r.tags].join(' ').toLowerCase().includes(q))))}
+const ROLE_ALIAS={复仇者:'蜗',隐士:'隐',执行者:'执',追踪者:'追',女爵:'爵',学者:'学',送葬者:'修',无赖:'赖',守护者:'鹰',铁之眼:'眼'};
+function recordStyleTags(r){
+ const out=new Set(r.tags||[]);
+ const alias=r.alias||ROLE_ALIAS[r.role]||'';
+ const cat=state.styleCatalog||{};
+ const magic=cat.magic||[],incant=cat.incantation||[];
+ if(alias&&(magic.length||incant.length)){
+  for(const tag of r.tags||[]){
+   const plain=tag.endsWith(alias)?tag.slice(0,-alias.length):tag;
+   if(magic.includes(plain))out.add('法'+alias);
+   if(incant.includes(plain))out.add('祷'+alias);
+  }
+ }
+ return out;
+}
+function filtered(ignoreStyle=false,ignoreExcluded=false,ignoreReviewStatus=false){const f=state.filters,q=f.search.trim().toLowerCase(),relic=keywordText(f.relicKeyword),equipment=keywordText(f.equipmentKeyword),weapon=keywordText(f.weaponKeyword);return state.records.filter(r=>{const styleSet=(!ignoreStyle&&f.style&&f.style!=='all'&&f.style!=='__none__')||(!ignoreExcluded&&f.excludeStyle&&f.excludeStyle!=='all')?recordStyleTags(r):null;return (f.identity==='all'||r.identity===f.identity)&&(f.role==='all'||r.role===f.role)&&(ignoreReviewStatus||reviewMatches(r))&&ceMatches(r)&&(!f.encounterFilter||f.encounterFilter==='all'||r.identity!=='本人'&&Boolean(r.steamId)&&Number(r.encounterCount??r.matchCount)>1)&&modeMatches(r)&&depthMatches(r)&&resultMatches(r)&&conflictMatches(r)&&(!f.tagCount||f.tagCount==='all'||f.tagCount==='modified'&&r.modified||f.tagCount==='unmodified'&&!r.modified||f.tagCount==='multiple'&&new Set(r.tags).size>2||f.tagCount==='two'&&new Set(r.tags).size===2||f.tagCount==='single'&&new Set(r.tags).size===1)&&(ignoreStyle||!f.style||f.style==='all'||(f.style==='__none__'?r.tags.length===0:styleSet.has(f.style)))&&(ignoreExcluded||!f.excludeStyle||f.excludeStyle==='all'||!styleSet.has(f.excludeStyle))&&matchesKeyword(r,'relicSearch',relic,f.relicMode)&&matchesKeyword(r,'equipmentSearch',equipment,f.equipmentMode)&&matchesKeyword(r,'weaponSearch',weapon,f.weaponMode)&&(!q||(/^7656119\d{10}$/.test(q)?String(r.steamId)===q:[r.name,r.steamId,r.steamName,r.role,r.date,r.boss,r.approvalId,...r.tags].join(' ').toLowerCase().includes(q)));})}
 
 function styleCounts(){
 
@@ -172,7 +187,7 @@ function styleCounts(){
 
  // Each option previews selecting that tag, including its own approval state.
 
- for(const r of filtered(true,false,true)){if(!r.tags.length)counts.set('__none__',(counts.get('__none__')||0)+1);for(const tag of new Set(r.tags))if(reviewMatches(r,tag))counts.set(tag,(counts.get(tag)||0)+1);}
+ for(const r of filtered(true,false,true)){if(!r.tags.length)counts.set('__none__',(counts.get('__none__')||0)+1);for(const tag of recordStyleTags(r))if(reviewMatches(r,tag))counts.set(tag,(counts.get(tag)||0)+1);}
 
  return counts;
 
@@ -188,7 +203,7 @@ function renderStyleFilter(){
 
  $('style').innerHTML='<option value="all">全部流派</option><option value="__none__">无流派（'+(counts.get('__none__')||0)+'）</option>'+styles.map(([tag,n])=>`<option value="${esc(tag)}">${esc(tag)}（${n}）</option>`).join('');$('style').value=selected;
 
- const excludedCounts=new Map();for(const r of filtered(false,true))for(const tag of new Set(r.tags))excludedCounts.set(tag,(excludedCounts.get(tag)||0)+1);
+ const excludedCounts=new Map();for(const r of filtered(false,true))for(const tag of recordStyleTags(r))excludedCounts.set(tag,(excludedCounts.get(tag)||0)+1);
 
  const excluded=state.filters.excludeStyle||'all',excludedStyles=[...excludedCounts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'zh-CN'));
 
@@ -510,7 +525,7 @@ function renderRecord(){
  const r=state.current,d=state.draft,legacy=Boolean(r?.legacyResult);if(typeof renderRecordSteam==='function')renderRecordSteam();document.body.classList.toggle('no-record',!r);$('emptyState').hidden=!!r;if(!r){$('evidence').hidden=false;$('legacyInfo').hidden=true;renderCeReviewNotice();renderQueue();return}
  $('evidence').hidden=legacy;applyEquipmentView(legacy);
 
-  $('recordMeta').textContent=`${r.libraryName||'主库'}　/　${r.identity}　/　${r.role}　/　等级 ${r.level}　/　${r.color||'未知'}色队员${r.steamId?'　/　'+(r.steamName||'昵称暂未获取')+' · '+r.steamId:''}`;$('personName').textContent=r.name;
+  $('recordMeta').textContent=`${r.libraryName||'默认库'}　/　${r.identity}　/　${r.role}　/　等级 ${r.level}　/　${r.color||'未知'}色队员${r.steamId?'　/　'+(r.steamName||'昵称暂未获取')+' · '+r.steamId:''}`;$('personName').textContent=r.name;
 
  $('matchMeta').innerHTML=`<span>${esc(r.date.slice(0,19))}</span><span>${esc(r.boss)}</span><span class="depth">${Number(r.depth)>0?'深度 '+r.depth:esc(r.modeName||'普通')}</span><span class="${r.livePending?'pending-match':r.interrupted?'interrupted':r.win?'win':'loss'}">${r.livePending?'进行中':r.interrupted?'中断':r.win?'胜利':'失败'}</span>${r.livePending?'':`<span>${Number(r.minutes).toFixed(1)} 分钟</span>`}`;
 
@@ -1295,13 +1310,13 @@ window.addEventListener('beforeunload',e=>{if(saveWorkPending()||saveWorkError()
 
 function setupLibrary(data){
 
- state.libraries=data.libraries||[{id:'current',name:'主库'}];if(!['all','selection'].includes(libraryMode)&&!state.libraries.some(x=>x.id===libraryMode)){location.replace('/?library='+encodeURIComponent(data.selectedLibraryIds?.[0]||state.libraries[0].id));return;}state.selectedLibraryIds=data.selectedLibraryIds||(librarySubset?librarySubset.split(','):libraryMode==='all'?state.libraries.filter(x=>x.id!=='all').map(x=>x.id):[libraryMode]);
+ state.libraries=data.libraries||[{id:'current',name:'默认库'}];if(!['all','selection'].includes(libraryMode)&&!state.libraries.some(x=>x.id===libraryMode)){location.replace('/?library='+encodeURIComponent(data.selectedLibraryIds?.[0]||state.libraries[0].id));return;}state.selectedLibraryIds=data.selectedLibraryIds||(librarySubset?librarySubset.split(','):libraryMode==='all'?state.libraries.filter(x=>x.id!=='all').map(x=>x.id):[libraryMode]);
 
  const select=$('librarySelect');if(!select)return;
 
  select.innerHTML=state.libraries.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')+(libraryMode==='selection'?`<option value="selection">自选库（${state.selectedLibraryIds.length}个）</option>`:'')+'<option value="choose">勾选多个库…</option>';select.value=libraryMode;
 
- document.title='黑夜君临 · 战果记录 · '+(data.libraryTitle||'主库');
+ document.title='黑夜君临 · 战果记录 · '+(data.libraryTitle||'默认库');
 
  select.onchange=async()=>{const chosen=select.value;if(chosen==='choose'){select.value=libraryMode;return openLibraryManager()}select.disabled=true;try{await flush();clearTimeout(searchTimer);store('nr-review-filters',filterControlValues());location.href='/?library='+encodeURIComponent(chosen);}catch(e){toast(e.message);select.value=libraryMode;select.disabled=false}};
 
@@ -1351,7 +1366,7 @@ async function loadCeLibrary(){
 
 async function refreshCeLibraryRecords(){
 
- const currentId=state.current?.id;const data=await api('/api/bootstrap');state.records=data.records;state.byId=new Map(data.records.map(r=>[r.id,r]));
+ const currentId=state.current?.id;const data=await api('/api/bootstrap');state.records=data.records;state.byId=new Map(data.records.map(r=>[r.id,r]));if(data.styleCatalog)state.styleCatalog=data.styleCatalog;
 
  state.dataRevision=(state.dataRevision||0)+1;recordCache.clear();state.actionQueue=[];
 
@@ -1504,6 +1519,7 @@ function lockFullDataControls(locked){
 async function applyFullDataBootstrap(data){
  const currentId=state.current?.id;
  state.records=data.records;
+ if(data.styleCatalog)state.styleCatalog=data.styleCatalog;
  state.byId=new Map(data.records.map(r=>[r.id,r]));
  state.recordCount=Number.isFinite(data.recordCount)?data.recordCount:data.records.length;
  state.dataRevision=(state.dataRevision||0)+1;
@@ -1539,7 +1555,7 @@ async function loadFullData(){
   renderQueue();
  }
 }
-async function boot(){if(migrateReviewerEntryPoint())return;if(typeof configureLiveReview==='function')configureLiveReview();const stagedInitial=!(libraryParams.get('record')||libraryParams.get('playerSteam')||location.hash||(typeof liveReviewContext!=='undefined'&&liveReviewContext));const initialData=api(stagedInitial?'/api/bootstrap?limit=50':'/api/bootstrap');initialData.catch(()=>{});await loadPersistentPreferences();try{const data=await initialData;state.liveRevision=data.revision;setupLibrary(data);if(typeof configureLiveReview==='function')configureLiveReview();state.records=data.records;state.byId=new Map(data.records.map(r=>[r.id,r]));state.recordCount=Number.isFinite(data.recordCount)?data.recordCount:data.records.length;state.fullDataReady=!stagedInitial||state.recordCount<=data.records.length;state.fullDataLoading=!state.fullDataReady;state.fullDataError=null;if(!state.fullDataReady)lockFullDataControls(true);if(typeof liveReviewContext!=='undefined'&&liveReviewContext)for(const record of data.records)recordCache.set(record.id,record);$('role').innerHTML='<option value="all">全部角色</option>'+data.roles.map(r=>`<option>${esc(r)}</option>`).join('');if(stagedInitial){state.filters=clearedFilters();updateFilterControls(false)}else{applySavedFilterPreferences();if(libraryParams.get('record'))state.filters=clearedFilters();if(/^7656119\d{10}$/.test(libraryParams.get('playerSteam')||'')){state.filters=clearedFilters();state.filters.search=libraryParams.get('playerSteam');}updateFilterControls();}const v=readStore('nr-equipment-view','all');$('equipment').dataset.view=v;document.querySelectorAll('.view-switch button').forEach(b=>b.classList.toggle('selected',b.dataset.view===v));const list=filtered(),last=libraryParams.get('record')|| (typeof liveReviewContext!=='undefined'&&liveReviewContext?liveReviewContext.matchId+':'+liveReviewContext.seat:readStore('nr-last-record',''));if(list.length)await openRecord(list.some(r=>r.id===last)?last:list[0].id);else renderRecord();if(!state.fullDataReady)state.fullDataPromise=loadFullData()}catch(e){$('personName').textContent='本地数据读取失败';status(e.message,true);toast(e.message)}}
+async function boot(){if(migrateReviewerEntryPoint())return;if(typeof configureLiveReview==='function')configureLiveReview();const stagedInitial=!(libraryParams.get('record')||libraryParams.get('playerSteam')||location.hash||(typeof liveReviewContext!=='undefined'&&liveReviewContext));const initialData=api(stagedInitial?'/api/bootstrap?limit=50':'/api/bootstrap');initialData.catch(()=>{});await loadPersistentPreferences();try{const data=await initialData;state.liveRevision=data.revision;if(data.styleCatalog)state.styleCatalog=data.styleCatalog;setupLibrary(data);if(typeof configureLiveReview==='function')configureLiveReview();state.records=data.records;state.byId=new Map(data.records.map(r=>[r.id,r]));state.recordCount=Number.isFinite(data.recordCount)?data.recordCount:data.records.length;state.fullDataReady=!stagedInitial||state.recordCount<=data.records.length;state.fullDataLoading=!state.fullDataReady;state.fullDataError=null;if(!state.fullDataReady)lockFullDataControls(true);if(typeof liveReviewContext!=='undefined'&&liveReviewContext)for(const record of data.records)recordCache.set(record.id,record);$('role').innerHTML='<option value="all">全部角色</option>'+data.roles.map(r=>`<option>${esc(r)}</option>`).join('');if(stagedInitial){state.filters=clearedFilters();updateFilterControls(false)}else{applySavedFilterPreferences();if(libraryParams.get('record'))state.filters=clearedFilters();if(/^7656119\d{10}$/.test(libraryParams.get('playerSteam')||'')){state.filters=clearedFilters();state.filters.search=libraryParams.get('playerSteam');}updateFilterControls();}const v=readStore('nr-equipment-view','all');$('equipment').dataset.view=v;document.querySelectorAll('.view-switch button').forEach(b=>b.classList.toggle('selected',b.dataset.view===v));const list=filtered(),last=libraryParams.get('record')|| (typeof liveReviewContext!=='undefined'&&liveReviewContext?liveReviewContext.matchId+':'+liveReviewContext.seat:readStore('nr-last-record',''));if(list.length)await openRecord(list.some(r=>r.id===last)?last:list[0].id);else renderRecord();if(!state.fullDataReady)state.fullDataPromise=loadFullData()}catch(e){$('personName').textContent='本地数据读取失败';status(e.message,true);toast(e.message)}}
 
 const reviewerReady=boot().then(()=>state.fullDataPromise||null).then(()=>{if(location.hash==='#import')configureDefaultSave().catch(e=>toast(e.message));if(location.hash==='#steam-sync')window.showSteamSyncPanel?.();if(typeof startLiveReviewPolling==='function')startLiveReviewPolling();});
 $('position').addEventListener('click',()=>{if(state.fullDataError&&!state.fullDataLoading){state.fullDataPromise=loadFullData();}});

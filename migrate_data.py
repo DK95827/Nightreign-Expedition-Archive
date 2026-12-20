@@ -61,6 +61,10 @@ def user_root(package):
 MAIN='战果数据库/现有库'
 LEGACY='战果数据库/旧版库/data'
 FORMAT={'application':'NightreignPortable','version':1}
+SCOPE_FOLDERS={'records':'战果数据库','players':'玩家记录','settings':'设置','rules':'判别规则'}
+FOLDER_SCOPES={v:k for k,v in SCOPE_FOLDERS.items()}
+ALL_SCOPES=tuple(SCOPE_FOLDERS.keys())
+DEFAULT_MIGRATION_SCOPES=('records','players','settings')
 
 
 def verify_users(root):
@@ -100,38 +104,63 @@ def translate(name):
  return Path({'main':MAIN,'legacy':LEGACY,'extra':'设置'}[kind])/rest
 
 
-def install(package,source=None,modern=False):
+def _collect_modern_items(root):
+ return {p.relative_to(root):p for p in root.rglob('*') if p.is_file() and p.suffix.lower() in ('.json','.sqlite') and
+         (p.relative_to(root).parts[0] in ('战果数据库','判别规则','玩家记录') or
+          p.relative_to(root).as_posix().replace('设置/','extra/',1) in EXTRAS and p.relative_to(root).parts[0]=='设置')}
+
+
+def install(package,source=None,modern=False,scopes=None):
  # Caller holds the destination lock. Build on the same volume before swapping.
  import tempfile,runpy
  destination=user_root(package)
  backup=None
+ selected=set(ALL_SCOPES if scopes is None else scopes)
+ if not selected or not selected.issubset(ALL_SCOPES):raise ValueError('请至少选择一项要导入的数据')
  with tempfile.TemporaryDirectory(prefix='nea-',dir=destination.parent) as temp:
   stage=Path(temp)/'ready';stage.mkdir()
   if source is None:
    source=Path(temp)/'seed'
    core.unpack(package/'data/current.nrpack',source)
    items={translate(p.relative_to(source).as_posix()):p for p in source.rglob('*') if p.is_file()}
+   selected=set(ALL_SCOPES)
   elif modern:
    verify_users(source)
-   items={p.relative_to(source):p for p in source.rglob('*') if p.is_file() and p.suffix.lower() in ('.json','.sqlite') and
-          (p.relative_to(source).parts[0] in ('战果数据库','判别规则','玩家记录') or
-           p.relative_to(source).as_posix().replace('设置/','extra/',1) in EXTRAS and p.relative_to(source).parts[0]=='设置')}
+   items=_collect_modern_items(source)
   else:
    items={translate(n):p for n,p in core.workspace_files(source).items() if not n.startswith('extra/') or n in EXTRAS}
    for name in PRIVATE_SEEDS:
     if (source/name).is_file():items[Path(MAIN)/Path(name).name]=source/name
+  items={rel:p for rel,p in items.items() if FOLDER_SCOPES.get(rel.parts[0]) in selected}
+  preserved={}
+  unselected=set(ALL_SCOPES)-selected
+  if unselected:
+   if destination.exists() and (destination/'layout.json').is_file():
+    for rel,p in _collect_modern_items(destination).items():
+     if FOLDER_SCOPES.get(rel.parts[0]) in unselected:preserved[rel]=p
+   if 'records' in unselected and Path(MAIN)/'records.json' not in preserved and (package/'data/current.nrpack').is_file():
+    seed_dir=Path(temp)/'seed_keep'
+    core.unpack(package/'data/current.nrpack',seed_dir)
+    for p in seed_dir.rglob('*'):
+     if not p.is_file():continue
+     rel=translate(p.relative_to(seed_dir).as_posix())
+     if FOLDER_SCOPES.get(rel.parts[0]) in unselected and rel not in preserved:preserved[rel]=p
   guard=runpy.run_path(str(package/'app/save-lab/reviewer/library_guard.py'))
-  for relative,p in items.items():
-   if not p.resolve().is_relative_to(source.resolve()) or not core.safe_member(relative.as_posix()):raise ValueError('数据路径异常')
-   copy_data_file(p,stage/relative)
-   if p.name=='records.json':
-    if not isinstance(json.loads(p.read_text('utf8')),list):raise ValueError('记录格式错误')
-    count=0
-    for snapshot in guard['candidates'](p.with_name('reviews.sqlite')):
-     if not snapshot.resolve().is_relative_to(source.resolve()) or not guard['valid'](snapshot,True):continue
-     folder=guard['backup_folder'](stage/relative);folder.mkdir(parents=True,exist_ok=True)
-     shutil.copy2(snapshot,folder/snapshot.name);count+=1
-     if count==2:break
+  for base_root,mapping in ((source,items),(destination,preserved)):
+   for relative,p in mapping.items():
+    if base_root is not None and base_root.exists() and not p.resolve().is_relative_to(base_root.resolve()):
+     if not p.resolve().is_relative_to(Path(temp).resolve()):raise ValueError('数据路径异常')
+    if not core.safe_member(relative.as_posix()):raise ValueError('数据路径异常')
+    copy_data_file(p,stage/relative)
+    if p.name=='records.json':
+     if not isinstance(json.loads(p.read_text('utf8')),list):raise ValueError('记录格式错误')
+     count=0
+     for snapshot in guard['candidates'](p.with_name('reviews.sqlite')):
+      if base_root is not None and base_root.exists() and not snapshot.resolve().is_relative_to(base_root.resolve()):continue
+      if not guard['valid'](snapshot,True):continue
+      folder=guard['backup_folder'](stage/relative);folder.mkdir(parents=True,exist_ok=True)
+      shutil.copy2(snapshot,folder/snapshot.name);count+=1
+      if count==2:break
   for folder in ('判别规则','玩家记录','设置','自动备份'):(stage/folder).mkdir(exist_ok=True)
   core.atomic_json(stage/'layout.json',FORMAT);verify_users(stage)
   if destination.exists():
@@ -196,12 +225,48 @@ def prepare_users(package):
  return root
 
 
-def migrate(new_package,old_package):
+def migrate(new_package,old_package,scopes=None):
  new=locate_package(new_package)
  old,source,kind=identify(new,old_package)
  with contextlib.ExitStack() as stack:
   for package in sorted(filter(None,(new,old)),key=str):stack.enter_context(locked(package))
-  return install(new,source,kind=='新版')
+  return install(new,source,kind=='新版',scopes=scopes)
+
+
+def choose_migration_scopes(root,source,dest):
+ import tkinter as tk
+ from tkinter import messagebox,ttk
+ dialog=tk.Toplevel(root)
+ dialog.title('确认导入数据（按项替换）')
+ dialog.resizable(False,False)
+ dialog.transient(root);dialog.grab_set()
+ frame=ttk.Frame(dialog,padding=18);frame.pack(fill='both',expand=True)
+ ttk.Label(frame,text=f'数据来源：{source}\n导入目标：{dest}',wraplength=520,justify='left').pack(anchor='w',pady=(0,10))
+ ttk.Label(frame,text='勾选需要导入的项目（所选项目将直接替换当前程序对应数据，并非合并；未勾选项目保留当前版本不变）。',wraplength=520,justify='left').pack(anchor='w',pady=(0,8))
+ options=[
+  ('records','战果记录与对局库',True),
+  ('players','玩家标记库（含黑名单与 CE 遗物库）',True),
+  ('settings','软件设置（Steam API Key、浮窗外观、快捷键等）',True),
+  ('rules','判别规则与有效词条规则（不勾选则保留新版本最新规则）',False),
+ ]
+ vars_map={}
+ for key,text,default in options:
+  var=tk.BooleanVar(value=default);vars_map[key]=var
+  ttk.Checkbutton(frame,text=text,variable=var).pack(anchor='w',pady=3)
+ ttk.Label(frame,text='说明：来源数据保持不变；替换前的当前用户数据副本会保留 3 天，到期后下次启动时自动清理。',wraplength=520,justify='left').pack(anchor='w',pady=(10,12))
+ chosen={'scopes':None}
+ def confirm():
+  picked=[k for k,v in vars_map.items() if v.get()]
+  if not picked:
+   messagebox.showwarning('未选择项目','请至少勾选一项要导入的数据。',parent=dialog);return
+  chosen['scopes']=picked;dialog.destroy()
+ buttons=ttk.Frame(frame);buttons.pack(fill='x')
+ ttk.Button(buttons,text='取消',command=dialog.destroy).pack(side='right',padx=(8,0))
+ ttk.Button(buttons,text='确认替换导入',command=confirm).pack(side='right')
+ dialog.update_idletasks()
+ dialog.lift();dialog.focus_force()
+ root.wait_window(dialog)
+ return chosen['scopes']
 
 
 def create_migration_window(new):
@@ -234,7 +299,8 @@ def main():
   old,source,kind=identify(new,folder)
   if old:
    with locked(old):pass
-  if not messagebox.askyesno('确认导入数据',f'数据来源\n{source}\n\n导入到当前程序\n{user_root(new)}\n\n来源数据保持不变。当前程序已有的数据将被整体替换，替换前的副本保留 3 天，到期后下次启动时自动清理。\n\n继续导入吗？',parent=root):return
+  scopes=choose_migration_scopes(root,source,user_root(new))
+  if not scopes:return
   if args.web_url:
    if not args.web_url.startswith('http://127.0.0.1:'):raise ValueError('导入控制地址无效')
    request=urllib.request.Request(args.web_url+'/api/prepare-migration',data=json.dumps({'token':args.token}).encode(),headers={'Content-Type':'application/json'})
@@ -249,8 +315,8 @@ def main():
     except ValueError:
      if time.monotonic()>=deadline:raise ValueError('当前工具还未退出，请关闭后重新导入')
      root.update();time.sleep(.2)
-   label.configure(text='正在导入记录、规则与设置…');root.update()
-  result=migrate(new,folder)
+   label.configure(text='正在按所选项目替换导入数据…');root.update()
+  result=migrate(new,folder,scopes=scopes)
   messagebox.showinfo('导入完成','数据已导入，来源数据保持不变。即将重新打开当前程序。' if closing else '数据已导入当前程序，来源数据保持不变。',parent=root)
  except Exception as error:messagebox.showerror('数据导入未完成',str(error)+'\n来源数据保持不变。',parent=root)
  finally:
