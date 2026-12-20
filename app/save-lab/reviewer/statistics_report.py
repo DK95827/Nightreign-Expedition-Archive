@@ -102,7 +102,7 @@ def build_report(records):
   'matches':len(groups),'interruptedMatches':sum(any(is_interrupted(r) for r in rs) for rs in groups.values()),'completedMatches':sum(not any(is_interrupted(r) for r in rs) for rs in groups.values()),'people':len(records),'pendingStyles':sum(not r['tags'] for r in records),
   'unconfirmed':sum(not r['reviewed'] for r in records),'unknownCe':sum(r['ceStatus']=='unknown' for r in team),'strictCleanMatches':len(strict),
   'notes':[
-   '中断判定：少于 14 分钟（不含 14 分钟）的对局记为中断，不计入胜场、败场及胜率分母，但保留在明细与 CE 统计中。',
+   '中断判定：少于 12 分钟（不含 12 分钟）的对局记为中断，不计入胜场、败场及胜率分母，但保留在明细与 CE 统计中。',
    '统计范围：跟随主页面所选库（多库合并且同记录只计一次），仅统计已导入的深夜模式记录；时间沿用存档原值。',
    '计数方式：总览与流派表按人员出场人次计（多流派各计一次，不可直接相加作总场次；未填流派归为“未分类”）；夜王表按对局编号去重计数。',
    'CE 与去 CE 胜率：CE 率＝CE 人次 ÷ 总人次，无标记保留在分母中（无标记不代表已核实非 CE）。角色／流派／总览的去 CE 胜率仅剔除 CE 玩家本人；夜王表若同局任一已保留人员为 CE，则整场排除出无 CE 对局。',

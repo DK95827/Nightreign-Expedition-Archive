@@ -1,5 +1,5 @@
 'use strict';
-const libraryManagerState={libraries:[],busy:false,matches:[],matchLibrary:'',matchLibraryName:'',matchSelected:new Set(),matchBusy:false,deleteLibrary:null,matchDelete:null};
+const libraryManagerState={libraries:[],busy:false,matches:[],matchLibrary:'',matchLibraries:[],matchLibraryName:'',matchFilterIds:null,matchSelected:new Set(),matchBusy:false,deleteLibrary:null,matchDelete:null};
 let libraryConfirmResolve=null,libraryConfirmResult=false;
 function libraryConfirmAction({title='确认操作',message='',confirmText='确认',danger=false}={}){
  if(libraryConfirmResolve)libraryConfirmResolve(false);
@@ -66,39 +66,84 @@ function updateLibraryMatchControls(){
 async function openLibraryMatchManager(libraryId){
  const [catalog,data]=await Promise.all([api('/api/libraries'),api('/api/library-matches?id='+encodeURIComponent(libraryId))]);
  const library=catalog.libraries.find(l=>l.id===libraryId);if(!library)throw Error('数据库不存在');
- libraryManagerState.libraries=catalog.libraries;libraryManagerState.matchLibrary=libraryId;libraryManagerState.matchLibraryName=library.name;
+ libraryManagerState.libraries=catalog.libraries;libraryManagerState.matchLibrary=libraryId;libraryManagerState.matchLibraries=[libraryId];libraryManagerState.matchLibraryName=library.name;libraryManagerState.matchFilterIds=null;
  libraryManagerState.matches=data.matches||[];libraryManagerState.matchSelected=new Set();libraryManagerState.matchBusy=false;
  $('matchActionsTitle').textContent='对局管理 · '+library.name;
  $('moveMatchTarget').innerHTML=catalog.libraries.filter(l=>l.id!==libraryId).map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
  $('matchActionStatus').textContent='';
  $('libraryManagerDialog').close();renderLibraryMatches();$('matchActionsDialog').showModal();
 }
+async function fetchFilteredLibraryMatches(libs,filterIds){
+ const responses=await Promise.all(libs.map(id=>api('/api/library-matches?id='+encodeURIComponent(id))));
+ const byId=new Map();
+ for(const data of responses){
+  for(const m of (data.matches||[])){
+   if(filterIds&&!filterIds.has(m.matchId))continue;
+   if(!byId.has(m.matchId))byId.set(m.matchId,m);
+  }
+ }
+ return [...byId.values()].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||String(b.matchId||'').localeCompare(String(a.matchId||'')));
+}
+async function openFilteredMatchManager(){
+ const ids=new Set((typeof filtered==='function'?filtered():[]).filter(r=>!r.livePending&&r.matchId).map(r=>r.matchId));
+ if(!ids.size){$('libraryManagerStatus').textContent='当前筛选列表中没有可管理的对局';return;}
+ const catalog=await api('/api/libraries');
+ const visible=selectedLibraryIds().filter(id=>id!=='all'&&catalog.libraries.some(l=>l.id===id));
+ const libs=visible.length?visible:[catalog.libraries[0]?.id].filter(Boolean);
+ if(!libs.length)throw Error('未找到可操作的数据库');
+ const matches=await fetchFilteredLibraryMatches(libs,ids);
+ if(!matches.length){$('libraryManagerStatus').textContent='当前筛选列表中没有可管理的对局';return;}
+ libraryManagerState.libraries=catalog.libraries;
+ libraryManagerState.matchLibraries=libs;
+ libraryManagerState.matchFilterIds=ids;
+ if(libs.length===1){
+  const lib=catalog.libraries.find(l=>l.id===libs[0]);
+  libraryManagerState.matchLibrary=libs[0];libraryManagerState.matchLibraryName=lib?.name||libs[0];
+  $('matchActionsTitle').textContent=`对局管理 · ${libraryManagerState.matchLibraryName}（当前筛选）`;
+  $('moveMatchTarget').innerHTML=catalog.libraries.filter(l=>l.id!==libs[0]).map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+ }else{
+  libraryManagerState.matchLibrary='__multi__';libraryManagerState.matchLibraryName='当前显示的多个库';
+  $('matchActionsTitle').textContent='对局管理 · 当前筛选对局';
+  $('moveMatchTarget').innerHTML=catalog.libraries.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+ }
+ libraryManagerState.matches=matches;libraryManagerState.matchSelected=new Set();libraryManagerState.matchBusy=false;
+ $('matchActionStatus').textContent='';
+ $('libraryManagerDialog').close();renderLibraryMatches();$('matchActionsDialog').showModal();
+}
+if($('manageFilteredMatches'))$('manageFilteredMatches').onclick=()=>openFilteredMatchManager().catch(e=>{$('libraryManagerStatus').textContent=e.message});
 async function reloadAfterLibraryOperation(previous,next){
  state.actionQueue=[];recordCache.clear();recordRequests.clear();const data=await api('/api/bootstrap');setupLibrary(data);state.records=data.records;state.byId=new Map(data.records.map(r=>[r.id,r]));state.dataRevision=(state.dataRevision||0)+1;
  const list=filtered(),target=list.find(r=>r.id===next)||list.find(r=>r.id===previous)||list[0];
  if(target)await openRecord(target.id);else{state.current=null;state.draft=null;state.dirty=false;renderRecord();renderQueue()}
 }
 async function loadLibraryMatches(){
- const data=await api('/api/library-matches?id='+encodeURIComponent(libraryManagerState.matchLibrary));
- libraryManagerState.matches=data.matches||[];libraryManagerState.matchSelected=new Set();renderLibraryMatches();
+ if(libraryManagerState.matchLibrary==='__multi__'){
+  libraryManagerState.matches=await fetchFilteredLibraryMatches(libraryManagerState.matchLibraries,libraryManagerState.matchFilterIds);
+ }else{
+  const data=await api('/api/library-matches?id='+encodeURIComponent(libraryManagerState.matchLibrary));
+  const rows=data.matches||[];
+  libraryManagerState.matches=libraryManagerState.matchFilterIds?rows.filter(m=>libraryManagerState.matchFilterIds.has(m.matchId)):rows;
+ }
+ libraryManagerState.matchSelected=new Set();renderLibraryMatches();
 }
 function deleteMatchesUniqueAction(){return document.querySelector('input[name="deleteMatchesUniqueAction"]:checked')?.value||'move';}
 function openDeleteMatchesDialog(){
  const ids=[...libraryManagerState.matchSelected];if(!ids.length){$('matchActionStatus').textContent='请先勾选对局';return}
  const wanted=new Set(ids),rows=libraryManagerState.matches.filter(match=>wanted.has(match.matchId));
- const library=libraryManagerState.matchLibrary,sourceName=libraryManagerState.matchLibraryName;
- const unique=rows.filter(match=>Array.isArray(match.libraries)&&match.libraries.length===1&&match.libraries[0]===library).length;
+ const library=libraryManagerState.matchLibrary,libs=new Set(libraryManagerState.matchLibraries||[library]),sourceName=libraryManagerState.matchLibraryName;
+ const unique=rows.filter(match=>Array.isArray(match.libraries)&&match.libraries.length&&match.libraries.every(id=>libs.has(id))).length;
  const shared=rows.length-unique;
- libraryManagerState.matchDelete={ids,unique,shared};
+ const includesCurrent=library==='current'||libs.has('current');
+ libraryManagerState.matchDelete={ids,unique,shared,includesCurrent};
  $('deleteMatchesStatus').textContent='';
  $('deleteMatchesTitle').textContent=library==='current'?(unique?'从默认库删除对局':'从默认库移出对局'):'删除对局';
- if(library==='current'){
+ if(includesCurrent){
   $('deleteMatchesUniqueOptions').hidden=true;
   $('confirmDeleteMatches').textContent=unique?'确认删除':'确认移出';
   let summary=unique
-   ?`选中的 ${ids.length} 场对局中，有 ${unique} 场只属于默认库，确认后会删除这些对局的本地数据库记录，仅保留对局编号用于识别；导入时默认跳过。删除前会自动备份。`
-   :`选中的 ${ids.length} 场对局都还在其他库中，确认后只会从默认库移出，其他库保留，不会删除数据。`;
-  if(unique&&shared)summary+=` 其余 ${shared} 场仍在其他库中，只会从默认库移出，其他库保留。`;
+   ?`选中的 ${ids.length} 场对局中，有 ${unique} 场只属于当前所选库，确认后会删除这些对局的本地数据库记录，仅保留对局编号用于识别；导入时默认跳过。删除前会自动备份。`
+   :`选中的 ${ids.length} 场对局都还在其他库中，确认后只会从当前所选库移出，其他库保留，不会删除数据。`;
+  if(unique&&shared)summary+=` 其余 ${shared} 场仍在其他库中，只会从当前所选库移出，其他库保留。`;
   $('deleteMatchesSummary').textContent=summary;
  }else if(unique){
   $('deleteMatchesUniqueOptions').hidden=false;
@@ -130,7 +175,46 @@ async function runLibraryMatchOperation(operation,options={}){
  libraryManagerState.matchBusy=true;updateLibraryMatchControls();$('matchActionStatus').textContent='正在处理…';
  let result=null;
  try{
-  result=await api('/api/libraries/match-operation',{library:libraryManagerState.matchLibrary,operation,matchIds:ids,targetLibrary:operation==='delete'?'':target,uniqueAction:options.uniqueAction||''});
+  if(libraryManagerState.matchLibrary==='__multi__'){
+   const wanted=new Set(ids),rows=libraryManagerState.matches.filter(m=>wanted.has(m.matchId));
+   const libs=[...(libraryManagerState.matchLibraries||[])];
+   let processed=0,deletedUnique=0,movedUnique=0;
+   if(operation==='copy'){
+    const bySrc=new Map();
+    for(const m of rows){
+     const mLibs=Array.isArray(m.libraries)?m.libraries:[];
+     if(mLibs.includes(target))continue;
+     const src=mLibs.find(id=>libs.includes(id))||mLibs[0];
+     if(!src)continue;
+     if(!bySrc.has(src))bySrc.set(src,[]);
+     bySrc.get(src).push(m.matchId);
+    }
+    for(const [src,mids] of bySrc){
+     const r=await api('/api/libraries/match-operation',{library:src,operation:'copy',matchIds:mids,targetLibrary:target,uniqueAction:''});
+     processed+=r.processedMatches||0;
+    }
+   }else if(operation==='move'){
+    for(const src of libs){
+     if(src===target)continue;
+     const mids=rows.filter(m=>(m.libraries||[]).includes(src)).map(m=>m.matchId);
+     if(!mids.length)continue;
+     const r=await api('/api/libraries/match-operation',{library:src,operation:'move',matchIds:mids,targetLibrary:target,uniqueAction:''});
+     processed+=r.processedMatches||0;
+    }
+   }else{
+    const ordered=[...libs.filter(id=>id!=='current'),...libs.filter(id=>id==='current')];
+    for(const src of ordered){
+     const mids=rows.filter(m=>(m.libraries||[]).includes(src)).map(m=>m.matchId);
+     if(!mids.length)continue;
+     const act=src==='current'?'delete':(options.uniqueAction||'delete');
+     const r=await api('/api/libraries/match-operation',{library:src,operation:'delete',matchIds:mids,targetLibrary:'',uniqueAction:act});
+     processed+=r.processedMatches||0;deletedUnique+=r.deletedUniqueMatches||0;movedUnique+=r.movedUniqueMatches||0;
+    }
+   }
+   result={processedMatches:processed,deletedUniqueMatches:deletedUnique,movedUniqueMatches:movedUnique};
+  }else{
+   result=await api('/api/libraries/match-operation',{library:libraryManagerState.matchLibrary,operation,matchIds:ids,targetLibrary:operation==='delete'?'':target,uniqueAction:options.uniqueAction||''});
+  }
   await loadLibraryMatches();
   if(operation==='delete'&&$('deleteMatchesDialog').open)$('deleteMatchesDialog').close();
   try{await reloadAfterLibraryOperation(state.current?.id,adjacentMatch())}catch(error){$('matchActionStatus').textContent='对局已处理，但主列表刷新失败：'+error.message;return true}
@@ -157,7 +241,7 @@ $('deleteMatchesDialog').addEventListener('close',()=>{libraryManagerState.match
 $('confirmDeleteMatches').onclick=async()=>{
  if(libraryManagerState.matchBusy)return;
  const info=libraryManagerState.matchDelete;
- const action=(libraryManagerState.matchLibrary==='current'||!info?.unique)?'delete':deleteMatchesUniqueAction();
+ const action=(info?.includesCurrent||!info?.unique)?'delete':deleteMatchesUniqueAction();
  $('confirmDeleteMatches').disabled=true;
  $('deleteMatchesStatus').textContent='正在处理…';
  const ok=await runLibraryMatchOperation('delete',{confirmed:true,uniqueAction:action,dialogStatus:$('deleteMatchesStatus')});
