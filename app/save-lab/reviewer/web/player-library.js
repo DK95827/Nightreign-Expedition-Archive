@@ -24,7 +24,7 @@ $('playerLibraryList').onclick=async e=>{
  const button=e.target.closest('[data-player-action]');if(!button||playerListState.busy)return;
  const id=button.closest('[data-id]').dataset.id,p=playerListState.players.find(p=>p.steamId===id);if(!p)return;
  if(button.dataset.playerAction==='edit'){resetPlayerEditor(p);return}
- if(button.dataset.playerAction==='delete'&&!confirm('从玩家库删除 '+id+'？'))return;
+ if(button.dataset.playerAction==='delete'&&!await libraryConfirmAction({title:'删除玩家记录',message:'从玩家库删除 '+id+'？',confirmText:'确认删除',danger:true}))return;
  playerListState.busy=true;button.disabled=true;
  try{if(button.dataset.playerAction==='delete')await api('/api/player-library/delete',{steamId:id});else await api('/api/player-library/save',{...p,enabled:!p.enabled,preferencesOnly:true});await loadPlayerList();resetPlayerEditor()}catch(err){$('playerLibraryMessage').textContent=err.message}finally{playerListState.busy=false;button.disabled=false}
 };

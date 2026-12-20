@@ -211,7 +211,7 @@ def _inspect_relic_current(relic,legacy=False,context=None):
   ordinary_negative=[e for e in dict.fromkeys(pos+neg) if e in params and params[e]['isDebuff']]
   if ordinary_negative:issue('ordinary_negative','普通遗物出现负面效果：'+effect_ref_list(ordinary_negative)+'。',ordinary_negative)
  if template.get('isDeepRelic'):problems.extend(paired_curse_violations(positive,negative,context))
- if len(pos)!=len(expected_pos):issue('positive_count',f'该遗物应有 {len(expected_pos)} 条正面词条，实际 {len(pos)} 条。',pos)
+ if len(pos)!=len(expected_pos):issue('positive_count',f'该遗物模板应有 {len(expected_pos)} 条正面词条。',pos)
  allowed=set().union(*(available(p,legacy) for p in expected_pos)) if expected_pos else set()
  global_sets=context.global_pools if context else _current_global_pools(legacy)
  global_pos,global_neg=global_sets[deep]
@@ -220,7 +220,7 @@ def _inspect_relic_current(relic,legacy=False,context=None):
   if effect not in params:continue
   if effect not in global_pos:global_effects.append(effect)
   elif effect not in allowed:local_effects.append(effect)
- if deep and len(neg)!=len(expected_neg):issue('negative_count',f'该遗物应有 {len(expected_neg)} 条负面词条，实际 {len(neg)} 条。',neg)
+ if deep and len(neg)!=len(expected_neg):issue('negative_count',f'该遗物模板只允许生成 {len(expected_neg)} 条带负面的正面词条。',neg)
  allowed_neg=set()
  if deep:
   allowed_neg=set().union(*(available(p,legacy) for p in expected_neg)) if expected_neg else set()

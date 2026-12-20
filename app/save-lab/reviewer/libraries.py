@@ -538,7 +538,7 @@ def combined_get(handler,module,p,q,ids):
  if p.path=='/api/import-history':
   imports=[]
   for instance in instances:
-   with instance.connect() as c:imports.extend({'filename':r['filename'],'created':r['created'],'libraryName':instance.LIBRARY_TITLE,**json.loads(r['report'])} for r in c.execute('SELECT * FROM save_imports ORDER BY created DESC LIMIT 30'))
+   with instance.connect() as c:imports.extend({'filename':r['filename'],'created':r['created'],'libraryName':instance.LIBRARY_TITLE,**json.loads(r['report'])} for r in c.execute('SELECT * FROM save_imports ORDER BY created DESC'))
   return handler.send(200,{'imports':sorted(imports,key=lambda r:r['created'],reverse=True)})
  from statistics_cache import get as statistics_snapshot
  records,report=statistics_snapshot(root,q,ids,details=p.path in ('/api/export','/api/statistics-workbook','/api/statistics-bundle'))

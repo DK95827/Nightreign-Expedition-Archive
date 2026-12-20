@@ -271,7 +271,7 @@ def _archive(root, owner, source_path, current_pending=None):
             with root.connect() as c: c.execute('UPDATE assistant_rounds SET state="awaiting_final",error=?,updated=? WHERE owner=? AND match_id=?', ('等待本场所有在场玩家的完整最终战果', root.now(), owner, mid))
             reports.append({'matchId': mid, 'state': 'awaiting_final'}); continue
         with target.LOCK:
-            imported = target.import_save(raw, path.name, selected_matches=[mid], parsed=(people, parsed_report), scope=scope, retain_source=False, skip_record_ids=global_ids)
+            imported = target.import_save(raw, path.name, selected_matches=[mid], parsed=(people, parsed_report), scope=scope, retain_source=False, skip_record_ids=global_ids, record_history=False)
         try:
             from import_steam_sync import record_raw_lookups
             record_raw_lookups(root, raw, [mid])

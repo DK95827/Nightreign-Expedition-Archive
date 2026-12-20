@@ -164,7 +164,7 @@ def load_additions(record_ids=None):
  attach_loadouts(sys.modules[__name__],base)
  DATA=sorted((r for r in base.values() if r['matchId'] not in excluded and r['id'] not in excluded_ids),key=lambda r:(r['date'],-r['seat']),reverse=True);BYID={r['id']:r for r in DATA}
 
-def import_save(raw,filename,limit=None,selected_matches=None,parsed=None,retain_source=False,skip_record_ids=None,scope=None,library=None,source_sha=None,source_fingerprints=None,source_path=None):
+def import_save(raw,filename,limit=None,selected_matches=None,parsed=None,retain_source=False,skip_record_ids=None,scope=None,library=None,source_sha=None,source_fingerprints=None,source_path=None,record_history=True):
  from save_importer import validate_restored_records
  from auto_save_parser import parse_backup
  from style_classifier import identify_new_record,RULESET_VERSION
@@ -216,19 +216,21 @@ def import_save(raw,filename,limit=None,selected_matches=None,parsed=None,retain
   with connect() as c:
    for r in fresh:c.execute('INSERT INTO additional_records VALUES (?,?,?,?)',(r['id'],json.dumps(r,ensure_ascii=False),sha,now()))
    c.executemany('INSERT OR IGNORE INTO library_matches VALUES (?,?,?)',[(mid,target,now()) for mid in sorted(eligible_matches)])
-   c.execute('INSERT INTO save_imports VALUES (?,?,?,?) ON CONFLICT(sha) DO UPDATE SET filename=excluded.filename,report=excluded.report,created=excluded.created',(import_token,filename,json.dumps(report,ensure_ascii=False),now()))
+   if record_history:c.execute('INSERT INTO save_imports VALUES (?,?,?,?) ON CONFLICT(sha) DO UPDATE SET filename=excluded.filename,report=excluded.report,created=excluded.created',(import_token,filename,json.dumps(report,ensure_ascii=False),now()))
   version_records=[r for r in records if r['id'] in BYID and r['id'] not in excluded_ids and r['matchId'] not in excluded]
   loadout_changed,loadout_improved=register(sys.modules[__name__],version_records,sha)
   report.update(loadoutUpdates=len(loadout_changed),loadoutImprovements=len(loadout_improved),updatedIds=sorted(loadout_changed))
   report['alreadyImported']=not (new_target_matches or fresh or loadout_changed)
   remember(sys.modules[__name__],payload_fingerprints,{r['matchId'] for r in records})
   if fresh or loadout_changed:load_additions({r['id'] for r in fresh}|loadout_changed)
-  with connect() as c:c.execute('UPDATE save_imports SET report=? WHERE sha=?',(json.dumps(report,ensure_ascii=False),import_token))
+  if record_history:
+   with connect() as c:c.execute('UPDATE save_imports SET report=? WHERE sha=?',(json.dumps(report,ensure_ascii=False),import_token))
   if fresh:
    from relic_audit_store import apply_audits
    audit=apply_audits(sys.modules[__name__],{r['id'] for r in fresh});report['illegalPeople']=audit['counts'].get('illegalPeople',0)
    list_views([BYID[r['id']] for r in fresh],edits({r['id'] for r in fresh}))
-   with connect() as c:c.execute('UPDATE save_imports SET report=? WHERE sha=?',(json.dumps(report,ensure_ascii=False),import_token))
+   if record_history:
+    with connect() as c:c.execute('UPDATE save_imports SET report=? WHERE sha=?',(json.dumps(report,ensure_ascii=False),import_token))
  invalidate_views(sys.modules[__name__])
  return report
 def edits(record_ids=None):
@@ -550,7 +552,7 @@ class Handler(BaseHTTPRequestHandler):
     content=export_bundle(records,backup,report)
     return self.send(200,content,'application/zip','nightreign-statistics-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S')+'.zip')
    if p.path=='/api/import-history':
-    with connect() as c:imports=[{'filename':r['filename'],'created':r['created'],**json.loads(r['report'])} for r in c.execute('SELECT * FROM save_imports ORDER BY created DESC LIMIT 30')]
+    with connect() as c:imports=[{'filename':r['filename'],'created':r['created'],**json.loads(r['report'])} for r in c.execute('SELECT * FROM save_imports ORDER BY created DESC')]
     return self.send(200,{'imports':imports})
    if p.path=='/api/record':
     rid=q.get('id',[''])[0]

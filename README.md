@@ -2,7 +2,7 @@
 
 黑夜君临 · 出击档案（Nightreign Expedition Archive）是为《艾尔登法环 黑夜君临》玩家制作的 Windows 战果记录、配装分析、玩家标注与游戏内队友浮窗工具。
 
-本工具：[下载 v1.2.3 Windows x64](https://github.com/DK95827/Nightreign-Expedition-Archive/releases/download/v1.2.3/Nightreign-Expedition-Archive-v1.2.3-windows-x64.zip) · 必要依赖：[安装 Npcap](https://npcap.com/#download)
+本工具：[下载 v1.2.4 Windows x64](https://github.com/DK95827/Nightreign-Expedition-Archive/releases/download/v1.2.4/Nightreign-Expedition-Archive-v1.2.4-windows-x64.zip) · 必要依赖：[安装 Npcap](https://npcap.com/#download)
 
 ## 游戏内浮窗
 
@@ -35,7 +35,7 @@
 1. 前往 [Npcap 官方下载页](https://npcap.com/#download) 安装 Npcap。
 2. 在 [Releases](https://github.com/DK95827/Nightreign-Expedition-Archive/releases/latest) 下载本工具。
 3. 将压缩包完整解压到**非系统受保护目录**（避免 C:\Program Files\），双击目录内的 `黑夜君临·出击档案.exe` 。
-4. 前往 [Steam Web API Key 申请页](https://steamcommunity.com/dev/apikey) 免费申请 Steam Web API Key，复制后填入 **设置 → Steam 与网络 → Steam Web API Key** 并保存。
+4. 前往 [Steam Web API Key 申请页](https://steamcommunity.com/dev/apikey) 免费申请 Steam Web API Key，复制后粘贴到 **设置 → Steam 与网络 → Steam Web API Key**（自动保存）。
 5. 导入存档。
 6. 保持 NEA 运行，出击！
 

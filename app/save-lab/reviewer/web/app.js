@@ -976,9 +976,15 @@ function importIssueTime(issue){
     return Number.isNaN(date.getTime())?'':date.toISOString().slice(0,19).replace('T',' ');
   }catch{return '';}
 }
+function formatImportTime(value){
+ if(!value)return '';
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return String(value);
+ const pad=n=>String(n).padStart(2,'0');
+ return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
 function importSummary(reports){
 
-  return reports.map(r=>`<section class="detail-section"><h3>${esc(r.sourcePath||r.filename||'存档')}</h3>${r.targetLibraryName?`<p>导入到：<a href="/?library=${encodeURIComponent(r.targetLibrary)}">${esc(r.targetLibraryName)}</a></p>`:''}${r.loadoutUpdates?`<p>补充 ${r.loadoutUpdates} 人的配装版本，其中 ${r.loadoutImprovements||0} 人采用更完整配装。</p>`:''}<p>新增 ${r.addedMatches||0} 场／${r.addedPeople||0} 人；已有对局 ${r.duplicateMatches||0} 场。${r.alreadyImported?'这份文件已导入过。':''}</p>${r.selectedMatches!==undefined?`<p>本次勾选 ${r.selectedMatches} 场；未选 ${r.notSelectedMatches||0} 场（含未勾选的已有或排除记录）。</p>`:''}${r.classificationVersion&&r.classificationEligiblePeople!==0?`<p>自动识别 ${r.recognizedPeople||0} 人；未识别 ${r.unclassifiedPeople||0} 人；规则 ${esc(r.classificationVersion)}。可点“查看判定依据”核对。</p>`:''}<p class="hint">模式不符合 ${r.notDeep||0} 场；人数不符合 ${r.notThreePlayers||0} 场；无效 ${r.skippedInvalid||0} 场；不支持版本 ${r.unsupportedSummary||0} 场；此前排除 ${r.previouslyExcluded||0} 场。</p>${r.issues?.length?`<details><summary>跳过原因（${r.issues.length}）</summary>${r.issues.map(x=>`<p>槽 ${x.slot??x.resultSlot??'—'}${importIssueTime(x)?' '+esc(importIssueTime(x)):''}：${esc(x.reason)}</p>`).join('')}</details>`:''}</section>`).join('');
+  return reports.map(r=>`<section class="detail-section"><h3>${esc(r.sourcePath||r.filename||'存档')}${r.created?` <small class="hint">${esc(formatImportTime(r.created))}</small>`:''}</h3>${r.targetLibraryName?`<p>导入到：<a href="/?library=${encodeURIComponent(r.targetLibrary)}">${esc(r.targetLibraryName)}</a></p>`:''}${r.loadoutUpdates?`<p>补充 ${r.loadoutUpdates} 人的配装版本，其中 ${r.loadoutImprovements||0} 人采用更完整配装。</p>`:''}<p>新增 ${r.addedMatches||0} 场／${r.addedPeople||0} 人；已有对局 ${r.duplicateMatches||0} 场。${r.alreadyImported?'这份文件已导入过。':''}</p>${r.selectedMatches!==undefined?`<p>本次勾选 ${r.selectedMatches} 场；未选 ${r.notSelectedMatches||0} 场（含未勾选的已有或排除记录）。</p>`:''}${r.classificationVersion&&r.classificationEligiblePeople!==0?`<p>自动识别 ${r.recognizedPeople||0} 人；未识别 ${r.unclassifiedPeople||0} 人；规则 ${esc(r.classificationVersion)}。可点“查看判定依据”核对。</p>`:''}<p class="hint">模式不符合 ${r.notDeep||0} 场；人数不符合 ${r.notThreePlayers||0} 场；无效 ${r.skippedInvalid||0} 场；不支持版本 ${r.unsupportedSummary||0} 场；此前排除 ${r.previouslyExcluded||0} 场。</p>${r.issues?.length?`<details><summary>跳过原因（${r.issues.length}）</summary>${r.issues.map(x=>`<p>槽 ${x.slot??x.resultSlot??'—'}${importIssueTime(x)?' '+esc(importIssueTime(x)):''}：${esc(x.reason)}</p>`).join('')}</details>`:''}</section>`).join('');
 
 }
 
@@ -1468,7 +1474,7 @@ $('ceLibraryList').onclick=e=>{
 
  if(button.dataset.ceAction==='toggle'){ceLibraryChange(()=>api('/api/ce-library/entry',{key:entry.key,positiveEffectIds:entry.positiveEffectIds,enabled:!entry.enabled,notes:entry.notes||''}),'遗物启用状态已更新');return;}
 
- if(button.dataset.ceAction==='delete'&&confirm('删除这颗遗物？\n'+(entry.positive||[]).join('\n')+'\n删除后自动收集不会把它加回来。'))ceLibraryChange(()=>api('/api/ce-library/delete',{key:entry.key}),'遗物已从共享库删除');
+ if(button.dataset.ceAction==='delete'){libraryConfirmAction({title:'删除遗物',message:'删除这颗遗物？\n'+(entry.positive||[]).join('\n')+'\n删除后自动收集不会把它加回来。',confirmText:'确认删除',danger:true}).then(ok=>{if(ok)ceLibraryChange(()=>api('/api/ce-library/delete',{key:entry.key}),'遗物已从共享库删除');});}
 
 };
 
