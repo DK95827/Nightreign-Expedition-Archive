@@ -66,7 +66,7 @@ def app_info():
 
  except (OSError,ValueError):config={}
 
- return {'version':str(config.get('version','1.2.4')),'github':str(config.get('github',''))}
+ return {'version':str(config.get('version','1.2.5')),'github':str(config.get('github',''))}
 
 
 
@@ -470,7 +470,7 @@ def build_main(app):
 
 
 
- box=card(page,'浮窗操作');wrapped_text(box,text='点击“最近一场／进行中对局”打开本场战果。\n点击Steam昵称，打开玩家主页。\n点击“同场N次”打开该Steam账号的全部记录。\n拖动空白区域可移动浮窗。')
+ box=card(page,'浮窗操作');wrapped_text(box,text='点击“最近一场／进行中对局”打开本场战果。\n点击Steam昵称，打开玩家主页。\n点击“N场”打开该Steam账号的全部记录。\n拖动空白区域可移动浮窗。')
 
  line=ttk.Frame(box);line.pack(fill='x',pady=(8,0));app.swap_button=ttk.Button(line,text='交换队友 Steam 顺序',command=app.swap_teammates);app.swap_button.pack(side='left')
 

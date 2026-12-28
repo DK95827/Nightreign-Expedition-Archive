@@ -19,6 +19,7 @@ def _is_normal_mode(record):
  mode=record.get('mode')
  if mode is not None:return mode!=2
  if record.get('modeName'):return record.get('modeName')!='深夜'
+ if record.get('depth') is not None:return not (record.get('depth',0)>0)
  return False
 
 def record_terms(record):

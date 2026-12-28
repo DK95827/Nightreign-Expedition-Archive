@@ -2,7 +2,7 @@
 
 黑夜君临 · 出击档案（Nightreign Expedition Archive）是为《艾尔登法环 黑夜君临》玩家制作的 Windows 战果记录、配装分析、玩家标注与游戏内队友浮窗工具。
 
-本工具：[下载 v1.2.4 Windows x64](https://github.com/DK95827/Nightreign-Expedition-Archive/releases/download/v1.2.4/Nightreign-Expedition-Archive-v1.2.4-windows-x64.zip) · 必要依赖：[安装 Npcap](https://npcap.com/#download)
+本工具：[下载 v1.2.5 Windows x64](https://github.com/DK95827/Nightreign-Expedition-Archive/releases/download/v1.2.5/Nightreign-Expedition-Archive-v1.2.5-windows-x64.zip) · 必要依赖：[安装 Npcap](https://npcap.com/#download)
 
 ## 游戏内浮窗
 
@@ -18,9 +18,9 @@
 - **Ping**：当前联机延迟（ms）。
 - **连接质量**：联机网络稳定性指标（0～1，越接近 1 越稳定）。
 - **Steam 昵称**：可点击，点击后打开该玩家的 Steam 主页。
-- **同场次数**：可点击，点击后在主窗口列出与该玩家共同出击过的历史对局。
+- **同场次数（`N场`）**：可点击，点击后在主窗口列出与该玩家共同出击过的历史对局。
 - **历史 CE 标记**：该 Steam 账号在历史记录中曾出现过的最强 CE 标记。
-- **疑似双排**：根据steam好友关系标注疑似双排。
+- **组队**：根据 Steam 好友关系标注疑似组队。
 - **玩家标注**：你曾为该 Steam 账号写下的个人标注。
 
 ## 核心功能

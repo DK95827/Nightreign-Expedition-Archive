@@ -478,7 +478,7 @@ class Assistant:
 
             if sid and index==0 and 'steam' in self.visible_fields():part.update(action='steam',steamId=str(sid))
 
-            if sid and text.startswith('同场 ') and not part.get('kind') and not part.get('action'):part.update(action='encounters',steamId=str(sid))
+            if sid and text.endswith('场') and text[:-1].isdigit() and not part.get('kind') and not part.get('action'):part.update(action='encounters',steamId=str(sid))
 
             parts.append(part)
 
@@ -1884,7 +1884,7 @@ class Assistant:
 
                     count=self.encounter_count(history)
 
-                    if count>=self.encounter_threshold():pieces.append('同场 %s 次'%count)
+                    if count>=self.encounter_threshold():pieces.append('%s场'%count)
 
                 warning=self.steam_warning(history,tag)
 
@@ -1921,7 +1921,7 @@ class Assistant:
 
                     count=self.encounter_count(history)
 
-                    if count>=1:pieces.append('同场 %s 次'%count)
+                    if count>=1:pieces.append('%s场'%count)
 
                 if first:pieces.append(first)
                 pieces.extend(self.public_extra(peer['steamId'],peer,False))

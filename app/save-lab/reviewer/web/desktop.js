@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    <div class="deskRow">${fields(['styles','ce','playtime','etwPing','quality'])}</div>
    <div class="deskRow">${fields(['steam','encounters','historyCe','friends','notes'])}</div>
    <div class="deskRow"><button id="deskMode">显示全部</button></div>
-   <p>点击“最近一场／进行中对局”打开本场战果；点击 Steam 昵称打开主页；点击“同场 N 次”查看该账号全部记录；拖动空白区域移动浮窗。</p>
+   <p>点击“最近一场／进行中对局”打开本场战果；点击 Steam 昵称打开主页；点击“N场”查看该账号全部记录；拖动空白区域移动浮窗。</p>
    <h4>快捷键</h4>
    <div class="deskHotGrid">${hotkeys}</div>
    <div class="deskRow"><button class="primary" id="deskKeys">应用快捷键</button></div>

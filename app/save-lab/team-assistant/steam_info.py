@@ -47,7 +47,7 @@ def fetch_account(sid,key,wanted):
 
 def relationship(a,b,accounts):
  left=accounts.get(str(a),{});right=accounts.get(str(b),{})
- if str(b) in left.get('friends',[]) or str(a) in right.get('friends',[]):return '疑似组队'
+ if str(b) in left.get('friends',[]) or str(a) in right.get('friends',[]):return '组队'
  return ''
 
 class SteamInfo:

@@ -19,7 +19,7 @@ def all_found_effects():
 def found_styles():
  from drawable_catalog import effects
  from relic_legality import effect_name
- aliases={'拳头':'拳套','曲剑':'小曲','斧':'小斧','槌':'小槌','特大武器':'特大','手杖':'法','圣印记':'祷'}
+ aliases={'拳头':'拳套','曲剑':'小曲','大曲剑':'大曲','斧':'小斧','槌':'小槌','特大武器':'特大','手杖':'法','圣印记':'祷'}
  result={}
  for eid,row in effects().items():
   name=effect_name(eid)

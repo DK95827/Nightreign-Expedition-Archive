@@ -198,6 +198,7 @@ def convert_player(meta, player):
     return {'id': meta['key'] + ':' + str(player['seat']), 'matchId': meta['key'],
             'name': player['name'], 'role': role, 'seat': player['seat'],
             'identity': '本人' if player['seat'] == 1 else '队友', 'date': meta['date'], 'boss': meta['boss'],
+            'mode': meta.get('mode'), 'modeName': meta.get('modeName'),
             'depth': meta['depth'], 'win': meta['win'], 'relics': relics, 'weapons': weapons, 'talismans': talismans}
 
 MAX_SAVE_BYTES = 32_000_000
@@ -443,6 +444,7 @@ def scan_entries(meta, detail, snapshot=None):
     try:
         players = parse_payload(summary, payload)
         common = {'key': record['id'], 'date': record['date'], 'boss': record['boss'],
+                  'mode': record.get('mode'), 'modeName': record.get('modeName'),
                   'depth': record['depth'], 'win': record['win'], 'minutes': record['durationMinutes'],
                   'sha256': output['snapshot'].get('sha256', '')}
         lookup = {p['seat']: p for p in players}

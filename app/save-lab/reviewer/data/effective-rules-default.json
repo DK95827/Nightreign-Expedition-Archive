@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 82,
+  "revision": 83,
   "enabled": true,
   "settings": {
     "officialConflicts": true,
@@ -7918,6 +7918,13 @@
       "mode": "all",
       "role": "复仇者",
       "style": "龙飨",
+      "allow": true
+    },
+    {
+      "effectId": 6633000,
+      "mode": "all",
+      "role": "复仇者",
+      "style": "兽爪",
       "allow": true
     }
   ],
